@@ -3,7 +3,7 @@
 Reviewed repository: `mohsin-gohar/TaisarTownHub`
 Reviewed branch: `audit/kilocode-phase-12-independent-acceptance`
 Base SHA: `1a899dbd6375dbbd381e5d6985532158242d7632` (`origin/main`)
-Final HEAD: `88d382dd72ac695f1aebff4ea9035db382de64d7` (local == remote, working tree clean)
+Acceptance-commit HEAD: `88d382dd72ac695f1aebff4ea9035db382de64d7` (all 14 Phase 12 reports). A follow-up documentation-only commit records this note; branch remains local == remote with a clean working tree. No source code was changed by either commit.
 
 ## Exact coverage
 
