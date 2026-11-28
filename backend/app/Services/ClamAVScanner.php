@@ -150,7 +150,11 @@ class ClamAVScanner implements MalwareScanner
             while (!feof($handle)) {
                 $chunk = fread($handle, self::CHUNK_SIZE);
                 if ($chunk === false) {
-                    break;
+                    // An unreadable/incomplete stream must never be treated as
+                    // a completed scan. Fail closed (caller decides verdict).
+                    fclose($handle);
+
+                    return null;
                 }
                 if ($chunk === '') {
                     if (feof($handle)) {
@@ -175,13 +179,30 @@ class ClamAVScanner implements MalwareScanner
             $response = '';
             while (!feof($socket)) {
                 $read = fread($socket, 4096);
-                if ($read === false || $read === '') {
+                if ($read === false) {
+                    // A failed socket read is a scan failure, not a partial
+                    // reply that could be mistaken for an OK verdict.
+                    return null;
+                }
+                if ($read === '') {
                     break;
                 }
                 $response .= $read;
                 if (str_contains($response, "\0")) {
                     break;
                 }
+            }
+
+            // The clamd INSTREAM reply is NUL-terminated. A reply that ends
+            // without the terminator is incomplete (daemon died mid-reply or
+            // the socket was cut) and must never yield a clean verdict.
+            if (!str_contains($response, "\0")) {
+                Log::warning('ClamAV clamd reply lacked NUL terminator — verdict unknown', [
+                    'host' => $host,
+                    'port' => $port,
+                ]);
+
+                return null;
             }
 
             $reply = trim(str_replace("\0", '', $response));
