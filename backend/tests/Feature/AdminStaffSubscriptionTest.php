@@ -69,10 +69,14 @@ class AdminStaffSubscriptionTest extends EnterpriseTestCase
             'price' => 5000.50,
         ]), $headers)->assertStatus(422)->assertJsonValidationErrors('price');
 
-        $this->postJson('/api/admin/plans', $base, $headers)
+        $created = $this->postJson('/api/admin/plans', $base, $headers)
             ->assertStatus(201)
             ->assertJsonPath('plan.currency', 'PKR')
-            ->assertJsonPath('plan.price', 5000);
+            ->json();
+        // Decimal(14,2) columns serialize as strings ("5000.00"); compare
+        // numerically so the exact-value rule is preserved without relying on
+        // the JSON type of a decimal.
+        $this->assertEquals(5000, (float) $created['plan']['price']);
     }
 
     public function test_platform_admin_can_manage_users_with_self_protection(): void
