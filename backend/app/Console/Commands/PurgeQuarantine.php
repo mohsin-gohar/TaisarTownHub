@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class PurgeQuarantine extends Command
 {
-    protected $signature = 'vault:purge-quarantine {--days= : Retention window override (days)}';
+    protected $signature = 'vault:purge-quarantine {--days= : Retention window override (days)} {--dry-run : Report what would be purged without deleting anything}';
 
     protected $description = 'Delete rejected/quarantined vault uploads older than the retention window (default: vault.quarantine.retention_days)';
 
@@ -31,10 +31,16 @@ class PurgeQuarantine extends Command
     {
         $days = (int) ($this->option('days') ?: config('vault.quarantine.retention_days', 30));
         $cutoff = now()->subDays(max(1, $days));
+        $dryRun = (bool) $this->option('dry-run');
 
         $purgedRejected = 0;
         $failed = 0;
-        DocumentQuarantine::where('created_at', '<', $cutoff)->get()->each(function (DocumentQuarantine $row) use (&$purgedRejected, &$failed) {
+        DocumentQuarantine::where('created_at', '<', $cutoff)->get()->each(function (DocumentQuarantine $row) use (&$purgedRejected, &$failed, $dryRun) {
+            if ($dryRun) {
+                $purgedRejected++;
+                return;
+            }
+
             $deleteFailed = false;
             try {
                 if ($row->disk_path && Storage::disk('quarantine')->exists($row->disk_path)
@@ -64,7 +70,12 @@ class PurgeQuarantine extends Command
             ->where('status', 'quarantined')
             ->where('created_at', '<', $cutoff)
             ->get()
-            ->each(function (Document $document) use (&$purgedHolds, &$failed) {
+            ->each(function (Document $document) use (&$purgedHolds, &$failed, $dryRun) {
+                if ($dryRun) {
+                    $purgedHolds++;
+                    return;
+                }
+
                 $deleteFailed = false;
                 try {
                     $disk = $document->storage_disk ?: 'documents';
@@ -112,7 +123,8 @@ class PurgeQuarantine extends Command
                 $purgedHolds++;
             });
 
-        $this->info("Quarantine purge: {$purgedRejected} rejected upload(s), {$purgedHolds} expired hold(s) removed, {$failed} cleanup(s) failed.");
+        $verb = $dryRun ? 'Would purge' : 'Quarantine purge:';
+        $this->info("{$verb} {$purgedRejected} rejected upload(s), {$purgedHolds} expired hold(s) removed, {$failed} cleanup(s) failed.");
 
         return $failed > 0 ? self::FAILURE : self::SUCCESS;
     }
