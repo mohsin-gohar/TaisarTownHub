@@ -63,6 +63,35 @@ interface FeaturedAgency {
   is_paid?: boolean;
 }
 
+// Frontend-only fallback when the live agency API is unavailable. Clearly
+// labeled as sample data; no backend records are invented or claimed.
+const FALLBACK_FEATURED_AGENCIES: FeaturedAgency[] = [
+  {
+    id: 'sample-rise-ground',
+    name: 'Rise Ground',
+    slug: 'rise-ground',
+    logo_url: null,
+    description: 'Property advisory and listing support for Taiser Town Scheme 45 buyers and sellers.',
+    badge: 'Sample',
+  },
+  {
+    id: 'sample-taisar-estates',
+    name: 'Taisar Estates',
+    slug: 'taisar-estates',
+    logo_url: null,
+    description: 'Residential and commercial property guidance with a focus on verified Scheme 45 opportunities.',
+    badge: 'Sample',
+  },
+  {
+    id: 'sample-scheme45-realty',
+    name: 'Scheme 45 Realty',
+    slug: 'scheme-45-realty',
+    logo_url: null,
+    description: 'Local real estate consultants helping clients explore plots, homes, and investment options.',
+    badge: 'Sample',
+  },
+];
+
 // SEO utilities from the single source of truth
 import {
   SEO_ROUTES,
@@ -411,25 +440,29 @@ const MainAppContent: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {featuredAgenciesLoading ? (
                     <p role="status" className="text-slate-400">Loading agencies…</p>
-                  ) : featuredAgencies.length > 0 ? featuredAgencies.map((agency) => (
+                  ) : (featuredAgencies.length > 0 ? featuredAgencies : FALLBACK_FEATURED_AGENCIES).map((agency) => (
                     <a
                       key={agency.id}
-                      href={`/agencies/${encodeURIComponent(agency.slug || agency.id)}`}
-                      className="flex items-start gap-4 rounded-lg border border-slate-800 bg-[#0B1220] p-5 hover:border-[#E7C878]/50 transition-colors"
+                      href={agency.id.startsWith('sample-') ? '/agencies' : `/agencies/${encodeURIComponent(agency.slug || agency.id)}`}
+                      className="group flex items-start gap-4 rounded-2xl border border-slate-800 bg-[#0B1220] p-5 hover:border-[#E7C878]/50 hover:-translate-y-0.5 transition-all shadow-lg"
                     >
                       {agency.logo_url ? (
-                        <img src={agency.logo_url} alt="" loading="lazy" className="w-12 h-12 rounded-lg object-cover bg-[#07141E]" />
+                        <img src={agency.logo_url} alt="" loading="lazy" className="w-14 h-14 rounded-xl object-cover bg-[#07141E] border border-slate-700" />
                       ) : (
-                        <Building2 aria-hidden="true" className="w-12 h-12 p-3 rounded-lg bg-[#07141E] text-[#E7C878]" />
+                        <span className="w-14 h-14 rounded-xl bg-[#07141E] border border-slate-700 flex items-center justify-center shrink-0">
+                          <Building2 aria-hidden="true" className="w-6 h-6 text-[#E7C878]" />
+                        </span>
                       )}
-                      <span className="min-w-0">
+                      <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2 flex-wrap">
-                          <span className="text-white font-semibold">{agency.name}</span>
+                          <span className="text-white font-semibold group-hover:text-[#E7C878] transition-colors">{agency.name}</span>
                           {agency.badge && (
                             <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                               agency.badge === 'Sponsored'
                                 ? 'border-[#E7C878]/60 bg-[#E7C878]/10 text-[#F6E3B4]'
-                                : 'border-slate-600 bg-slate-800/60 text-slate-200'
+                                : agency.badge === 'Sample'
+                                  ? 'border-sky-500/40 bg-sky-500/10 text-sky-200'
+                                  : 'border-slate-600 bg-slate-800/60 text-slate-200'
                             }`}>
                               {agency.badge}
                             </span>
@@ -439,10 +472,10 @@ const MainAppContent: React.FC = () => {
                         {typeof agency.sale_listing_count === 'number' && <span className="block mt-2 text-xs text-[#E7C878]">{agency.sale_listing_count} sale listings</span>}
                       </span>
                     </a>
-                  )) : (
-                    <div className="sm:col-span-2 lg:col-span-3 py-8 text-center">
-                      <p className="text-slate-300 font-semibold">{featuredAgenciesError ? 'Agency directory is unavailable right now.' : 'No public agencies are available yet.'}</p>
-                      <button onClick={() => { window.history.pushState({}, '', '/agencies'); window.dispatchEvent(new PopStateEvent('popstate')); }} className="mt-3 text-sm text-[#E7C878] hover:text-[#F6E3B4]">Browse the agency directory</button>
+                  ))}
+                  {!featuredAgenciesLoading && featuredAgencies.length === 0 && (
+                    <div className="sm:col-span-2 lg:col-span-3 -mt-2 text-center">
+                      <p className="text-xs text-slate-500">{featuredAgenciesError ? 'Live agency directory is currently unavailable; showing sample agency cards.' : 'Showing sample agency cards until live agencies are published.'}</p>
                     </div>
                   )}
                 </div>
