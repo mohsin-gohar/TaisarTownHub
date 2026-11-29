@@ -144,6 +144,14 @@ export function clearPendingMfaChallenge(): void {
 }
 
 async function apiFetch(path: string, options: RequestInit = {}): Promise<Response> {
+  const method = String(options.method || 'GET').toUpperCase();
+  if (PUBLIC_DEMO_DATA && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    return Promise.resolve(new Response(JSON.stringify({
+      success: false,
+      message: 'Demo presentation only — no information was submitted.',
+      demo_blocked: true,
+    }), { status: 403, headers: { 'Content-Type': 'application/json' } }));
+  }
   const headers = new Headers(options.headers);
   headers.set('Accept', 'application/json');
   // FormData bodies must let the browser set the multipart boundary itself.
@@ -213,8 +221,11 @@ export const api = {
   },
 
   async getPublicProperties(): Promise<Property[] | null> {
-    // Static catalogue only when there is NO API origin at all.
-    if (!API_BASE_URL) return initialProperties.map((property) => ({ ...property }));
+    // Missing API origin: never silently expose static/demo catalogue as live data.
+    if (!API_BASE_URL) {
+      if (PUBLIC_DEMO_DATA) return PRESENTATION_PROPERTIES.map((property) => ({ ...property }));
+      return null;
+    }
 
     try {
       const query = new URLSearchParams({ purpose: 'sale', per_page: '500' });
@@ -382,7 +393,10 @@ export const api = {
   },
 
   async getCatalog(): Promise<Record<string, unknown> | null> {
-    if (!API_BASE_URL) return buildStaticPublicCatalog();
+    if (!API_BASE_URL) {
+      if (PUBLIC_DEMO_DATA) return buildStaticPublicCatalog();
+      return null;
+    }
     try {
       const res = await apiFetch('/catalog');
       if (!res.ok) return null;
