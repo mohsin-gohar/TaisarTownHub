@@ -47,21 +47,45 @@ git checkout feat/agency-ui-repair-deploy
 # git checkout <PINNED_SHA>
 ```
 
-## 6. Create environment file
+## 6. Create environment file and APP_KEY
 ```bash
-cp deployment/hostinger-vps/.env.vps.example .env   # if provided; otherwise create manually
+cp deployment/hostinger-vps/.env.example .env
+chmod 600 .env
+# Edit .env: fill DB_ROOT_PASSWORD, DB_PASSWORD, REDIS_PASSWORD, MAIL_*, etc.
+# Leave APP_KEY empty on first install, then generate it:
+bash deployment/hostinger-vps/generate-app-key.sh
 chmod 600 .env
 ```
-Fill required values from `ENVIRONMENT.md`. Generate `APP_KEY` once and preserve it.
+`generate-app-key.sh` uses a cryptographically secure random source, writes a Laravel-compatible `base64:` key, refuses to overwrite an existing non-empty `APP_KEY`, and does not print the key. **Never regenerate APP_KEY during routine redeploy.**
 
-## 7. TLS certificates
-`nginx/nginx.conf` expects `/etc/nginx/ssl/fullchain.pem` and `privkey.pem` mounted into the nginx container. Use Let's Encrypt/certbot on the host and mount certs, or use an ACME companion. Do not change live DNS before owner authorization.
+## 7. TLS certificates (required before Nginx starts)
+`nginx/nginx.conf` expects `nginx/ssl/fullchain.pem` and `nginx/ssl/privkey.pem` (mounted into the nginx container).
+
+**Owner action required first:** create/confirm DNS A records for `taisartownhub.com`, `www.taisartownhub.com`, and `api.taisartownhub.com` point to the VPS IP. Do not request certs until DNS is correct.
+
+After DNS is confirmed and ports 80/443 are reachable:
+```bash
+# Install certbot if needed (official certbot instructions for Ubuntu)
+sudo snap install --classic certbot
+sudo ln -sf /snap/bin/certbot /usr/bin/certbot
+
+# Bootstrap certs (script stops nginx if running, runs certbot standalone, installs certs)
+sudo bash deployment/hostinger-vps/tls-bootstrap.sh --email admin@taisartownhub.com --confirm-dns
+```
+
+Cert files are copied to `nginx/ssl/` with safe permissions. Never commit certs/private keys.
+
+**Renewal (cron/systemd timer):**
+```bash
+certbot renew --deploy-hook 'cp /etc/letsencrypt/live/taisartownhub.com/fullchain.pem /opt/taisartownhub/nginx/ssl/fullchain.pem && cp /etc/letsencrypt/live/taisartownhub.com/privkey.pem /opt/taisartownhub/nginx/ssl/privkey.pem && chmod 644 /opt/taisartownhub/nginx/ssl/fullchain.pem && chmod 600 /opt/taisartownhub/nginx/ssl/privkey.pem && cd /opt/taisartownhub && docker compose exec -T nginx nginx -s reload'
+```
 
 ## 8. Preflight and deploy
 ```bash
 bash deployment/hostinger-vps/preflight.sh
 bash deployment/hostinger-vps/deploy.sh --pin <PINNED_SHA>
 ```
+Deploy validates env/TLS, builds images, starts mysql/redis/clamav, waits for health, takes a pre-migration backup, runs one-shot migrations, starts app services, waits for health, and runs strict smoke tests. It fails on any critical check.
 
 ## 9. Smoke test
 ```bash
@@ -69,4 +93,8 @@ bash deployment/hostinger-vps/smoke-test.sh
 ```
 
 ## 10. Backups
-Schedule `backup.sh` via cron/systemd timer. Test restore on isolated environment.
+Default backup location: `/var/backups/taisartownhub` (outside git checkout, `700`).
+```bash
+sudo bash deployment/hostinger-vps/backup.sh
+```
+Schedule via cron/systemd timer. Configure `BACKUP_RETENTION_DAYS` only with an explicit retention policy; backups are not auto-deleted by default. Test restore on an isolated environment before relying on backups.

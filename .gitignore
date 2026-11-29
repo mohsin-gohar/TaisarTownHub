@@ -64,3 +64,7 @@ deployment/hostinger/backend-public/
 
 # Local database exports (contain real rows — never commit/push)
 database-dumps/
+
+# VPS deployment runtime metadata/backups (never commit)
+.deploy/
+.backups/

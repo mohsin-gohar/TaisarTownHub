@@ -33,19 +33,31 @@ fi
 [ -f nginx/nginx.conf ] || fail "nginx/nginx.conf missing"
 ok "Required compose files present"
 
+# TLS certs required before public nginx
+[ -s nginx/ssl/fullchain.pem ] || fail "Missing nginx/ssl/fullchain.pem - run deployment/hostinger-vps/tls-bootstrap.sh after DNS confirmation"
+[ -s nginx/ssl/privkey.pem ] || fail "Missing nginx/ssl/privkey.pem - run deployment/hostinger-vps/tls-bootstrap.sh after DNS confirmation"
+ok "TLS certificate files present"
+
 # .env checks (no secret values printed)
 if [ ! -f .env ]; then
-  warn ".env not found in repo root; create it before deploy (chmod 600)"
-else
-  perm=$(stat -c '%a' .env 2>/dev/null || stat -f '%Lp' .env 2>/dev/null || echo unknown)
-  [ "$perm" = "600" ] || warn ".env permissions are $perm; expected 600"
-  for k in APP_KEY DB_ROOT_PASSWORD DB_PASSWORD REDIS_PASSWORD; do
-    grep -q "^${k}=" .env || warn "Missing $k in .env"
-  done
-  if grep -q '^APP_DEBUG=true' .env; then fail "APP_DEBUG=true in .env"; fi
-  if grep -q '^VITE_PUBLIC_DEMO_DATA=true' .env; then warn "VITE_PUBLIC_DEMO_DATA=true in .env (must be false for real production)"; fi
-  ok ".env presence checked"
+  fail ".env not found in repo root; create it from deployment/hostinger-vps/.env.example and chmod 600"
 fi
+perm=$(stat -c '%a' .env 2>/dev/null || stat -f '%Lp' .env 2>/dev/null || echo unknown)
+[ "$perm" = "600" ] || fail ".env permissions are $perm; expected 600"
+ok ".env permissions 600"
+
+for k in APP_KEY DB_ROOT_PASSWORD DB_PASSWORD REDIS_PASSWORD; do
+  grep -q "^${k}=" .env || fail "Missing $k in .env"
+  val=$(grep "^${k}=" .env | tail -n1 | cut -d= -f2- | tr -d '\r')
+  [ -n "$val" ] || fail "$k is empty in .env"
+done
+ok "Required secrets present"
+
+grep -q '^APP_DEBUG=true' .env && fail "APP_DEBUG=true in .env" || true
+grep -q '^VITE_PUBLIC_DEMO_DATA=true' .env && fail "VITE_PUBLIC_DEMO_DATA=true in .env" || true
+grep -Eq '^MALWARE_SCAN_ENABLED=false' .env && fail "MALWARE_SCAN_ENABLED=false in .env" || true
+grep -Eq '^MALWARE_SCAN_FAIL_CLOSED=false' .env && fail "MALWARE_SCAN_FAIL_CLOSED=false in .env" || true
+ok ".env safety invariants checked"
 
 # Docker compose config validation
 docker compose config >/dev/null || fail "docker compose config invalid"
@@ -60,4 +72,4 @@ if command -v git >/dev/null 2>&1; then
   fi
 fi
 
-echo "[PREFLIGHT] Complete. Review warnings before deployment."
+echo "[PREFLIGHT] Complete"

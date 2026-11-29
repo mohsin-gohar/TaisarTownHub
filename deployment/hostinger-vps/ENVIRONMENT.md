@@ -4,7 +4,15 @@
 - Store secrets in `/opt/taisartownhub/.env` (or chosen app dir) on the VPS only.
 - `chmod 600 .env`; owner root or dedicated deploy user.
 - Never commit `.env`. Never print secrets in logs.
-- Generate `APP_KEY` once for a new install: `docker compose run --rm backend php artisan key:generate --show` then store it. **Never regenerate on routine redeploy.**
+- Generate `APP_KEY` once for a new install **before** `docker compose config`, because compose requires APP_KEY. Use:
+  ```bash
+  cp deployment/hostinger-vps/.env.example .env
+  chmod 600 .env
+  # fill required secrets, leave APP_KEY empty
+  bash deployment/hostinger-vps/generate-app-key.sh
+  ```
+  The script uses a cryptographically secure random source, writes a Laravel-compatible `base64:` key to `.env`, refuses to overwrite an existing non-empty key, and does not print the key.
+- **Never regenerate APP_KEY during routine deployment.** Preserve it forever for the installation.
 - Rotate secrets only with an explicit, planned procedure.
 
 ## Required variables
@@ -45,5 +53,11 @@ Stripe/Flutterwave/Sentry/LogRocket/GA/Google OAuth keys. Do not enable payment 
 ## Filesystem permissions
 - `.env`: 600
 - deployment scripts: 750
-- backup dir: 700, owned by root/deploy user
+- backup dir: 700, owned by root/deploy user. Default: `/var/backups/taisartownhub` (outside git checkout). Configurable via `BACKUP_ROOT`, but must not be inside repo.
+- `nginx/ssl/fullchain.pem`: 644; `nginx/ssl/privkey.pem`: 600
 - Docker volumes manage internal app data; host backup exports must be protected.
+
+## TLS
+- Run `deployment/hostinger-vps/tls-bootstrap.sh` only after DNS A records for `taisartownhub.com` and `api.taisartownhub.com` point to the VPS.
+- Never commit certificates/private keys. Never print private key contents.
+- Renew with certbot and reload nginx; see `tls-bootstrap.sh` output and INSTALL.md.
