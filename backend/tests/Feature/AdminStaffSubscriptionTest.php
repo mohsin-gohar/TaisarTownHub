@@ -72,7 +72,7 @@ class AdminStaffSubscriptionTest extends EnterpriseTestCase
         $this->postJson('/api/admin/plans', $base, $headers)
             ->assertStatus(201)
             ->assertJsonPath('plan.currency', 'PKR')
-            ->assertJsonPath('plan.price', 5000);
+            ->assertJsonPath('plan.price', '5000.00');
     }
 
     public function test_platform_admin_can_manage_users_with_self_protection(): void
@@ -576,7 +576,7 @@ class AdminStaffSubscriptionTest extends EnterpriseTestCase
         $deal = Transaction::create([
             'id' => 'txn_' . \Illuminate\Support\Str::random(10),
             'dealNumber' => 'DEAL-' . \Illuminate\Support\Str::upper(\Illuminate\Support\Str::random(6)),
-            'propertyId' => 'prop_' . \Illuminate\Support\Str::random(8),
+            'propertyId' => null,
             'propertyTitle' => 'Dashboard report plot',
             'sellerName' => 'Seller',
             'buyerName' => 'Buyer',
