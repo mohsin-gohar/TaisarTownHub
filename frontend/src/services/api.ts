@@ -11,6 +11,13 @@ import {
   initialTestimonials,
 } from '../data/publicSeed';
 import { initialAgencyVideos } from '../data/agencyVideosSeed';
+import { PUBLIC_DEMO_DATA } from '../config/appMode';
+import {
+  PRESENTATION_AGENCIES,
+  PRESENTATION_PROPERTIES,
+  getPresentationAgencyBySlug,
+  getPresentationPropertiesByAgency,
+} from '../data/publicPresentationDemo';
 import type { Property } from '../types';
 import { mapApiProperty } from '../utils/apiProperty';
 
@@ -87,66 +94,6 @@ function buildStaticPublicCatalog(): Record<string, unknown> {
     cms: initialCMSConfig,
   };
 }
-
-const DEMO_FALLBACK_AGENCIES = [
-  {
-    id: 'demo-rise-ground',
-    name: 'Rise Ground',
-    slug: 'rise-ground',
-    logo_url: null,
-    cover_url: null,
-    description: 'Property advisory and listing support for Taiser Town Scheme 45 buyers and sellers.',
-    city: 'Karachi',
-    office_address: 'Taiser Town, Scheme 45, Karachi',
-    verification_status: 'verified',
-    member_count: 4,
-    listing_count: 6,
-    sale_listing_count: 6,
-    rent_listing_count: 0,
-    since: '2024',
-    phone: '+92 300 0000000',
-    whatsapp: '+92 300 0000000',
-    website: null,
-  },
-  {
-    id: 'demo-taisar-estates',
-    name: 'Taisar Estates',
-    slug: 'taisar-estates',
-    logo_url: null,
-    cover_url: null,
-    description: 'Residential and commercial property guidance with a focus on verified Scheme 45 opportunities.',
-    city: 'Karachi',
-    office_address: 'Scheme 45, Karachi',
-    verification_status: 'verified',
-    member_count: 3,
-    listing_count: 4,
-    sale_listing_count: 4,
-    rent_listing_count: 0,
-    since: '2023',
-    phone: '+92 300 0000001',
-    whatsapp: '+92 300 0000001',
-    website: null,
-  },
-  {
-    id: 'demo-scheme45-realty',
-    name: 'Scheme 45 Realty',
-    slug: 'scheme-45-realty',
-    logo_url: null,
-    cover_url: null,
-    description: 'Local real estate consultants helping clients explore plots, homes, and investment options.',
-    city: 'Karachi',
-    office_address: 'Taiser Town, Karachi',
-    verification_status: 'verified',
-    member_count: 5,
-    listing_count: 8,
-    sale_listing_count: 8,
-    rent_listing_count: 0,
-    since: '2022',
-    phone: '+92 300 0000002',
-    whatsapp: '+92 300 0000002',
-    website: null,
-  },
-];
 
 const TOKEN_KEY = 'tth_token';
 
@@ -291,8 +238,9 @@ export const api = {
         .map(mapApiProperty)
         .filter((property) => property.id !== '');
     } catch {
-      // Frontend-only demo fallback for unavailable backend (requested for showcase).
-      return initialProperties.map((property) => ({ ...property }));
+      // Frontend-only presentation demo data, gated by explicit flag.
+      if (PUBLIC_DEMO_DATA) return PRESENTATION_PROPERTIES.map((property) => ({ ...property }));
+      return null;
     }
   },
 
@@ -307,10 +255,11 @@ export const api = {
       if (!res.ok) throw new Error('bad response');
       return await res.json();
     } catch {
-      // Frontend-only demo fallback for unavailable backend (requested for demo/showcase).
+      if (!PUBLIC_DEMO_DATA) return null;
+      // Frontend-only presentation demo data, gated by explicit flag.
       const q = String(params.search || '').toLowerCase().trim();
       const city = String(params.city || '').toLowerCase().trim();
-      let items = DEMO_FALLBACK_AGENCIES.filter((a) => {
+      let items = PRESENTATION_AGENCIES.filter((a) => {
         const matchesQ = !q || a.name.toLowerCase().includes(q) || (a.description || '').toLowerCase().includes(q) || (a.city || '').toLowerCase().includes(q);
         const matchesCity = !city || (a.city || '').toLowerCase().includes(city);
         const matchesListings = !params.has_listings || (a.listing_count || 0) > 0;
@@ -334,9 +283,9 @@ export const api = {
       if (!res.ok) throw new Error('bad response');
       return await res.json();
     } catch {
-      // Frontend-only demo fallback for unavailable backend.
+      if (!PUBLIC_DEMO_DATA) return null;
       const limit = Number(params.limit || 6);
-      return { success: true, featured: false, agencies: DEMO_FALLBACK_AGENCIES.slice(0, limit) };
+      return { success: true, featured: false, agencies: PRESENTATION_AGENCIES.slice(0, limit) };
     }
   },
 
@@ -351,10 +300,23 @@ export const api = {
       if (!res.ok) throw new Error('bad response');
       return await res.json();
     } catch {
-      // Frontend-only demo fallback for unavailable backend.
-      const match = DEMO_FALLBACK_AGENCIES.find((a) => a.slug === idOrSlug || a.id === idOrSlug);
+      if (!PUBLIC_DEMO_DATA) return null;
+      const match = getPresentationAgencyBySlug(idOrSlug);
       if (!match) return { success: false, message: 'Agency not found.' };
-      return { success: true, agency: { ...match, stats: { public_listings: match.listing_count || 0, sale_listings: match.sale_listing_count || 0, rent_listings: 0, team_members: match.member_count || 0 }, listings: { data: [] } } };
+      const listings = getPresentationPropertiesByAgency(match.id);
+      return {
+        success: true,
+        agency: {
+          ...match,
+          stats: {
+            public_listings: listings.length,
+            sale_listings: listings.length,
+            rent_listings: 0,
+            team_members: match.member_count || 0,
+          },
+          listings: { data: listings },
+        },
+      };
     }
   },
 

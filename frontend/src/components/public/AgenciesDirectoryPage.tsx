@@ -227,9 +227,14 @@ export const AgenciesDirectoryPage: React.FC = () => {
                         <h2 className="font-serif-luxury text-lg font-bold text-white leading-snug group-hover:text-[#E7C878] transition-colors">
                           {agency.name}
                         </h2>
-                        {agency.verification_status === 'verified' && (
+                        {agency.verification_status === 'verified' && !String(agency.id).startsWith('demo-') && !(agency as any).is_demo && (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
                             <BadgeCheck className="w-3 h-3" /> Verified
+                          </span>
+                        )}
+                        {(String(agency.id).startsWith('demo-') || (agency as any).is_demo) && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-200 border border-sky-500/30 shrink-0">
+                            SAMPLE AGENCY
                           </span>
                         )}
                       </div>

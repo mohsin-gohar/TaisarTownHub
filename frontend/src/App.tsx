@@ -92,6 +92,8 @@ const FALLBACK_FEATURED_AGENCIES: FeaturedAgency[] = [
   },
 ];
 
+import { PUBLIC_DEMO_DATA } from './config/appMode';
+import { PRESENTATION_DEMO_BANNER } from './data/publicPresentationDemo';
 // SEO utilities from the single source of truth
 import {
   SEO_ROUTES,
@@ -391,6 +393,11 @@ const MainAppContent: React.FC = () => {
             Skip to main content
           </a>
           <Navbar />
+          {PUBLIC_DEMO_DATA && (
+            <div className="bg-sky-500/15 border-b border-sky-400/30 text-sky-100 text-xs sm:text-sm px-4 py-2 text-center font-medium" role="status">
+              {PRESENTATION_DEMO_BANNER}
+            </div>
+          )}
 
           <main id="main-content" className="flex-1 page-surface">
             {isNotFoundRoute ? (
@@ -440,10 +447,10 @@ const MainAppContent: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {featuredAgenciesLoading ? (
                     <p role="status" className="text-slate-400">Loading agencies…</p>
-                  ) : (featuredAgencies.length > 0 ? featuredAgencies : FALLBACK_FEATURED_AGENCIES).map((agency) => (
+                  ) : (featuredAgencies.length > 0 ? featuredAgencies : (PUBLIC_DEMO_DATA ? FALLBACK_FEATURED_AGENCIES : [])).map((agency) => (
                     <a
                       key={agency.id}
-                      href={agency.id.startsWith('sample-') ? '/agencies' : `/agencies/${encodeURIComponent(agency.slug || agency.id)}`}
+                      href={`/agencies/${encodeURIComponent(agency.slug || agency.id)}`}
                       className="group flex items-start gap-4 rounded-2xl border border-slate-800 bg-[#0B1220] p-5 hover:border-[#E7C878]/50 hover:-translate-y-0.5 transition-all shadow-lg"
                     >
                       {agency.logo_url ? (
@@ -460,7 +467,7 @@ const MainAppContent: React.FC = () => {
                             <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                               agency.badge === 'Sponsored'
                                 ? 'border-[#E7C878]/60 bg-[#E7C878]/10 text-[#F6E3B4]'
-                                : agency.badge === 'Sample'
+                                : agency.badge === 'Sample' || agency.badge === 'DEMO'
                                   ? 'border-sky-500/40 bg-sky-500/10 text-sky-200'
                                   : 'border-slate-600 bg-slate-800/60 text-slate-200'
                             }`}>
@@ -473,9 +480,15 @@ const MainAppContent: React.FC = () => {
                       </span>
                     </a>
                   ))}
-                  {!featuredAgenciesLoading && featuredAgencies.length === 0 && (
+                  {!featuredAgenciesLoading && featuredAgencies.length === 0 && !PUBLIC_DEMO_DATA && (
+                    <div className="sm:col-span-2 lg:col-span-3 py-8 text-center">
+                      <p className="text-slate-300 font-semibold">{featuredAgenciesError ? 'Agency directory is unavailable right now.' : 'No public agencies are available yet.'}</p>
+                      <button onClick={() => { window.history.pushState({}, '', '/agencies'); window.dispatchEvent(new PopStateEvent('popstate')); }} className="mt-3 text-sm text-[#E7C878] hover:text-[#F6E3B4]">Browse the agency directory</button>
+                    </div>
+                  )}
+                  {!featuredAgenciesLoading && featuredAgencies.length === 0 && PUBLIC_DEMO_DATA && (
                     <div className="sm:col-span-2 lg:col-span-3 -mt-2 text-center">
-                      <p className="text-xs text-slate-500">{featuredAgenciesError ? 'Live agency directory is currently unavailable; showing sample agency cards.' : 'Showing sample agency cards until live agencies are published.'}</p>
+                      <p className="text-xs text-slate-500">Showing frontend-only sample agency cards for presentation.</p>
                     </div>
                   )}
                 </div>

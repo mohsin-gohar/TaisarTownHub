@@ -33,7 +33,7 @@ import {
   initialPlotMarkers
 } from '../data/publicSeed';
 import { initialAgencyVideos } from '../data/agencyVideosSeed';
-import { APP_MODE, DEMO_PIN, IS_DEMO } from '../config/appMode';
+import { APP_MODE, DEMO_PIN, IS_DEMO, PUBLIC_DEMO_DATA } from '../config/appMode';
 import { checkDuplicateProperty, hasPermission, userHasPermission, maskCNIC, calculateMediaSaleProfit } from '../utils/logic';
 import { logAudit } from '../domain/auditLog';
 import { normalizeRole, authorize, ROLE_LABELS, toLegacyRoleLabel, type Permission } from '../domain/permissions';
@@ -1927,6 +1927,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       submittedAt: formattedDate,
       adminNotes: 'New inquiry received via public portal. Awaiting agent follow-up.'
     };
+
+    if (PUBLIC_DEMO_DATA) {
+      showToast('info', 'Demo presentation only — no message was sent.');
+      return false;
+    }
 
     if (!backendConnected) {
       showToast('error', 'Our inquiry desk is temporarily unreachable. Please try again or call the advisory desk.');

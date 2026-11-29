@@ -53,3 +53,14 @@ export const DEMO_PIN: string = String(
 );
 
 export const IS_DEMO: boolean = APP_MODE === 'demo';
+
+/**
+ * Public presentation/demo marketplace data flag.
+ * Independent from APP_MODE: presentation builds keep APP_MODE=production but
+ * may enable frontend-only sample agencies/properties for showcase.
+ */
+export const PUBLIC_DEMO_DATA: boolean = String(
+  (typeof import.meta !== 'undefined'
+    ? (import.meta as { env?: Record<string, string> }).env?.VITE_PUBLIC_DEMO_DATA
+    : undefined) || ''
+).toLowerCase() === 'true';
