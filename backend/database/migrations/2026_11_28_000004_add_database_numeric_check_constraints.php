@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use RuntimeException;
 
 /**
  * Enforce numeric invariants at the database boundary.
@@ -51,19 +50,19 @@ return new class extends Migration
 
         $version = (string) DB::selectOne('SELECT VERSION() AS version')->version;
         if (stripos($version, 'mariadb') === false && version_compare($version, '8.0.16', '<')) {
-            throw new RuntimeException('Database CHECK constraints require MySQL 8.0.16 or newer.');
+            throw new \RuntimeException('Database CHECK constraints require MySQL 8.0.16 or newer.');
         }
 
         $violations = [];
         foreach ($this->checks as $table => $constraints) {
             if (!Schema::hasTable($table)) {
-                throw new RuntimeException("Cannot add database checks: required table {$table} is missing.");
+                throw new \RuntimeException("Cannot add database checks: required table {$table} is missing.");
             }
 
             foreach ($constraints as $name => $expression) {
                 $column = preg_match('/^([a-z_]+)\s/', $expression, $matches) ? $matches[1] : null;
                 if ($column !== null && !Schema::hasColumn($table, $column)) {
-                    throw new RuntimeException("Cannot add database check {$name}: {$table}.{$column} is missing.");
+                    throw new \RuntimeException("Cannot add database check {$name}: {$table}.{$column} is missing.");
                 }
 
                 if (DB::table($table)->whereRaw("NOT ({$expression})")->exists()) {
@@ -73,7 +72,7 @@ return new class extends Migration
         }
 
         if ($violations !== []) {
-            throw new RuntimeException(
+            throw new \RuntimeException(
                 'Cannot enforce database CHECK constraints; reconcile invalid rows first: '
                 . implode('; ', $violations)
             );

@@ -31,6 +31,10 @@ env:
   DB_ROOT_PASSWORD: test-root-password
   DB_PASSWORD: test-password
   REDIS_PASSWORD: test-redis-password
+  # docker-compose.yml interpolates ${APP_KEY:?} from the base file BEFORE the
+  # ci override is merged. This is a TEST-ONLY key (same value already used in
+  # docker-compose.ci.yml); it is never used in production.
+  APP_KEY: base64:FCkLXSSnmmfbGJwJic1ie3qcv8XYDzm78f9Ax91nIGM=
 
 jobs:
   docker-backend:
