@@ -34,19 +34,6 @@
 
 ---
 
-## PR creation (manual action required) — OpenCode agent note
-
-- `gh` CLI is not installed and no `GITHUB_TOKEN`/`GH_TOKEN` is available in this environment (git pushes use the Windows Credential Manager). Branch is pushed and ready; PR must be opened from the GitHub web UI:
-  - Base: `main` (do not merge — review only)
-  - Head: `audit/opencode-phase-7-agency-erp-workflows`
-  - Title: `Phase 7 — Agency ERP & Staff Workflows (OpenCode)`
-
-## Verdict (both agents preserved)
-
-- Kilocode branch verdict: OPEN — 3 defects remain; not VERIFIED.
-- OpenCode branch verdict: PARTIALLY VERIFIED — fixes applied on unmerged branch `audit/opencode-phase-7-agency-erp-workflows`.
-- Integrator note (final branch): the 3 defects were independently reproduced on `origin/main` and the fixes are integrated in this branch via reviewed commits. Neither agent's report was deleted; both are retained as historical evidence.
-
 ## Known non-Phase-7 / pre-existing issues (context)
 
 - Backend pre-existing failures (outside Phase 7 scope, from Phase 1-6 gap run): `DatabaseSchemaContractTest`, `FinanceIsolationTest`, `LegacyUnownedDataHandlingTest`, `AdminStaffSubscriptionTest`, plus 3 others — 7 total at last full run.
