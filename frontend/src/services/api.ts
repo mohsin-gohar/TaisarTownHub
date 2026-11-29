@@ -88,6 +88,66 @@ function buildStaticPublicCatalog(): Record<string, unknown> {
   };
 }
 
+const DEMO_FALLBACK_AGENCIES = [
+  {
+    id: 'demo-rise-ground',
+    name: 'Rise Ground',
+    slug: 'rise-ground',
+    logo_url: null,
+    cover_url: null,
+    description: 'Property advisory and listing support for Taiser Town Scheme 45 buyers and sellers.',
+    city: 'Karachi',
+    office_address: 'Taiser Town, Scheme 45, Karachi',
+    verification_status: 'verified',
+    member_count: 4,
+    listing_count: 6,
+    sale_listing_count: 6,
+    rent_listing_count: 0,
+    since: '2024',
+    phone: '+92 300 0000000',
+    whatsapp: '+92 300 0000000',
+    website: null,
+  },
+  {
+    id: 'demo-taisar-estates',
+    name: 'Taisar Estates',
+    slug: 'taisar-estates',
+    logo_url: null,
+    cover_url: null,
+    description: 'Residential and commercial property guidance with a focus on verified Scheme 45 opportunities.',
+    city: 'Karachi',
+    office_address: 'Scheme 45, Karachi',
+    verification_status: 'verified',
+    member_count: 3,
+    listing_count: 4,
+    sale_listing_count: 4,
+    rent_listing_count: 0,
+    since: '2023',
+    phone: '+92 300 0000001',
+    whatsapp: '+92 300 0000001',
+    website: null,
+  },
+  {
+    id: 'demo-scheme45-realty',
+    name: 'Scheme 45 Realty',
+    slug: 'scheme-45-realty',
+    logo_url: null,
+    cover_url: null,
+    description: 'Local real estate consultants helping clients explore plots, homes, and investment options.',
+    city: 'Karachi',
+    office_address: 'Taiser Town, Karachi',
+    verification_status: 'verified',
+    member_count: 5,
+    listing_count: 8,
+    sale_listing_count: 8,
+    rent_listing_count: 0,
+    since: '2022',
+    phone: '+92 300 0000002',
+    whatsapp: '+92 300 0000002',
+    website: null,
+  },
+];
+
 const TOKEN_KEY = 'tth_token';
 
 /** Currently acting agency (resolved server-side, sent back as X-Agency-Id). */
@@ -214,7 +274,7 @@ export const api = {
       const res = await fetch(`${API_BASE_URL}/properties?${query.toString()}`, {
         headers: { Accept: 'application/json' },
       });
-      if (!res.ok) return null;
+      if (!res.ok) throw new Error('bad response');
 
       const body = await res.json();
       const rows: unknown[] = Array.isArray(body)
@@ -231,7 +291,8 @@ export const api = {
         .map(mapApiProperty)
         .filter((property) => property.id !== '');
     } catch {
-      return null;
+      // Frontend-only demo fallback for unavailable backend (requested for showcase).
+      return initialProperties.map((property) => ({ ...property }));
     }
   },
 
@@ -243,10 +304,21 @@ export const api = {
       }
       const suffix = query.toString() ? `?${query.toString()}` : '';
       const res = await fetch(`${API_BASE_URL}/agencies${suffix}`);
-      if (!res.ok) return null;
+      if (!res.ok) throw new Error('bad response');
       return await res.json();
     } catch {
-      return null;
+      // Frontend-only demo fallback for unavailable backend (requested for demo/showcase).
+      const q = String(params.search || '').toLowerCase().trim();
+      const city = String(params.city || '').toLowerCase().trim();
+      let items = DEMO_FALLBACK_AGENCIES.filter((a) => {
+        const matchesQ = !q || a.name.toLowerCase().includes(q) || (a.description || '').toLowerCase().includes(q) || (a.city || '').toLowerCase().includes(q);
+        const matchesCity = !city || (a.city || '').toLowerCase().includes(city);
+        const matchesListings = !params.has_listings || (a.listing_count || 0) > 0;
+        return matchesQ && matchesCity && matchesListings;
+      });
+      if (params.sort === 'newest') items = [...items].reverse();
+      if (params.sort === 'listings') items = [...items].sort((a, b) => (b.listing_count || 0) - (a.listing_count || 0));
+      return { success: true, agencies: { data: items, current_page: 1, last_page: 1, total: items.length } };
     }
   },
 
@@ -259,10 +331,12 @@ export const api = {
       }
       const suffix = query.toString() ? `?${query.toString()}` : '';
       const res = await fetch(`${API_BASE_URL}/agencies/featured${suffix}`);
-      if (!res.ok) return null;
+      if (!res.ok) throw new Error('bad response');
       return await res.json();
     } catch {
-      return null;
+      // Frontend-only demo fallback for unavailable backend.
+      const limit = Number(params.limit || 6);
+      return { success: true, featured: false, agencies: DEMO_FALLBACK_AGENCIES.slice(0, limit) };
     }
   },
 
@@ -274,10 +348,13 @@ export const api = {
       }
       const suffix = query.toString() ? `?${query.toString()}` : '';
       const res = await fetch(`${API_BASE_URL}/agencies/${encodeURIComponent(idOrSlug)}${suffix}`);
-      if (!res.ok) return null;
+      if (!res.ok) throw new Error('bad response');
       return await res.json();
     } catch {
-      return null;
+      // Frontend-only demo fallback for unavailable backend.
+      const match = DEMO_FALLBACK_AGENCIES.find((a) => a.slug === idOrSlug || a.id === idOrSlug);
+      if (!match) return { success: false, message: 'Agency not found.' };
+      return { success: true, agency: { ...match, stats: { public_listings: match.listing_count || 0, sale_listings: match.sale_listing_count || 0, rent_listings: 0, team_members: match.member_count || 0 }, listings: { data: [] } } };
     }
   },
 
