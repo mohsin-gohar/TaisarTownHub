@@ -87,7 +87,7 @@ export const Navbar: React.FC = () => {
                   <span className="text-white">TAISAR</span>{' '}
                   <span className="gold-gradient-text font-brand-cinzel">TOWN HUB</span>
                 </h1>
-                <p className="text-[11px] text-[#E7C878]">Find &middot; Sell &middot; Invest</p>
+                <p className="text-[11px] text-[#E7C878]">مضبوط بنیاد، پائیدار ترقی</p>
               </div>
               {/* Accessible name on mobile, where the wordmark is display:none. */}
               <span className="sr-only">Taisar Town Hub home</span>
