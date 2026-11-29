@@ -146,6 +146,11 @@ export function clearPendingMfaChallenge(): void {
 async function apiFetch(path: string, options: RequestInit = {}): Promise<Response> {
   const method = String(options.method || 'GET').toUpperCase();
   if (PUBLIC_DEMO_DATA && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('tt-demo-blocked', {
+        detail: { message: 'Demo presentation only — no information was submitted.' },
+      }));
+    }
     return Promise.resolve(new Response(JSON.stringify({
       success: false,
       message: 'Demo presentation only — no information was submitted.',

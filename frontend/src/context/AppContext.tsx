@@ -519,6 +519,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }, 4500);
   };
 
+  useEffect(() => {
+    let last = 0;
+    const handler = (e: Event) => {
+      const now = Date.now();
+      if (now - last < 1500) return;
+      last = now;
+      const detail = (e as CustomEvent<{ message?: string }>).detail;
+      showToast('info', detail?.message || 'Demo presentation only — no information was submitted.');
+    };
+    window.addEventListener('tt-demo-blocked', handler as EventListener);
+    return () => window.removeEventListener('tt-demo-blocked', handler as EventListener);
+  }, []);
+
   const applyServerData = (data: Record<string, unknown>, staff: boolean) => {
     const list = <T,>(key: string): T[] | null => (Array.isArray(data[key]) ? (data[key] as T[]) : null);
     const projectsFromDb = list<Project>('projects');
