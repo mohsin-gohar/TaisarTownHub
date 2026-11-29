@@ -175,8 +175,9 @@ export const AgenciesDirectoryPage: React.FC = () => {
         </div>
 
         {error && (
-          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200">
-            {error}
+          <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200">
+            <p className="font-semibold">{error}</p>
+            <p className="mt-1 text-rose-200/80">If this keeps happening, the agency service may be temporarily unavailable. Please try Refresh.</p>
           </div>
         )}
 
