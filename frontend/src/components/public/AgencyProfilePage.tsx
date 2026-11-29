@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowLeft, BadgeCheck, Building2, Globe, Mail, MapPin, Phone,
-  X, ChevronLeft, ChevronRight, Home, BedDouble, Bath, Ruler, ShieldCheck, Eye,
+  X, ChevronLeft, ChevronRight, Home, BedDouble, Bath, Ruler, ShieldCheck, Eye, RefreshCw,
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useApp } from '../../context/AppContext';
@@ -286,6 +286,8 @@ export const AgencyProfilePage: React.FC<{ slug: string }> = ({ slug }) => {
   const [agency, setAgency] = useState<AgencyProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [selected, setSelected] = useState<Listing | null>(null);
 
   useEffect(() => {
@@ -293,10 +295,18 @@ export const AgencyProfilePage: React.FC<{ slug: string }> = ({ slug }) => {
     (async () => {
       setLoading(true);
       setNotFound(false);
+      setFailed(false);
       const body = await api.getPublicAgency(slug, { per_page: 50, purpose: 'sale' });
       if (!active) return;
       setLoading(false);
-      if (!body || body.success === false || !body.agency) {
+      if (!body) {
+        // The API could not be reached / returned no usable payload: this is a
+        // fetch failure, NOT proof that the agency does not exist.
+        setFailed(true);
+        setAgency(null);
+        return;
+      }
+      if (body.success === false || !body.agency) {
         setNotFound(true);
         setAgency(null);
         return;
@@ -304,7 +314,7 @@ export const AgencyProfilePage: React.FC<{ slug: string }> = ({ slug }) => {
       setAgency(body.agency as AgencyProfile);
     })();
     return () => { active = false; };
-  }, [slug]);
+  }, [slug, reloadKey]);
 
   const listings: Listing[] = useMemo(() => {
     const raw = agency?.listings;
@@ -335,6 +345,22 @@ export const AgencyProfilePage: React.FC<{ slug: string }> = ({ slug }) => {
     );
   }
 
+  if (failed) {
+    return (
+      <div className="min-h-screen bg-[#07141E] pt-16 pb-20 px-4 text-center">
+        <div className="max-w-lg mx-auto space-y-4">
+          <Building2 className="w-12 h-12 text-slate-600 mx-auto" />
+          <h1 className="text-white text-2xl font-bold">Could not load agency</h1>
+          <p className="text-slate-400">The agency profile could not be reached right now. Please check your connection and try again.</p>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button onClick={() => setReloadKey((k) => k + 1)} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E7C878] text-[#0B1220] font-bold"><RefreshCw className="w-4 h-4" /> Try again</button>
+            <button onClick={backToDirectory} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-700 text-slate-200 hover:text-white font-bold"><ArrowLeft className="w-4 h-4" /> Back to agencies</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (notFound || !agency) {
     return (
       <div className="min-h-screen bg-[#07141E] pt-16 pb-20 px-4 text-center">
@@ -357,8 +383,15 @@ export const AgencyProfilePage: React.FC<{ slug: string }> = ({ slug }) => {
   const stats = agency.stats || {
     public_listings: agency.listing_count ?? listings.length,
     sale_listings: agency.sale_listing_count ?? listings.filter((l) => l.listing_purpose === 'sale').length,
+    rent_listings: agency.rent_listing_count ?? 0,
     team_members: agency.member_count ?? 0,
   };
+  const statTiles = [
+    { label: 'Public listings', value: stats.public_listings ?? listings.length },
+    { label: 'For sale', value: stats.sale_listings ?? 0 },
+    { label: 'Rent listings', value: stats.rent_listings ?? 0 },
+    { label: 'Team members', value: stats.team_members ?? 0 },
+  ];
 
   return (
     <div className="min-h-screen bg-[#07141E] pb-20">
@@ -401,10 +434,7 @@ export const AgencyProfilePage: React.FC<{ slug: string }> = ({ slug }) => {
         </section>
 
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {[
-            { label: 'For sale', value: stats.sale_listings ?? 0 },
-            { label: 'Team members', value: stats.team_members ?? 0 },
-          ].map((item) => (
+          {statTiles.map((item) => (
             <div key={item.label} className="rounded-xl border border-slate-800 bg-[#0B1220] p-4 text-center">
               <div className="text-xl sm:text-2xl font-bold text-white">{item.value}</div>
               <div className="text-[11px] uppercase tracking-wide text-slate-400 mt-1">{item.label}</div>

@@ -79,7 +79,7 @@ export const AgenciesDirectoryPage: React.FC = () => {
   useEffect(() => {
     void load(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sort, hasListings]);
+  }, [search, city, hasListings, sort]);
 
   const cities = useMemo(() => {
     const set = new Set<string>();
@@ -205,7 +205,7 @@ export const AgenciesDirectoryPage: React.FC = () => {
                 AGENCY_WHATSAPP_MESSAGE
               );
               return (
-                <article key={agency.id} className="group rounded-2xl border border-slate-800 bg-[#0B1220] overflow-hidden hover:border-[#E7C878]/50 transition-all duration-300 hover:-translate-y-0.5 shadow-xl flex flex-col">
+                <article key={agency.id} className="group relative rounded-2xl border border-slate-800 bg-[#0B1220] overflow-hidden hover:border-[#E7C878]/50 transition-all duration-300 hover:-translate-y-0.5 shadow-xl flex flex-col">
                   <div className="relative h-28 bg-gradient-to-br from-slate-800 via-[#07141E] to-slate-900">
                     {agency.cover_url ? (
                       <img src={agency.cover_url} alt="" className="w-full h-full object-cover opacity-80" loading="lazy" />
@@ -260,7 +260,7 @@ export const AgenciesDirectoryPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="mt-auto pt-1 flex flex-wrap items-center gap-2">
+                    <div className="mt-auto pt-1 flex flex-wrap items-center gap-2 relative z-20">
                       <button
                         onClick={() => openAgency(agency)}
                         className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#E7C878] hover:bg-[#F3C464] text-[#0B1220] font-bold text-sm transition"
@@ -278,6 +278,13 @@ export const AgenciesDirectoryPage: React.FC = () => {
                       )}
                     </div>
                   </div>
+
+                  {/* Stretched clickable area for the whole card (keyboard accessible). */}
+                  <a
+                    href={`/agencies/${encodeURIComponent(agency.slug || agency.id)}`}
+                    aria-label={`Open ${agency.name} agency profile`}
+                    className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C878] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1220]"
+                  />
                 </article>
               );
             })}
