@@ -56,6 +56,12 @@ services:
     image: redis:7-alpine
     container_name: taisartownhub-redis
     restart: unless-stopped
+    # NO host port is published for redis: it is reachable only from services
+    # on taisartownhub-network (backend/worker/scheduler/migrate), never from
+    # the VPS host interface or the internet. Authentication is enforced by
+    # --requirepass below; the same value is injected into Laravel as
+    # REDIS_PASSWORD. Data survives password changes (password lives in
+    # config, not in the appendonly RDB/AOF files on redis_data).
     # The healthcheck below reads REDIS_PASSWORD inside the container, so the
     # value must be present in the container environment (the command alone
     # does not set it, which left every deployment's redis permanently
@@ -66,7 +72,9 @@ services:
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep -q PONG"]
+      # REDISCLI_AUTH (not `redis-cli -a`) keeps the password out of the
+      # container process table where `ps` would otherwise expose it.
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
       interval: 10s
       timeout: 5s
       retries: 10

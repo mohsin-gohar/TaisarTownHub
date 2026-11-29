@@ -52,3 +52,6 @@ nginx/ssl/
 .idea/
 # Backup archives
 backend.zip
+
+# Local database exports (contain real rows — never commit/push)
+database-dumps/
