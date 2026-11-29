@@ -57,5 +57,10 @@ nginx/ssl/
 # Backup archives
 backend.zip
 
+# Hostinger upload packages: keep ZIPs, ignore regenerated staging directories
+deployment/hostinger/frontend/
+deployment/hostinger/backend-app/
+deployment/hostinger/backend-public/
+
 # Local database exports (contain real rows — never commit/push)
 database-dumps/
