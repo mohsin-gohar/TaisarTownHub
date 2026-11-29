@@ -97,7 +97,13 @@ Observed candidate causes (verified against repo config):
 2. `frontend/.env.production.example` — created (new, committable).
 3. `backend/.env.production.example` — created (new, committable).
 4. `frontend/.env.production` — added missing `VITE_APP_MODE=production` + `VITE_SITE_URL=https://taisartownhub.com`.
-5. `frontend/.nvmrc` — added (Node 22) so Hostinger resolves Node 22.x from the `frontend` root dir.
+5. `frontend/.nvmrc` — pinned to `20` (matches Hostinger's Node 20.x plan).
+
+6. Hostinger redeploy fix (this pass): root `package.json` build script is now
+   `npm --prefix frontend ci && npm --prefix frontend run build`, so `frontend/node_modules`
+   is recreated on the server with executable `.bin/vite` (archive uploads strip those
+   permissions). Docs updated: root directory = repo root, Node 20.x, do NOT upload
+   `frontend/node_modules`.
 
 ## 6. What was NOT changed (intentionally)
 

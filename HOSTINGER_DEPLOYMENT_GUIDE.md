@@ -12,10 +12,10 @@ Use these settings on the Hostinger **Node.js** deployment screen:
 
 | Setting | Value | Source / verification |
 |---|---|---|
-| Root directory | `frontend` | Repo layout (`frontend/package.json`, `frontend/vite.config.ts`, `frontend/Dockerfile.prod` all assume `./frontend`) |
-| Node.js version | **22.x** | Compatible — Vite 8 requires `^20.19.0 \|\| >=22.12.0`; `package.json` engines `>=20`; repo Docker uses `node:20-alpine` (20 also valid, CI uses 20/22) |
-| Install command | `npm ci` | `frontend/package-lock.json` present + `frontend/Dockerfile.prod` uses `npm ci` |
-| Build command | `npm run build` | `frontend/package.json`: `vite build && npm run prerender:seo` |
+| Root directory | repo root (empty / `/`) | Root `package.json` holds the deploy build script; install/build run from here and call `npm --prefix frontend ci` |
+| Node.js version | **20.x** (Hostinger plan) | Keep at 20 — Node 20 satisfies `package.json` engines `>=20`; root `.nvmrc` and `frontend/.nvmrc` both pin `20` |
+| Install command | `npm ci` at the repo root (no frontend deps installed here) | Root `package.json` has no frontend deps; the root `build` script now runs `npm --prefix frontend ci` itself |
+| Build command | `npm run build` at the repo root | Root `package.json`: `npm --prefix frontend ci && npm --prefix frontend run build` — `npm ci` recreates `frontend/node_modules` with correct executable `.bin/vite` permissions |
 | Output directory | `dist` | Vite default; prerender writes into `dist/` |
 | Framework preset | Vite | Vite 8 detected |
 
@@ -52,7 +52,7 @@ VITE_DEMO_PIN =
 
 - Vite auto-loads `.env`, `.env.local`, `.env.<mode>`, `.env.<mode>.local` where `<mode>` =
   build mode (`production` for `vite build`).
-- With Hostinger root directory `frontend`, the accepted file names are:
+- With Hostinger root directory = repo root (build runs at root, then Vite runs inside `frontend`), the accepted env file names are `frontend/.env` or `frontend/.env.production`.
   - `frontend/.env` (loaded in all modes), or
   - `frontend/.env.production` (loaded for production builds).
 - The file must contain valid `KEY=value` lines with `VITE_`-prefixed keys and no invalid
@@ -200,7 +200,7 @@ Full plan: `docs/PHASE_11_PRODUCTION_SMOKE_TEST_PLAN.md`, `docs/PHASE_12_PRODUCT
 
 1. Commit the new example files + `.gitignore` fix on `deploy/production-20261129`.
 2. Push branch (normal push, no force) — user action.
-3. On Hostinger: set Node 22.x, root dir `frontend`, `npm ci`, `npm run build`, output `dist`.
+3. On Hostinger: set Node 20.x, root dir = repo root, `npm ci`, `npm run build`, output `dist`. Do NOT upload `frontend/node_modules` — the root build script reinstalls it with `npm ci` so the `vite` binary is executable.
 4. Import frontend env (`.env.production` content above) — fixes the "Didn't import" error.
 5. Provision backend on capable host with the backend env template.
 6. Run smoke tests, then go-live checklist.
