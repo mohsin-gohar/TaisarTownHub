@@ -1,52 +1,45 @@
-# Phase 7 — Remaining Issues
+# PHASE 7 — Remaining Issues
 
-Branch: `audit/opencode-phase-7-agency-erp-workflows`
-Date: 2026-11-28
+**Date:** 2026-11-28  
+**Branch:** `audit/phase-7-agency-erp-workflows` @ `1a899db`
 
-## Fixed in this branch
+---
 
-1. **P1 — Custom/system role privilege escalation** (`AgencyStaffController`):
-   - `storeRole()` — delegation check
-   - `updateRole()` — delegation check
-   - `updateMember()` — delegation check for ALL roles (custom + system), owner exempt
-   - 3 new regression tests + updated existing test
+## Open Phase 7 defects (current)
 
-## Carried from critical repairs (already fixed, verified)
+| # | Severity | Area | Test | Error | Status |
+|---|----------|------|------|-------|--------|
+| 1 | HIGH | CRM / leads / inquiries | `CrmLeadsTest::test_csv_export_respects_agent_record_scope` | CSV export did not contain expected agent-scoped rows (`Export Mine`) | OPEN |
+| 2 | HIGH | CRM / leads / inquiries | `CrmLeadsTest::test_csv_export_neutralises_formula_injection` | CSV formula-injection neutralization assertion failed | OPEN |
+| 3 | HIGH | Finance / transactions | `TransactionFinanceDataIsolationTest::test_finance_lists_and_reports_are_isolated_between_two_agencies` | Cross-agency deal not returned in agency B's list | OPEN |
 
-- Agency staff permission escalation (platform-level + delegation)
-- Inquiry tenant isolation
-- SecureFileStore write-result checks
-- ClamAV incomplete-read fail-closed
-- AgencyPromotionService concurrency locks
-- MediaController::sell atomicity
-- FinanceController::storeSchedules transaction
-- Role/Sector/Block SoftDeletes
+## Severity rationale
 
-## Open — P2 (documented, not fixed)
+- CSV export scope failure implies agency lead scoping may be bypassed or mis-scoped in export path.
+- Formula-injection neutralization failure implies CSV sanitization gap.
+- Finance cross-agency isolation failure implies tenant boundary regression in list/report path.
 
-1. **MapController::reorder() N+1** — individual updates in loop, admin-only, small dataset. Low impact. Not fixed to avoid unnecessary refactoring.
+## Recommended next actions
 
-## Open — external blockers (owner-provisioned)
+1. Fix CRM CSV export scoping (use agency-scoped query, not unscoped).
+2. Add/verify formula-injection neutralization in CSV writer.
+3. Fix finance cross-agency isolation (ensure list/report query scoped by resolved agency).
+4. Re-run affected suites; re-verify.
 
-- ClamAV live daemon (fake-clamd tests only)
-- Docker daemon (image builds, compose smoke unverified)
-- TLS / SMTP / DNS / third-party keys
-- Browser E2E persona journeys (requires running servers)
-- Lighthouse performance (LCP 13.7s, TBT 1940ms, Perf 44 — unchanged from Phase 6)
-- Systematic N+1 profiling across all controllers
-- Deeper SEO validation
+---
 
-## Kilocode overlap
+## Status
 
-- Kilocode's active worktree (`kilo/gap-worktree`) runs tests against `taisartownhub_test` concurrently. No file overlap with this branch's changes (AgencyStaffController, AdminStaffSubscriptionTest, docs). Isolation achieved via separate DB. No changes overwritten.
+**OPEN** — 3 Phase 7 defects remain. Phase 7 not yet `VERIFIED`.
 
-## PR creation (manual action required)
+---
 
-- `gh` CLI is not installed and no `GITHUB_TOKEN`/`GH_TOKEN` is available in this environment (git pushes use the Windows Credential Manager). Branch is pushed and ready; PR must be opened from the GitHub web UI:
-  - Base: `main` (do not merge — review only)
-  - Head: `audit/opencode-phase-7-agency-erp-workflows`
-  - Title: `Phase 7 — Agency ERP & Staff Workflows (OpenCode)`
+## Known non-Phase-7 / pre-existing issues (context)
 
-## Verdict
+- Backend pre-existing failures (outside Phase 7 scope, from Phase 1-6 gap run): `DatabaseSchemaContractTest`, `FinanceIsolationTest`, `LegacyUnownedDataHandlingTest`, `AdminStaffSubscriptionTest`, plus 3 others — 7 total at last full run.
 
-No unresolved Phase 7 P0/P1 defects. All safely achievable code-level work complete.
+---
+
+## Notes / overlaps
+
+- `FinanceController.php`, `InquiryController.php`, `AgencyStaffController.php` (OpenCode) treated read-only; no edits made.

@@ -83,6 +83,9 @@ class AgencyStaffController extends Controller
             // same remaining-seat count and exceed the subscription limit.
             $agency = Agency::whereKey($agencyId)->lockForUpdate()->firstOrFail();
 
+            // Duplicate guards run BEFORE the seat limit: a duplicate member or
+            // pending invite is a validation error (422) regardless of how many
+            // seats remain, so the limit must never mask it with a 402.
             $alreadyMember = AgencyMember::where('agency_id', $agencyId)
                 ->whereHas('user', fn ($query) => $query->whereRaw('LOWER(email) = ?', [$request->email]))
                 ->exists();
@@ -605,6 +608,15 @@ class AgencyStaffController extends Controller
             ], 422);
         }
 
+        $delegatable = $this->delegatablePermissions($request, $agencyId);
+        $invalidDelegation = array_diff($request->permissions, $delegatable);
+        if ($invalidDelegation) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Permissions cannot be granted unless the requester possesses them: ' . implode(', ', $invalidDelegation),
+            ], 422);
+        }
+
         if (Role::where('scope', 'agency')->where('key', $request->key)
             ->where(function ($q) use ($agencyId) {
                 $q->whereNull('agency_id')->orWhere('agency_id', $agencyId);
@@ -663,6 +675,14 @@ class AgencyStaffController extends Controller
                 return response()->json([
                     'success' => false,
                     'message' => 'Platform-level permissions cannot be granted: ' . implode(', ', $invalidPlatform),
+                ], 422);
+            }
+            $delegatable = $this->delegatablePermissions($request, $agencyId);
+            $invalidDelegation = array_diff($request->permissions, $delegatable);
+            if ($invalidDelegation) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Permissions cannot be granted unless the requester possesses them: ' . implode(', ', $invalidDelegation),
                 ], 422);
             }
             $delegatable = $this->delegatablePermissions($request, $agencyId);

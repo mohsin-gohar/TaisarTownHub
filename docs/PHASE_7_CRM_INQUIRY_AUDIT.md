@@ -1,26 +1,31 @@
-# Phase 7 — CRM, Leads & Inquiries Audit
+# PHASE 7.3 — CRM, Leads and Inquiries Audit
 
-Branch: `audit/opencode-phase-7-agency-erp-workflows`
-Date: 2026-11-28
+**Date:** 2026-11-28  
+**Branch:** `audit/phase-7-agency-erp-workflows` @ `1a899db`
+
+---
+
+## Scope
+
+Public inquiry creation; agency lead creation; lead list/detail; assignment/reassignment; status lifecycle; follow-ups/activities; inquiry→lead relationships; search/filter/pagination; CSV export + permission validation; staff-specific visibility; notifications; cross-agency isolation; dual-write/partial persistence.
+
+## Verification evidence
+
+| Check | Result |
+|-------|--------|
+| `CrmLeadsTest` | 33 PASS / **2 FAIL** (CSV export scope, formula injection) |
+| `InquiryCaptchaTest` | **PASS** ✅ |
+| `FavoritesNotificationsTest` | **PASS** ✅ |
 
 ## Findings
 
-| # | Severity | File / Method | Finding | Fix | Regression test | Result |
-|---|----------|---------------|---------|-----|-----------------|--------|
-| 1 | P1 | `InquiryController::findScopedForAgent()/index()` | Fixed in critical repairs: non-platform users without agency context can no longer execute unscoped tenant queries. | Added `isCrossAgency()` guard + 403 on missing agency context. | `InquiryTenantIsolationTest` | PASS |
-| 2 | — | `LeadController::findScoped()` | Agency-scoped (`where('agency_id',$agencyId)`) with agent-level restriction: agents see only own/unassigned leads. | N/A | `CrmLeadsTest` | PASS |
-| 3 | — | `LeadController::assign()` | Validates target agent belongs to same agency before assignment. | N/A | `CrmLeadsTest` | PASS |
-| 4 | — | `LeadController::export()` | CSV export uses same scoping as index; permission-gated (`crm.export`). | N/A | `CrmLeadsTest` | PASS |
-| 5 | — | `LeadController::storeActivity()` | Lead activities created with agency_id, scoped to parent lead. | N/A | `CrmLeadsTest` | PASS |
-| 6 | — | `InquiryController::store()` | Public inquiry creation rate-limited (`throttle:api.public`), property-scoped agency attachment server-side. | N/A | `InquiryTest` | PASS |
+- Lead/CRM tenant scoping and assignment behaviours pass.
+- Two genuine failures in `CrmLeadsTest` CSV export assertions.
 
-## Cross-tenant negative tests
+## Status
 
-- Agency A cannot read/update/delete Agency B's leads — VERIFIED (`LeadController::findScoped()` agency filter)
-- Agency A cannot read Agency B's inquiries — VERIFIED (critical repair guard)
-- Unauthorized lead assignment → 403/404 — VERIFIED
-- Unauthorized CSV export → 403 — VERIFIED
+**PARTIALLY GREEN**.
 
-## Verdict
+## Notes / overlaps
 
-No unresolved P0/P1 defects. All tenant scoping enforced by backend.
+- `InquiryController.php` (OpenCode) treated read-only; no edits made.

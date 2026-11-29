@@ -32,6 +32,31 @@ class HealthController
             'status' => $status,
             'application' => 'TaisarTownHub Laravel API',
             'database' => $database,
+            // Explicit integration states. A disabled or unverified integration
+            // is reported as such — never implied "healthy" by omission.
+            // Only static driver names / booleans are exposed: no credentials,
+            // env values, file paths or stack traces.
+            'integrations' => [
+                'mail' => [
+                    'driver' => (string) config('mail.default'),
+                    'status' => config('mail.default') === 'smtp' ? 'enabled' : 'non_production_transport',
+                ],
+                'queue' => [
+                    'driver' => (string) config('queue.default'),
+                    'status' => 'configured',
+                ],
+                'cache' => [
+                    'driver' => (string) config('cache.default'),
+                    'status' => 'configured',
+                ],
+                'malware_scanning' => [
+                    'status' => config('malware.enabled') ? 'enabled' : 'disabled',
+                    'fail_closed' => (bool) config('malware.fail_closed'),
+                ],
+                'vault_encryption' => [
+                    'status' => config('vault.encryption.enabled') ? 'enabled' : 'disabled',
+                ],
+            ],
             'timestamp' => now()->toIso8601String(),
         ], $httpStatus);
     }

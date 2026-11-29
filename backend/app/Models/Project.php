@@ -12,14 +12,17 @@ class Project extends Model
     protected $keyType = 'string';
     public $incrementing = false;
 
+    // Keep this list aligned with the actual `projects` table. The legacy
+    // `location`/`isFeatured` entries were removed because no such columns
+    // exist in the schema; ProjectController only performs generic reads.
     protected $fillable = [
-        'id', 'title', 'description', 'location', 'status',
-        'isFeatured', 'images', 'features'
+        'id', 'title', 'subtitle', 'description', 'phase', 'sector',
+        'startingPricePKR', 'formattedPrice', 'status', 'images', 'features'
     ];
 
     protected $casts = [
         'images' => 'array',
         'features' => 'array',
-        'isFeatured' => 'boolean',
+        'startingPricePKR' => 'integer',
     ];
 }

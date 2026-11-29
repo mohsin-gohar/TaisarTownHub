@@ -461,6 +461,9 @@ class FinanceIsolationTest extends EnterpriseTestCase
 
         // Regression: updateCommission filtered `agency_id = NULL` for platform
         // users, so commissions() listed every row but every payout was a 404.
+        // A real platform admin has a seeded platform role with grants; seed it
+        // here so the fixture matches production RBAC.
+        $this->seedPlatformRole('super_admin');
         $admin = $this->makeUser('super_admin');
         $this->putJson(
             "/api/agency/commissions/{$commission['id']}",

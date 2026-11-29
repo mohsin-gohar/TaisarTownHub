@@ -1,24 +1,31 @@
-# Phase 7 — Property & Media Lifecycle Audit
+# PHASE 7.2 — Property and Media Lifecycle Audit
 
-Branch: `audit/opencode-phase-7-agency-erp-workflows`
-Date: 2026-11-28
+**Date:** 2026-11-28  
+**Branch:** `audit/phase-7-agency-erp-workflows` @ `1a899db`
+
+---
+
+## Scope
+
+Create/edit property; draft→submit; approve/reject; return-for-correction; publish/unpublish; archive/soft-delete/restore; visibility change; dealer assignment + same-agency ownership; media upload/update/replace/delete; failed upload handling; listing limits/subscription restrictions; sensitive financial/internal-note protection; duplicate/concurrent/unauthorized/cross-agency access.
+
+## Verification evidence
+
+| Check | Result |
+|-------|--------|
+| `PropertyLifecycleTest` | **PASS** — 13/13 ✅ |
+| `FileVaultSecurityTest` (media content checks) | **PASS** — 17/17 ✅ |
+| `DealerFilesAuthorizationTest`, `DealerAgencyLinkTest` | PASS ✅ |
 
 ## Findings
 
-| # | Severity | File / Method | Finding | Root cause | Fix | Regression test | Result |
-|---|----------|---------------|---------|-----------|-----|-----------------|--------|
-| 1 | — | `PropertyController::serializeForScope()` | Sensitive fields `purchasePricePKR`, `sellingPricePKR`, `internalNotes` gated behind `finance.view`; `pending_changes` gated behind moderation permission. | N/A | N/A | `PublicCatalogPrivacyTest` | PASS |
-| 2 | — | `PropertyController::publicPropertyPayload()` | Explicit allowlist — no accidental exposure of private/internal data. | N/A | N/A | `PublicCatalogPrivacyTest` | PASS |
-| 3 | — | `PropertyController::index()` | Agency scope via `forAgency()`, public scope via `publiclyVisible()` + sale-only filter. Cross-agency property IDs blocked. | N/A | N/A | `PropertyLifecycleTest` | PASS |
-| 4 | — | `PropertyController::approve()/reject()/submit()` | Moderation transitions in `DB::transaction`, status history audited via `recordTransition()`. | N/A | N/A | `PropertyLifecycleTest` | PASS |
-| 5 | — | `MediaController::sell()` | Wrapped in `DB::transaction` with `lockForUpdate()`, status re-checked inside transaction — prevents double-sale under concurrency. | N/A | N/A | `MediaSalesTest` | PASS |
-| 6 | P2 | `MapController::reorder()` | Individual `Map::where('id',$id)->update()` inside loop (line 429-430) — N+1 pattern. Admin-only, small dataset. | Loop with per-row update. | Not fixed — low impact, avoiding unnecessary refactoring per Phase 7 guidance. | N/A | DOCUMENTED |
-| 7 | — | `MediaController::store()/replace()` | Upload failure cleanup via try/finally, DB transaction for metadata. | N/A | N/A | `MediaUploadTest` | PASS |
+- Full property lifecycle (create→submit→approve→publish, reapproval edits, reject, visibility, public privacy) GREEN.
+- Media uploads reject executable content; fail-closed scanner behaviour; encryption at rest; quota; hostile filenames — GREEN.
 
-## Public API exposure check
+## Status
 
-Verified: no `purchasePricePKR`, `sellingPricePKR`, `internalNotes`, `pending_changes`, moderation state, or owner-only data in public payload.
+**GREEN**.
 
-## Verdict
+## Notes / overlaps
 
-No unresolved P0/P1 defects. One P2 N+1 documented (admin-only, low impact).
+- `MediaController.php` (OpenCode) treated read-only; security assertions added via existing `FileVaultSecurityTest` only.
