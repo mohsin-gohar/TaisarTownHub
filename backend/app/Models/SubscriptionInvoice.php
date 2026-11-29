@@ -22,7 +22,7 @@ class SubscriptionInvoice extends Model
         'total_pkr', 'currency', 'period_start', 'period_end', 'status',
         'paid_at', 'payment_method', 'payment_reference', 'verified_by', 'notes',
         'stripe_session_id', 'stripe_payment_intent_id', 'stripe_subscription_id',
-        'flutterwave_tx_ref', 'flutterwave_tx_id', 'due_at',
+        'stripe_invoice_id', 'flutterwave_tx_ref', 'flutterwave_tx_id', 'due_at',
     ];
 
     protected function casts(): array

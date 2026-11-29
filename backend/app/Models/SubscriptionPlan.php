@@ -10,6 +10,7 @@ class SubscriptionPlan extends Model
     protected $fillable = [
         'key', 'name', 'description', 'price', 'currency', 'interval',
         'limits', 'features', 'is_active', 'is_default', 'sort_order',
+        'stripe_product_id',
     ];
 
     protected function casts(): array

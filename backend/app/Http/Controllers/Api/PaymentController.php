@@ -7,6 +7,7 @@ use App\Models\AgencySubscription;
 use App\Models\SubscriptionInvoice;
 use App\Models\SubscriptionPlan;
 use App\Models\Transaction;
+use App\Services\StripeInvoiceGateway;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -77,7 +78,7 @@ class PaymentController extends Controller
                             'name' => $plan->name,
                             'description' => $plan->description ?? 'TaisarTownHub agency subscription',
                         ],
-                        'unit_amount' => (int) ($plan->price * 100),
+                        'unit_amount' => (int) round(((float) $plan->price) * 100),
                         'recurring' => [
                             'interval' => $plan->interval ?? 'month',
                         ],
@@ -130,6 +131,94 @@ class PaymentController extends Controller
                 'message' => 'Payment session creation failed.',
             ], 500);
         }
+    }
+
+    /* ==================== Stripe Invoicing ==================== */
+
+    /**
+     * POST /api/payments/invoices/stripe
+     * Platform admin issues a Stripe (Invoicing API) invoice to an agency for a
+     * pending standalone billing invoice (promotion fee / manually raised plan).
+     */
+    public function stripeIssueInvoice(Request $request)
+    {
+        $this->requirePermission($request, 'admin.manage_subscriptions');
+
+        $request->validate([
+            'subscription_invoice_id' => ['required', 'string', 'max:64', 'exists:subscription_invoices,id'],
+        ]);
+
+        $invoice = SubscriptionInvoice::with(['agency', 'plan'])->findOrFail($request->subscription_invoice_id);
+
+        // Invoices minted by a Stripe subscription checkout are owned by Stripe
+        // Billing; standalone issuance is only for platform-managed billing.
+        if ($invoice->stripe_session_id !== null) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invoices created from a Stripe subscription checkout cannot be re-issued manually.',
+            ], 409);
+        }
+
+        $gateway = app(StripeInvoiceGateway::class);
+        $result = $gateway->issue($invoice);
+
+        $invoice->forceFill(['stripe_invoice_id' => $result['invoice_id']])->save();
+
+        return response()->json([
+            'success' => true,
+            'stripe_invoice_id' => $result['invoice_id'],
+            'hosted_invoice_url' => $result['hosted_invoice_url'],
+            'status' => $result['status'],
+        ], 201);
+    }
+
+    /**
+     * GET /api/payments/invoices/stripe/{invoice}
+     * Agency-scoped view of a locally issued Stripe invoice (hosted url + status).
+     */
+    public function stripeInvoiceStatus(Request $request, string $invoice)
+    {
+        $invoiceRecord = SubscriptionInvoice::with(['agency', 'plan'])->find($invoice);
+
+        if (!$invoiceRecord) {
+            return response()->json(['success' => false, 'message' => 'Invoice not found.'], 404);
+        }
+
+        $user = $request->user();
+        $canView = (bool) ($user?->isPlatformUser() ?? false)
+            || ((string) $this->agencyId($request) === (string) $invoiceRecord->agency_id);
+
+        if (!$canView) {
+            return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
+        }
+
+        $canPay = (bool) ($user?->hasPermission('admin.manage_subscriptions') ?? false)
+            || (bool) ($user?->hasPermission('agency.subscribe', $this->agencyId($request)) ?? false);
+
+        if (!$canPay) {
+            return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
+        }
+
+        $gateway = app(StripeInvoiceGateway::class);
+        $hostedUrl = (string) ($invoiceRecord->stripe_invoice_id ? $gateway->hostedUrl((string) $invoiceRecord->stripe_invoice_id) : '');
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'id' => $invoiceRecord->id,
+                'invoice_number' => $invoiceRecord->invoice_number,
+                'agency_id' => $invoiceRecord->agency_id,
+                'plan_id' => $invoiceRecord->plan_id,
+                'amount_pkr' => (int) $invoiceRecord->amount_pkr,
+                'total_pkr' => (int) $invoiceRecord->total_pkr,
+                'currency' => $invoiceRecord->currency,
+                'status' => $invoiceRecord->status,
+                'stripe_invoice_id' => $invoiceRecord->stripe_invoice_id,
+                'hosted_invoice_url' => $hostedUrl !== '' ? $hostedUrl : null,
+                'due_at' => $invoiceRecord->due_at,
+                'paid_at' => $invoiceRecord->paid_at,
+            ],
+        ]);
     }
 
     /* ==================== Stripe Webhook ==================== */
@@ -557,6 +646,33 @@ class PaymentController extends Controller
 
     private function handleStripeInvoicePaid($invoice): void
     {
+        // Primary path: platform-issued standalone invoices tracked via
+        // subscription_invoices.stripe_invoice_id (Invoicing API flow).
+        $stripeInvoiceId = (string) ($invoice->id ?? '');
+        $invoiceRecord = $stripeInvoiceId !== ''
+            ? SubscriptionInvoice::where('stripe_invoice_id', $stripeInvoiceId)->first()
+            : null;
+
+        if ($invoiceRecord) {
+            if ($invoiceRecord->status === 'paid') {
+                return; // idempotent
+            }
+
+            $invoiceRecord->update([
+                'status' => 'paid',
+                'payment_method' => 'stripe',
+                'payment_reference' => $stripeInvoiceId,
+                'stripe_payment_intent_id' => isset($invoice->payment_intent) ? (string) $invoice->payment_intent : null,
+                'paid_at' => now(),
+            ]);
+
+            $this->activateSubscriptionFromInvoice($invoiceRecord);
+
+            return;
+        }
+
+        // Fallback path: subscription-mode invoices from Stripe Checkout
+        // subscription billing (mirror row keyed by stripe_subscription_id).
         $stripeSubId = $invoice->stripe_subscription_id ?? null;
         if (!$stripeSubId) {
             return;
