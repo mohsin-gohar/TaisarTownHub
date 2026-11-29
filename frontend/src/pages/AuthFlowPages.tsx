@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { API_BASE_URL } from '../services/api';
+import { PUBLIC_DEMO_DATA } from '../config/appMode';
 
 /**
  * G-14 — cold-load auth-flow pages for the backend's token-based mail links:
@@ -103,6 +104,11 @@ export const ResetPasswordPage: React.FC = () => {
       setMessage('Passwords do not match.');
       return;
     }
+    if (PUBLIC_DEMO_DATA) {
+      setState('error');
+      setMessage('Demo presentation only — no information was submitted.');
+      return;
+    }
     setState('saving');
     try {
       const res = await fetch(`${API_BASE_URL}/reset-password`, {
@@ -174,6 +180,12 @@ export const VerifyEmailPage: React.FC = () => {
         setState('error');
         setTitle('Invalid verification link');
         setMessage('This link is missing its token. Sign in and request a new verification email.');
+        return;
+      }
+      if (PUBLIC_DEMO_DATA) {
+        setState('error');
+        setTitle('Demo presentation');
+        setMessage('Demo presentation only — no information was submitted.');
         return;
       }
       try {
