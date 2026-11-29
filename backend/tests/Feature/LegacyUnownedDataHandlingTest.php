@@ -110,11 +110,12 @@ class LegacyUnownedDataHandlingTest extends EnterpriseTestCase
             'updated_at' => now(),
         ]);
 
-        $this->artisan('platform:legacy-ownership', ['--json' => true])
-            ->expectsOutputToContain('"typed_table_ownership"')
-            ->expectsOutputToContain('"properties"')
-            ->expectsOutputToContain('"transaction_payments": 1')
-            ->assertExitCode(0);
+        $exitCode = \Illuminate\Support\Facades\Artisan::call('platform:legacy-ownership', ['--json' => true]);
+        $output = \Illuminate\Support\Facades\Artisan::output();
+        $this->assertSame(0, $exitCode);
+        $this->assertStringContainsString('"typed_table_ownership"', $output);
+        $this->assertStringContainsString('"properties"', $output);
+        $this->assertStringContainsString('"transaction_payments": 1', $output);
 
         $this->assertDatabaseHas('properties', ['id' => 'prop-unowned-312', 'agency_id' => null]);
         $this->assertDatabaseHas('transaction_payments', [
