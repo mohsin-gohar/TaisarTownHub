@@ -1,5 +1,7 @@
 # Hostinger Premium Compatibility Report (honest assessment)
 
+> **Update (VPS authoritative path):** Full-stack production SaaS target is Docker Compose on Hostinger VPS (`deployment/hostinger-vps/`). This report remains valid for Hostinger Premium shared hosting limitations (no ClamAV daemon, limited workers/Redis/private-vault guarantees). Do not disable `MALWARE_SCAN_ENABLED` or `MALWARE_SCAN_FAIL_CLOSED`.
+
 **Verified locally:** 2026-11-30 · **No Hostinger account access was used.**
 
 ## Confirmed from source / local checks

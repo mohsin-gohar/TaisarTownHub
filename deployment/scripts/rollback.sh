@@ -1,4 +1,6 @@
 #!/bin/bash
+# LEGACY / DEPRECATED — native host install rollback. Not authoritative.
+# Authoritative production: Docker Compose via deployment/hostinger-vps/rollback.sh
 # TaisarTownHub Rollback Script
 # Usage: sudo /usr/local/bin/taisartownhub-rollback.sh [backup_timestamp] [--dry-run]
 # Example: sudo /usr/local/bin/taisartownhub-rollback.sh 20261129_020000

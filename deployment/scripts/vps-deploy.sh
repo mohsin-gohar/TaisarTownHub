@@ -1,10 +1,28 @@
 #!/bin/bash
-# TaisarTownHub VPS Provisioning & Deployment Script
-# Run as root on fresh Ubuntu 24.04 LTS VPS
-# Usage: curl -fsSL https://raw.githubusercontent.com/mohsin-gohar/TaisarTownHub/deploy/production-20261129/deployment/scripts/vps-deploy.sh | sudo bash
-# PINNED COMMIT: d303b241c6b0da14088da45b1120c727a746ae2a
+# LEGACY / DEPRECATED — NATIVE HOST INSTALL (NOT AUTHORITATIVE)
+# -----------------------------------------------------------------------------
+# This script is the older native PHP-FPM/MySQL/Redis/ClamAV host install.
+# It is NOT the authoritative production architecture for Hostinger VPS.
+#
+# Authoritative architecture: Docker Compose (docker-compose.yml) with the
+# deployment workflow in deployment/hostinger-vps/.
+#
+# DANGER: This script pins an old branch, installs services on the host, and
+# is incompatible with the Docker Compose stack. Do not use it for normal
+# deployments. It is retained only for historical reference/audit.
+#
+# To run intentionally (NOT RECOMMENDED), you must set:
+#   ALLOW_LEGACY_NATIVE_DEPLOY=I_UNDERSTAND
+# -----------------------------------------------------------------------------
 
 set -euo pipefail
+
+if [[ "${ALLOW_LEGACY_NATIVE_DEPLOY:-}" != "I_UNDERSTAND" ]]; then
+  echo "[LEGACY BLOCKED] deployment/scripts/vps-deploy.sh is deprecated." >&2
+  echo "Use deployment/hostinger-vps/deploy.sh (Docker Compose, authoritative)." >&2
+  echo "If you intentionally need the legacy native path, export ALLOW_LEGACY_NATIVE_DEPLOY=I_UNDERSTAND." >&2
+  exit 1
+fi
 
 # =============================================================================
 # CONFIGURATION

@@ -1,6 +1,9 @@
 # Hostinger Premium deployment packages — index
 
-Generated 2026-11-30 from branch `deploy/production-20261129` (`b99b907`).
+> **Authoritative full-stack production target:** `deployment/hostinger-vps/` (Docker Compose on Hostinger VPS).
+> **This folder:** Hostinger Premium shared hosting static frontend staging only. Premium shared hosting is **not** a full-stack production target for Laravel API + MySQL + Redis + ClamAV + workers + scheduler + private vault.
+
+Generated earlier from branch `deploy/production-20261129` (`b99b907`); packages may be rebuilt from current branch via `build-packages.ps1`. Verify source SHA before upload.
 
 ## Ready-to-upload files
 

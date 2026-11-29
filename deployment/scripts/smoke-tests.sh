@@ -1,4 +1,6 @@
 #!/bin/bash
+# LEGACY / DEPRECATED — native host install smoke tests. Not authoritative.
+# Authoritative production: Docker Compose via deployment/hostinger-vps/smoke-test.sh
 # TaisarTownHub Production Smoke Tests
 # Run after deployment to verify everything works
 # Install location: /usr/local/bin/taisartownhub-smoke-tests.sh

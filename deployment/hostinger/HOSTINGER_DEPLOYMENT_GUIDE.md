@@ -1,5 +1,7 @@
 # Hostinger Premium — Exact Deployment Guide (PHP/HTML + static React)
 
+> **Update (VPS authoritative path):** For complete production SaaS, use Docker Compose on Hostinger VPS: `deployment/hostinger-vps/`. This guide is for Hostinger Premium shared-hosting **frontend staging only** where security controls remain intact. Premium shared hosting cannot be assumed to satisfy ClamAV fail-closed, Redis workers, scheduler, and private vault requirements.
+
 **Prepared:** 2026-11-30 · **Branch:** `deploy/production-20261129` @ `b99b907`
 **Packages:** `frontend-upload.zip`, `backend-app.zip`, `backend-public.zip` (this folder)
 
