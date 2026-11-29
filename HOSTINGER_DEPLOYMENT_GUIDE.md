@@ -30,6 +30,15 @@ VITE_SITE_URL=https://taisartownhub.com
 VITE_DEMO_PIN=
 ```
 
+**Fallback added in this pass (no env file needed):** production builds now bake in
+`https://api.taisartownhub.com/api` (api.ts), `APP_MODE=production`
+(appMode.ts) and the demo-seed alias (vite.config.ts mode detection). Verified by
+building with all `.env` files temporarily removed: build succeeded, prerender wrote
+29 pages, API/site URLs are present in the bundle, no localhost API URL, and
+`erpSeed.empty` chunk is used instead of demo credentials. So if Hostinger's
+"Import .env" fails, simply **delete all env fields and deploy** — the build is
+still correct.
+
 Or via Hostinger environment variable UI (build-time inlining requires Vite prefix):
 
 ```

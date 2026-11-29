@@ -3,8 +3,10 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
-  const isProduction = process.env.VITE_APP_MODE === 'production' || process.env.VITE_APP_MODE === 'public';
+export default defineConfig(({ mode }) => {
+  const isProduction = mode === 'production'
+    || process.env.VITE_APP_MODE === 'production'
+    || process.env.VITE_APP_MODE === 'public';
   const alias: Record<string, string> = {
     '@': path.resolve(import.meta.dirname, '.'),
   };

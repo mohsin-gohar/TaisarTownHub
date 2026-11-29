@@ -30,8 +30,19 @@ export function resolveModeFromEnv(env?: { VITE_APP_MODE?: string; VITE_DEMO_MOD
 }
 
 function resolveMode(): AppMode {
-  const metaEnv = typeof import.meta !== 'undefined' ? (import.meta as { env?: Record<string, string> }).env : undefined;
-  return resolveModeFromEnv(metaEnv);
+  const metaEnv = typeof import.meta !== 'undefined'
+    ? (import.meta as { env?: Record<string, string> & { PROD?: boolean } }).env
+    : undefined;
+  const modeEnv = metaEnv
+    ? { VITE_APP_MODE: metaEnv.VITE_APP_MODE, VITE_DEMO_MODE: metaEnv.VITE_DEMO_MODE }
+    : undefined;
+  if (modeEnv?.VITE_APP_MODE || modeEnv?.VITE_DEMO_MODE) {
+    return resolveModeFromEnv(modeEnv);
+  }
+  // No VITE_* env was imported at build time (e.g. Hostinger env import
+  // failure). Production builds MUST still use the real backend, never demo
+  // credentials; dev keeps the old safe 'public' default.
+  return metaEnv?.PROD ? 'production' : resolveModeFromEnv(modeEnv);
 }
 
 export const APP_MODE: AppMode = resolveMode();
