@@ -1,6 +1,7 @@
 #!/bin/bash
 # TaisarTownHub Production Smoke Tests
 # Run after deployment to verify everything works
+# Install location: /usr/local/bin/taisartownhub-smoke-tests.sh
 
 set -euo pipefail
 
@@ -38,6 +39,7 @@ pass "SSL certificates valid (${DOMAIN_MAIN}: ${EXPIRY_MAIN}, ${DOMAIN_API}: ${E
 log "Checking frontend..."
 curl -sf https://${DOMAIN_MAIN} | grep -q "TaisarTownHub\|root" || fail "Frontend not loading"
 curl -sf https://${DOMAIN_MAIN}/manifest.json >/dev/null || warn "Manifest not accessible"
+curl -sf https://${DOMAIN_MAIN}/health >/dev/null || warn "Frontend health endpoint not responding"
 pass "Frontend responding"
 
 # 4. Backend Health

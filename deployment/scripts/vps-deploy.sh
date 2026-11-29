@@ -1,7 +1,8 @@
 #!/bin/bash
 # TaisarTownHub VPS Provisioning & Deployment Script
 # Run as root on fresh Ubuntu 24.04 LTS VPS
-# Usage: curl -fsSL https://raw.githubusercontent.com/mohsin-gohar/TaisarTownHub/main/deployment/scripts/vps-deploy.sh | sudo bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/mohsin-gohar/TaisarTownHub/deploy/production-20261129/deployment/scripts/vps-deploy.sh | sudo bash
+# PINNED COMMIT: d303b241c6b0da14088da45b1120c727a746ae2a
 
 set -euo pipefail
 
@@ -146,8 +147,29 @@ systemctl enable --now clamav-daemon clamav-freshclam
 log "Installing Nginx..."
 apt-get install -y nginx
 
-# Copy nginx config
-cp /var/www/taisarTownHub/deployment/nginx/taisartownhub.conf /etc/nginx/sites-available/
+# Copy nginx config (will be available after git clone)
+# For now, create minimal config to pass nginx -t
+cat > /etc/nginx/sites-available/taisartownhub.conf <<'NGINX_EOF'
+server {
+    listen 80;
+    listen [::]:80;
+    server_name taisartownhub.com www.taisartownhub.com api.taisartownhub.com;
+    root /var/www/taisartownhub/frontend/dist;
+    index index.html;
+    location / { try_files $uri $uri/ /index.html; }
+    location /api/ { return 503; }
+}
+server {
+    listen 80;
+    listen [::]:80;
+    server_name api.taisartownhub.com;
+    root /var/www/taisartownhub/backend/public;
+    index index.php;
+    location / { try_files $uri $uri/ /index.php?$query_string; }
+    location ~ \.php$ { fastcgi_pass unix:/run/php/php8.3-fpm.sock; include fastcgi_params; fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; }
+}
+NGINX_EOF
+
 ln -sf /etc/nginx/sites-available/taisartownhub.conf /etc/nginx/sites-enabled/
 rm -f /etc/nginx/sites-enabled/default
 
@@ -158,7 +180,55 @@ nginx -t && systemctl reload nginx
 # PHP-FPM POOL
 # =============================================================================
 log "Configuring PHP-FPM pool..."
-cp /var/www/taisarTownHub/deployment/scripts/php-fpm-taisartownhub.conf /etc/php/8.3/fpm/pool.d/taisartownhub.conf
+cat > /etc/php/8.3/fpm/pool.d/taisartownhub.conf <<'PHP_FPM_EOF'
+[taisartownhub]
+user = www-data
+group = www-data
+listen = /run/php/php8.3-fpm.sock
+listen.owner = www-data
+listen.group = www-data
+listen.mode = 0660
+
+pm = dynamic
+pm.max_children = 50
+pm.start_servers = 5
+pm.min_spare_servers = 5
+pm.max_spare_servers = 20
+pm.process_idle_timeout = 10s
+pm.max_requests = 500
+
+rlimit_files = 65535
+rlimit_core = 0
+
+php_admin_value[error_log] = /var/log/php8.3-fpm/taisartownhub-error.log
+php_admin_flag[log_errors] = on
+php_admin_value[memory_limit] = 256M
+php_admin_value[upload_max_filesize] = 50M
+php_admin_value[post_max_size] = 50M
+php_admin_value[max_execution_time] = 300
+php_admin_value[max_input_time] = 300
+php_admin_value[max_input_vars] = 3000
+
+php_admin_value[disable_functions] = exec,passthru,shell_exec,system,proc_open,popen,curl_exec,curl_multi_exec,parse_ini_file,show_source,pcntl_exec,pcntl_fork,pcntl_signal,pcntl_waitpid,pcntl_wexitstatus,pcntl_wifexited,pcntl_wifsignaled,pcntl_wifstopped,pcntl_wstopsig
+php_admin_flag[expose_php] = off
+
+php_admin_value[opcache.enable] = 1
+php_admin_value[opcache.enable_cli] = 0
+php_admin_value[opcache.memory_consumption] = 256
+php_admin_value[opcache.interned_strings_buffer] = 16
+php_admin_value[opcache.max_accelerated_files] = 20000
+php_admin_value[opcache.revalidate_freq] = 0
+php_admin_value[opcache.validate_timestamps] = 0
+php_admin_value[opcache.save_comments] = 1
+php_admin_value[opcache.fast_shutdown] = 1
+
+php_admin_value[session.save_handler] = redis
+php_admin_value[session.save_path] = "tcp://127.0.0.1:6379?prefix=taisartownhub:session:"
+
+access.log = /var/log/php8.3-fpm/taisartownhub-access.log
+access.format = "%R - %u %t \"%m %r\" %s %f %{mili}d %{kilo}M %C%%"
+PHP_FPM_EOF
+
 mkdir -p /var/log/php8.3-fpm
 chown www-data:www-data /var/log/php8.3-fpm
 systemctl reload php8.3-fpm
@@ -169,7 +239,33 @@ systemctl reload php8.3-fpm
 log "Installing Supervisor..."
 apt-get install -y supervisor
 
-cp /var/www/taisarTownHub/deployment/supervisor/taisartownhub.conf /etc/supervisor/conf.d/
+cat > /etc/supervisor/conf.d/taisartownhub.conf <<'SUPERVISOR_EOF'
+[program:taisartownhub-queue-default]
+command=php /var/www/taisartownhub/backend/artisan queue:work --queue=default --sleep=3 --tries=3 --max-time=3600 --memory=256
+autostart=true
+autorestart=true
+user=www-data
+numprocs=2
+process_name=%(program_name)s_%(process_num)02d
+redirect_stderr=true
+stdout_logfile=/var/log/supervisor/taisartownhub-queue-default.log
+stdout_logfile_maxbytes=50MB
+stdout_logfile_backups=10
+environment=APP_ENV=production
+
+[program:taisartownhub-scheduler]
+command=php /var/www/taisartownhub/backend/artisan schedule:work --no-interaction
+autostart=true
+autorestart=true
+user=www-data
+numprocs=1
+redirect_stderr=true
+stdout_logfile=/var/log/supervisor/taisartownhub-scheduler.log
+stdout_logfile_maxbytes=50MB
+stdout_logfile_backups=10
+environment=APP_ENV=production
+SUPERVISOR_EOF
+
 mkdir -p /var/log/supervisor
 chown www-data:www-data /var/log/supervisor
 supervisorctl reread && supervisorctl update
@@ -196,7 +292,13 @@ cd ${APP_DIR}/backend
 # Install dependencies
 sudo -u www-data composer install --no-dev --optimize-autoloader --no-interaction
 
-# Create .env
+# Create .env (preserve APP_KEY if already exists)
+if [[ -f .env ]]; then
+    log "Existing .env found, preserving APP_KEY..."
+    EXISTING_KEY=$(grep '^APP_KEY=' .env | cut -d= -f2-)
+    [[ -n "${EXISTING_KEY}" ]] && APP_KEY="${EXISTING_KEY}"
+fi
+
 cat > .env <<EOF
 APP_NAME="TaisarTownHub"
 APP_ENV=production
@@ -259,10 +361,6 @@ VAULT_PATH=private-vault
 
 SCHEDULER_ENABLED=true
 HORIZON_ENABLED=false
-
-OCTANE_SERVER=swoole
-OCTANE_HOST=127.0.0.1
-OCTANE_PORT=8080
 EOF
 
 # Generate app key if not set
@@ -270,13 +368,17 @@ if [[ "${APP_KEY}" == "base64:" ]]; then
     sudo -u www-data php artisan key:generate --force
 fi
 
+# BACKUP BEFORE MIGRATIONS (initial empty DB backup)
+log "Creating pre-migration database backup..."
+mkdir -p /var/backups/taisartownhub/database
+mysqldump --single-transaction --routines --triggers -u "${DB_USER}" -p"${DB_PASSWORD}" "${DB_NAME}" | gzip > /var/backups/taisartownhub/database/db_pre_migration_$(date +%Y%m%d_%H%M%S).sql.gz
+
 # Run migrations
+log "Running database migrations..."
 sudo -u www-data php artisan migrate --force --no-interaction
 
-# Seed production data (if needed)
-# sudo -u www-data php artisan db:seed --class=ProductionSeeder --force
-
 # Optimize
+log "Optimizing Laravel..."
 sudo -u www-data php artisan config:cache
 sudo -u www-data php artisan route:cache
 sudo -u www-data php artisan view:cache
@@ -285,6 +387,27 @@ sudo -u www-data php artisan icons:cache
 
 # Storage link
 sudo -u www-data php artisan storage:link
+
+# =============================================================================
+# REPLACE NGINX CONFIG WITH PRODUCTION VERSION
+# =============================================================================
+log "Installing production Nginx configuration..."
+cp ${APP_DIR}/deployment/nginx/taisartownhub.conf /etc/nginx/sites-available/taisartownhub.conf
+nginx -t && systemctl reload nginx
+
+# =============================================================================
+# REPLACE PHP-FPM POOL WITH PRODUCTION VERSION
+# =============================================================================
+log "Installing production PHP-FPM pool..."
+cp ${APP_DIR}/deployment/scripts/php-fpm-taisartownhub.conf /etc/php/8.3/fpm/pool.d/taisartownhub.conf
+systemctl reload php8.3-fpm
+
+# =============================================================================
+# REPLACE SUPERVISOR CONFIG WITH PRODUCTION VERSION
+# =============================================================================
+log "Installing production Supervisor configuration..."
+cp ${APP_DIR}/deployment/supervisor/taisartownhub.conf /etc/supervisor/conf.d/taisartownhub.conf
+supervisorctl reread && supervisorctl update
 
 # =============================================================================
 # FRONTEND BUILD
@@ -372,6 +495,11 @@ BACKUP_DIR="/var/backups/taisartownhub"
 DATE=$(date +%Y%m%d_%H%M%S)
 RETENTION_DAYS=30
 
+# Load DB password from credentials
+if [[ -f /root/.mysql_credentials ]]; then
+    source /root/.mysql_credentials
+fi
+
 mkdir -p ${BACKUP_DIR}/{database,files,config}
 
 # Database backup
@@ -412,13 +540,12 @@ systemctl is-active --quiet redis-server || error "Redis not running"
 systemctl is-active --quiet supervisor || error "Supervisor not running"
 systemctl is-active --quiet clamav-daemon || warn "ClamAV daemon not running"
 
-# Check HTTP endpoints
+# Check HTTP endpoints (HTTP before SSL)
 curl -sf http://localhost/health >/dev/null || warn "Frontend health check failed"
-curl -sf http://localhost:8080/health >/dev/null || warn "Backend health check failed (Octane)"
 curl -sf http://localhost/api/health >/dev/null || warn "Backend health check failed (PHP-FPM)"
 
 # Check queue workers
-supervisorctl status | grep -q "taisartownhub-queue.*RUNNING" || warn "Queue workers not running"
+supervisorctl status | grep -q "taisartownhub-queue-default.*RUNNING" || warn "Queue workers not running"
 
 # Check scheduler
 supervisorctl status | grep -q "taisartownhub-scheduler.*RUNNING" || warn "Scheduler not running"
@@ -439,7 +566,7 @@ log "Next steps:"
 log "1. Update DNS A records for ${DOMAIN_MAIN} and ${DOMAIN_API} to this VPS IP"
 log "2. Set MAIL_PASSWORD in /var/www/taisartownhub/backend/.env"
 log "3. Configure Hostinger DNS to point to this VPS"
-log "4. Run smoke tests: curl -I https://${DOMAIN_API}/health"
+log "4. Run smoke tests: /usr/local/bin/taisartownhub-smoke-tests.sh"
 log "5. Monitor logs: tail -f /var/log/supervisor/taisartownhub-*.log"
 log ""
 log "Backup script: /usr/local/bin/taisartownhub-backup.sh (runs daily at 2 AM)"
