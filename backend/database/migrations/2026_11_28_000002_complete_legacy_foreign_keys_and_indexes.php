@@ -4,7 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use RuntimeException;
 
 /**
  * Complete missing relational constraints on legacy ID columns.
@@ -45,7 +44,7 @@ return new class extends Migration
         }
 
         if ($orphans !== []) {
-            throw new RuntimeException(
+            throw new \RuntimeException(
                 "Cannot complete foreign-key integrity; orphaned references must be reconciled first: "
                 . implode(', ', $orphans)
             );
