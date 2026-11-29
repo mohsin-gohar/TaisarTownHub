@@ -296,6 +296,8 @@ Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureMfaVerified::class
     // Webhooks are registered in the public section above (gateways have no token).
     Route::post('/payments/subscription/checkout', [PaymentController::class, 'subscriptionCheckout'])->middleware('auth:sanctum', 'throttle:10,1');
     Route::get('/payments/flutterwave/verify/{tx_ref}', [PaymentController::class, 'flutterwaveVerify'])->middleware('auth:sanctum', 'throttle:30,1');
+    Route::post('/payments/invoices/stripe', [PaymentController::class, 'stripeIssueInvoice'])->middleware('auth:sanctum', 'throttle:10,1');
+    Route::get('/payments/invoices/stripe/{invoice}', [PaymentController::class, 'stripeInvoiceStatus'])->middleware('auth:sanctum', 'throttle:30,1');
 
     /* ---------- Admin: dashboard analytics (auth required) ---------- */
     Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->middleware('auth:sanctum');
