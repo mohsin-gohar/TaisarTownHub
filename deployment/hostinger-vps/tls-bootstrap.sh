@@ -8,24 +8,29 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT_DIR"
 
+# shellcheck source=deployment/hostinger-vps/tls-lib.sh
+source "$ROOT_DIR/deployment/hostinger-vps/tls-lib.sh"
+
 EMAIL=""
 CONFIRM_DNS="false"
+CERT_NAME="taisartownhub.com"
+LE_DIR="/etc/letsencrypt/live/${CERT_NAME}"
+DST_DIR="$ROOT_DIR/nginx/ssl"
+REQUIRED_SANS=(taisartownhub.com www.taisartownhub.com api.taisartownhub.com)
+NGINX_WAS_RUNNING="false"
+NGINX_CONTAINER_EXISTS="false"
+RESTORE_ATTEMPTED="false"
+NGINX_RESTORED="false"
 
 usage() {
   cat <<EOF
 Usage: $0 --email <admin@example.com> --confirm-dns
 
 Prerequisites:
-  - DNS A records for taisartownhub.com and api.taisartownhub.com point to this VPS IP.
-  - Ports 80/443 reachable from internet for HTTP-01 challenge.
-  - certbot installed (snap or apt package).
-
-This script:
-  - verifies DNS confirmation flag
-  - obtains/renews certs with certbot standalone
-  - copies certs to nginx/ssl/fullchain.pem and nginx/ssl/privkey.pem
-  - sets safe permissions
-  - reloads nginx container if running
+  - DNS A records for taisartownhub.com, www.taisartownhub.com, api.taisartownhub.com point to this VPS IP.
+  - Ports 80/443 reachable for HTTP-01 challenge.
+  - certbot and docker compose installed.
+This script records nginx state, stops nginx only if needed, restores original state on failure, validates certs, installs atomically.
 EOF
 }
 
@@ -38,41 +43,94 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+log() { echo "[TLS] $*"; }
 fail() { echo "[TLS FAIL] $*" >&2; exit 1; }
-ok() { echo "[TLS OK] $*"; }
+
+nginx_is_running() { docker compose ps --status running --services 2>/dev/null | grep -qx nginx; }
+nginx_container_exists() { docker compose ps -a --services 2>/dev/null | grep -qx nginx; }
+
+restore_nginx() {
+  local rc=$?
+  [ "$RESTORE_ATTEMPTED" = "true" ] && exit "$rc"
+  RESTORE_ATTEMPTED="true"
+  set +e
+  tls_cleanup_tmp "$DST_DIR"
+  if [ "$NGINX_WAS_RUNNING" = "true" ]; then
+    if [ "$NGINX_RESTORED" = "true" ] && nginx_is_running; then
+      exit "$rc"
+    fi
+    log "Restoring nginx to original running state"
+    if [ "$NGINX_CONTAINER_EXISTS" = "true" ]; then
+      docker compose start nginx >/dev/null 2>&1
+      start_rc=$?
+    else
+      echo "[TLS FAIL] nginx was running before but container missing; refusing docker compose up" >&2
+      start_rc=1
+    fi
+    if [ $start_rc -ne 0 ]; then
+      echo "[TLS FAIL] nginx failed to restart" >&2
+      rc=1
+    else
+      sleep 3
+      if ! nginx_is_running; then
+        echo "[TLS FAIL] nginx not running after restore attempt" >&2
+        rc=1
+      else
+        docker compose exec -T nginx nginx -t >/dev/null 2>&1 || rc=1
+        docker compose exec -T nginx nginx -s reload >/dev/null 2>&1 || rc=1
+        [ "$rc" -eq 0 ] || echo "[TLS FAIL] nginx reload/config check failed during restore" >&2
+      fi
+    fi
+  else
+    log "nginx was not running before bootstrap; leaving it stopped"
+  fi
+  exit "$rc"
+}
+trap restore_nginx EXIT INT TERM
 
 [ -n "$EMAIL" ] || fail "--email is required"
-[ "$CONFIRM_DNS" = "true" ] || fail "DNS not confirmed. Add --confirm-dns only after A records for taisartownhub.com and api.taisartownhub.com point to this VPS."
-command -v certbot >/dev/null 2>&1 || fail "certbot not installed"
+[ "$CONFIRM_DNS" = "true" ] || fail "DNS not confirmed. Add --confirm-dns only after A records for taisartownhub.com, www.taisartownhub.com, api.taisartownhub.com point to this VPS."
+tls_require_cmd certbot
+tls_require_cmd openssl
+tls_require_cmd docker
+docker compose version >/dev/null 2>&1 || fail "docker compose v2 not available"
 
-mkdir -p nginx/ssl
-chmod 700 nginx/ssl
+mkdir -p "$DST_DIR"
+chmod 700 "$DST_DIR"
 
-# Stop nginx container if running to free port 80 for standalone challenge
-if docker compose ps --status running --services 2>/dev/null | grep -qx nginx; then
-  echo "[TLS] Stopping nginx container for standalone certbot challenge"
-  docker compose stop nginx
+if nginx_container_exists; then NGINX_CONTAINER_EXISTS="true"; fi
+if nginx_is_running; then NGINX_WAS_RUNNING="true"; fi
+log "nginx running before bootstrap: $NGINX_WAS_RUNNING"
+
+if [ "$NGINX_WAS_RUNNING" = "true" ]; then
+  log "Stopping nginx for standalone certbot challenge"
+  docker compose stop nginx || fail "failed to stop nginx"
+  sleep 2
 fi
 
+log "Requesting certificate via certbot standalone"
 certbot certonly --standalone --non-interactive --agree-tos --email "$EMAIL" \
-  -d taisartownhub.com -d www.taisartownhub.com -d api.taisartownhub.com
+  -d taisartownhub.com -d www.taisartownhub.com -d api.taisartownhub.com || fail "certbot certonly failed; existing certificates preserved"
 
-LE_DIR="/etc/letsencrypt/live/taisartownhub.com"
 [ -s "$LE_DIR/fullchain.pem" ] || fail "certbot did not produce fullchain.pem"
 [ -s "$LE_DIR/privkey.pem" ] || fail "certbot did not produce privkey.pem"
 
-cp "$LE_DIR/fullchain.pem" nginx/ssl/fullchain.pem
-cp "$LE_DIR/privkey.pem" nginx/ssl/privkey.pem
-chmod 644 nginx/ssl/fullchain.pem
-chmod 600 nginx/ssl/privkey.pem
+tls_validate_cert_files "$LE_DIR/fullchain.pem" "$LE_DIR/privkey.pem" || fail "issued certificate validation failed"
+tls_validate_sans "$LE_DIR/fullchain.pem" "${REQUIRED_SANS[@]}" || fail "issued certificate SAN validation failed"
+tls_atomic_install "$LE_DIR/fullchain.pem" "$LE_DIR/privkey.pem" "$DST_DIR" || fail "atomic certificate install failed"
+tls_cleanup_tmp "$DST_DIR"
 
-ok "Certificates installed to nginx/ssl/"
-
-# Reload nginx if container exists
-if docker compose ps -a --services 2>/dev/null | grep -qx nginx; then
-  docker compose up -d nginx >/dev/null 2>&1 || true
-  docker compose exec -T nginx nginx -s reload >/dev/null 2>&1 || true
+if [ "$NGINX_WAS_RUNNING" = "true" ]; then
+  log "Starting nginx with new certificates"
+  docker compose start nginx || fail "nginx failed to start after certificate install"
+  sleep 3
+  nginx_is_running || fail "nginx not running after certificate install"
+  docker compose exec -T nginx nginx -t >/dev/null 2>&1 || fail "nginx config test failed after certificate install"
+  docker compose exec -T nginx nginx -s reload >/dev/null 2>&1 || fail "nginx reload failed after certificate install"
+  NGINX_RESTORED="true"
+  tls_ok "nginx restarted/reloaded with validated certificates"
+else
+  log "nginx was not running before bootstrap; certificates installed, nginx left stopped"
 fi
 
-echo "[TLS] Renewal: certbot renew --deploy-hook 'cp /etc/letsencrypt/live/taisartownhub.com/fullchain.pem /opt/taisartownhub/nginx/ssl/fullchain.pem && cp /etc/letsencrypt/live/taisartownhub.com/privkey.pem /opt/taisartownhub/nginx/ssl/privkey.pem && chmod 644 /opt/taisartownhub/nginx/ssl/fullchain.pem && chmod 600 /opt/taisartownhub/nginx/ssl/privkey.pem && cd /opt/taisartownhub && docker compose exec -T nginx nginx -s reload'"
-ok "TLS bootstrap complete"
+tls_ok "TLS bootstrap complete"

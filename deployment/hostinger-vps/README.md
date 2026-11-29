@@ -35,6 +35,10 @@ This directory is the **authoritative** production deployment workflow for Taisa
 - `restore.sh` — isolated restore procedure (explicit confirmation required).
 - `smoke-test.sh` — post-deploy smoke checks.
 - `rollback.sh` — rollback to previous pinned release.
+- `tls-bootstrap.sh` — initial Let's Encrypt issuance (DNS-confirmed, safe nginx recovery).
+- `tls-renew.sh` — reliable standalone renewal with nginx stop/restore trap, validation, atomic install.
+- `tls-lib.sh` — shared TLS validation/install helpers.
+- `systemd/` — `taisartownhub-tls-renew.service` + `.timer` (single renewal mechanism).
 
 ## Required owner actions (outside repo)
 1. Provision Hostinger VPS (Ubuntu LTS), SSH key auth, firewall.

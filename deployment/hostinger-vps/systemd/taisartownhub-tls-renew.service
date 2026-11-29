@@ -1,0 +1,12 @@
+[Unit]
+Description=TaisarTownHub TLS renewal (certbot standalone with nginx recovery)
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/taisartownhub
+ExecStart=/usr/bin/bash /opt/taisartownhub/deployment/hostinger-vps/tls-renew.sh
+# Do not run app deployment/migrations. Script handles nginx stop/restore.
+Nice=10
+TimeoutStartSec=900

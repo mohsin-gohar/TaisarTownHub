@@ -75,10 +75,22 @@ sudo bash deployment/hostinger-vps/tls-bootstrap.sh --email admin@taisartownhub.
 
 Cert files are copied to `nginx/ssl/` with safe permissions. Never commit certs/private keys.
 
-**Renewal (cron/systemd timer):**
+**Renewal (reliable, single mechanism - systemd timer recommended):**
 ```bash
-certbot renew --deploy-hook 'cp /etc/letsencrypt/live/taisartownhub.com/fullchain.pem /opt/taisartownhub/nginx/ssl/fullchain.pem && cp /etc/letsencrypt/live/taisartownhub.com/privkey.pem /opt/taisartownhub/nginx/ssl/privkey.pem && chmod 644 /opt/taisartownhub/nginx/ssl/fullchain.pem && chmod 600 /opt/taisartownhub/nginx/ssl/privkey.pem && cd /opt/taisartownhub && docker compose exec -T nginx nginx -s reload'
+# Test renewal flow (dry-run requires port 80; stops/restores nginx safely)
+sudo bash deployment/hostinger-vps/tls-renew.sh --dry-run
+
+# Install systemd timer (do NOT also enable certbot.timer/cron for the same cert)
+sudo cp deployment/hostinger-vps/systemd/taisartownhub-tls-renew.service /etc/systemd/system/
+sudo cp deployment/hostinger-vps/systemd/taisartownhub-tls-renew.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now taisartownhub-tls-renew.timer
+sudo systemctl list-timers --all | grep taisartownhub-tls-renew
+
+# If certbot snap/apt timer exists, disable it to avoid competing renewals:
+sudo systemctl disable --now certbot.timer 2>/dev/null || true
 ```
+`tls-renew.sh` stops nginx for standalone renewal, restores nginx on EXIT/INT/TERM (success or failure), validates cert/key/SANs/expiry, installs atomically, reloads nginx only after valid install, and never runs app deployment/migrations.
 
 ## 8. Preflight and deploy
 ```bash

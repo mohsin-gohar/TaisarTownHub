@@ -1,0 +1,12 @@
+[Unit]
+Description=Run TaisarTownHub TLS renewal twice daily
+
+[Timer]
+OnCalendar=*-*-* 03:17:00
+OnCalendar=*-*-* 15:17:00
+RandomizedDelaySec=3600
+Persistent=true
+Unit=taisartownhub-tls-renew.service
+
+[Install]
+WantedBy=timers.target
