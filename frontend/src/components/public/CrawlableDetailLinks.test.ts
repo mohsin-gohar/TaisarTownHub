@@ -43,9 +43,10 @@ test('featured and listing detail CTAs are anchors (middle-click / new tab)', ()
 });
 
 test('404 page offers a real recovery path for crawlers and keyboard users', () => {
-  assert.match(notFound, /href="\/"/);
-  assert.match(notFound, /href="\/properties"/);
-  assert.match(notFound, /href="\/contact"/);
+  // Base-aware anchors: production renders "/", staging renders "/staging/".
+  assert.match(notFound, /href=\{withBase\('\/'\)\}/);
+  assert.match(notFound, /href=\{withBase\('\/properties'\)\}/);
+  assert.match(notFound, /href=\{withBase\('\/contact'\)\}/);
   // Recovery actions must be anchors — an inert button is a dead end.
   assert.doesNotMatch(notFound, /<button\s*\n\s*onClick=\{\(\) => setCurrentView\('home'\)\}/);
 });

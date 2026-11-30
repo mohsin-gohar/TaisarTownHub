@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Compass, Home, PhoneCall } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { withBase } from '../../config/basePath';
 
 /**
  * Premium 404 screen for unknown public URLs.
@@ -44,7 +45,7 @@ export const NotFoundPage: React.FC = () => {
 
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
           <a
-            href="/"
+            href={withBase('/')}
             onClick={go('home', '/')}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#E7C878] hover:bg-[#F3C464] text-[#0B1220] text-sm font-bold transition-colors cursor-pointer shadow-lg shadow-[#E7C878]/20"
           >
@@ -52,7 +53,7 @@ export const NotFoundPage: React.FC = () => {
             Back to Home
           </a>
           <a
-            href="/properties"
+            href={withBase('/properties')}
             onClick={go('properties', '/properties')}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold border border-slate-700 transition-colors cursor-pointer"
           >
@@ -60,7 +61,7 @@ export const NotFoundPage: React.FC = () => {
             <ArrowRight className="w-4 h-4 text-[#E7C878]" />
           </a>
           <a
-            href="/contact"
+            href={withBase('/contact')}
             onClick={go('contact', '/contact')}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 text-sm font-semibold transition-colors cursor-pointer"
           >

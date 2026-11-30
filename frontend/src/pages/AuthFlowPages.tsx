@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { API_BASE_URL } from '../services/api';
 import { PUBLIC_DEMO_DATA } from '../config/appMode';
+import { withBase } from '../config/basePath';
 
 /**
  * G-14 — cold-load auth-flow pages for the backend's token-based mail links:
@@ -64,7 +65,7 @@ const DoneOrError: React.FC<{ ok: boolean; title: string; message: string }> = (
     </div>
     <p className="mt-3 text-sm text-slate-300">{message}</p>
     <a
-      href="/login"
+      href={withBase('/login')}
       className="mt-6 block text-center rounded-lg bg-[#E7C878] text-[#0B1220] font-bold text-sm px-4 py-2.5 hover:bg-[#d4b67f] transition-colors"
     >
       Go to sign in

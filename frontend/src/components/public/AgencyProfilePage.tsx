@@ -7,6 +7,7 @@ import {
 import { api } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { ImageWithFallback } from '../common/ImageWithFallback';
+import { withBase } from '../../config/basePath';
 import { WhatsAppCta } from '../common/WhatsAppCta';
 import {
   AGENCY_WHATSAPP_MESSAGE,
@@ -328,7 +329,7 @@ export const AgencyProfilePage: React.FC<{ slug: string }> = ({ slug }) => {
   };
 
   const backToDirectory = () => {
-    window.history.pushState({}, '', '/agencies');
+    window.history.pushState({}, '', withBase('/agencies'));
     window.dispatchEvent(new PopStateEvent('popstate'));
     setCurrentView('agencies');
   };
@@ -506,7 +507,7 @@ export const AgencyProfilePage: React.FC<{ slug: string }> = ({ slug }) => {
               ) : (
                 <p className="text-sm text-slate-400">Interested in this agency's listings? Reach out directly using the contact options above, or browse their properties and submit an inquiry from a listing.</p>
               )}
-              <button onClick={() => { window.history.pushState({}, '', '/contact'); window.dispatchEvent(new PopStateEvent('popstate')); }} className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-700 text-slate-200 hover:text-white font-semibold text-sm">
+              <button onClick={() => { window.history.pushState({}, '', withBase('/contact')); window.dispatchEvent(new PopStateEvent('popstate')); }} className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-700 text-slate-200 hover:text-white font-semibold text-sm">
                 Open contact page
               </button>
             </section>

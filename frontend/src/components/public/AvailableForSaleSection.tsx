@@ -3,6 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { ArrowRight, MapPin, Maximize2, Heart, BadgeCheck } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { formatPKRCurrency } from '../../utils/logic';
+import { withBase } from '../../config/basePath';
 
 /**
  * Light "Available for Sale" band on the public homepage.
@@ -49,7 +50,7 @@ export const AvailableForSaleSection: React.FC = () => {
             </p>
           </div>
           <a
-            href="/properties?purpose=sale"
+            href={withBase('/properties?purpose=sale')}
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
               e.preventDefault();

@@ -34,13 +34,16 @@ const basePathLiterals = {
     if (id.replace(/\\/g, '/').endsWith('/src/config/basePath.ts')) return null;
 
     const prefix = `${normalizedBase}/`;
-    // Only quoted string literals that begin with '/' are routed through the
-    // configured base. Already-prefixed values stay untouched (idempotent).
+    // ONLY static asset paths are rewritten here. Route paths stay unprefixed
+    // in source so stripBase(window.location.pathname) keeps matching the route
+    // tables; navigation code uses withBase() explicitly instead.
+    const assetLiteral = /\.(?:jpe?g|png|svg|webp|gif|mp4|webmanifest|ico|woff2?|ttf)$/i;
     return {
       code: code.replace(
         /(["'`])(\/[A-Za-z0-9_.~/?=&%#:-]*)\1/g,
         (whole: string, quote: string, value: string) => {
           if (value.startsWith(prefix)) return whole;
+          if (!assetLiteral.test(value) && value !== '/sw.js') return whole;
           return `${quote}${prefix}${value.slice(1)}${quote}`;
         },
       ),

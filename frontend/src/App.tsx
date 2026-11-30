@@ -484,7 +484,7 @@ const MainAppContent: React.FC = () => {
                   {!featuredAgenciesLoading && featuredAgencies.length === 0 && !PUBLIC_DEMO_DATA && (
                     <div className="sm:col-span-2 lg:col-span-3 py-8 text-center">
                       <p className="text-slate-300 font-semibold">{featuredAgenciesError ? 'Agency directory is unavailable right now.' : 'No public agencies are available yet.'}</p>
-                      <button onClick={() => { window.history.pushState({}, '', '/agencies'); window.dispatchEvent(new PopStateEvent('popstate')); }} className="mt-3 text-sm text-[#E7C878] hover:text-[#F6E3B4]">Browse the agency directory</button>
+                      <button onClick={() => { window.history.pushState({}, '', withBase('/agencies')); window.dispatchEvent(new PopStateEvent('popstate')); }} className="mt-3 text-sm text-[#E7C878] hover:text-[#F6E3B4]">Browse the agency directory</button>
                     </div>
                   )}
                   {!featuredAgenciesLoading && featuredAgencies.length === 0 && PUBLIC_DEMO_DATA && (
@@ -509,7 +509,7 @@ const MainAppContent: React.FC = () => {
                     </p>
                   </div>
                   <button
-                    onClick={() => { window.history.pushState({}, '', '/agencies'); window.dispatchEvent(new PopStateEvent('popstate')); }}
+                    onClick={() => { window.history.pushState({}, '', withBase('/agencies')); window.dispatchEvent(new PopStateEvent('popstate')); }}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E7C878] hover:bg-[#F3C464] text-[#0B1220] font-bold text-sm transition"
                   >
                     View all agencies <ArrowRight className="w-4 h-4" />
@@ -517,7 +517,7 @@ const MainAppContent: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   <button
-                    onClick={() => { window.history.pushState({}, '', '/agencies'); window.dispatchEvent(new PopStateEvent('popstate')); }}
+                    onClick={() => { window.history.pushState({}, '', withBase('/agencies')); window.dispatchEvent(new PopStateEvent('popstate')); }}
                     className="rounded-2xl border border-slate-800 bg-[#0B1220] p-5 text-left hover:border-[#E7C878]/50 transition"
                   >
                     <div className="text-[#E7C878] font-semibold text-sm mb-1">Agencies</div>
@@ -525,7 +525,7 @@ const MainAppContent: React.FC = () => {
                     <div className="text-slate-400 text-sm mt-1">View profiles, stock, and contact details.</div>
                   </button>
                   <button
-                    onClick={() => { window.history.pushState({}, '', '/properties?purpose=sale'); window.dispatchEvent(new PopStateEvent('popstate')); }}
+                    onClick={() => { window.history.pushState({}, '', withBase('/properties?purpose=sale')); window.dispatchEvent(new PopStateEvent('popstate')); }}
                     className="rounded-2xl border border-slate-800 bg-[#0B1220] p-5 text-left hover:border-[#E7C878]/50 transition"
                   >
                     <div className="text-[#E7C878] font-semibold text-sm mb-1">Buy</div>
@@ -673,14 +673,14 @@ const MainAppContent: React.FC = () => {
                     </div>
                     <div className="flex flex-col items-center gap-2 shrink-0">
                       <button
-                        onClick={() => { window.history.pushState({}, '', '/register'); window.dispatchEvent(new PopStateEvent('popstate')); }}
+                        onClick={() => { window.history.pushState({}, '', withBase('/register')); window.dispatchEvent(new PopStateEvent('popstate')); }}
                         className="px-6 py-3 rounded-xl bg-[#E7C878] hover:bg-[#F3C464] active:scale-95 text-[#0B1220] font-bold text-sm transition-all shadow-lg shadow-[#E7C878]/20 flex items-center gap-2 cursor-pointer"
                       >
                         Register Your Agency
                         <ArrowRight className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => { window.history.pushState({}, '', '/login'); window.dispatchEvent(new PopStateEvent('popstate')); }}
+                        onClick={() => { window.history.pushState({}, '', withBase('/login')); window.dispatchEvent(new PopStateEvent('popstate')); }}
                         className="text-xs text-[#E7C878] hover:text-[#F6E3B4] hover:underline cursor-pointer"
                       >
                         Already have an agency? Login
@@ -732,10 +732,10 @@ const MainAppContent: React.FC = () => {
                       Quick Links
                     </h3>
                     <ul className="space-y-3 text-sm text-slate-300">
-                      <li><a href="/agencies" className="hover:text-[#E7C878] transition-colors">Agencies</a></li>
-                      <li><a href="/properties" className="hover:text-[#E7C878] transition-colors">Properties for Sale</a></li>
-                      <li><a href="/services" className="hover:text-[#E7C878] transition-colors">Services</a></li>
-                      <li><a href="/about" className="hover:text-[#E7C878] transition-colors">About</a></li>
+                      <li><a href={withBase('/agencies')} className="hover:text-[#E7C878] transition-colors">Agencies</a></li>
+                      <li><a href={withBase('/properties')} className="hover:text-[#E7C878] transition-colors">Properties for Sale</a></li>
+                      <li><a href={withBase('/services')} className="hover:text-[#E7C878] transition-colors">Services</a></li>
+                      <li><a href={withBase('/about')} className="hover:text-[#E7C878] transition-colors">About</a></li>
                     </ul>
                   </div>
                 </div>

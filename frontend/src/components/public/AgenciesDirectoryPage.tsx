@@ -4,6 +4,7 @@ import { api } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { WhatsAppCta } from '../common/WhatsAppCta';
 import { AGENCY_WHATSAPP_MESSAGE, resolveWhatsAppLink } from '../../utils/whatsapp';
+import { withBase } from '../../config/basePath';
 
 interface AgencyCardData {
   id: string;
@@ -323,7 +324,7 @@ export const AgenciesDirectoryPage: React.FC = () => {
             <p className="text-slate-400 text-sm mt-1">Register your agency, get verified, and showcase your sale listings to buyers.</p>
           </div>
           <button
-            onClick={() => { window.history.pushState({}, '', '/register'); window.dispatchEvent(new PopStateEvent('popstate')); }}
+            onClick={() => { window.history.pushState({}, '', withBase('/register')); window.dispatchEvent(new PopStateEvent('popstate')); }}
             className="px-5 py-2.5 rounded-xl bg-[#E7C878] hover:bg-[#F3C464] text-[#0B1220] font-bold text-sm whitespace-nowrap"
           >
             Register your agency

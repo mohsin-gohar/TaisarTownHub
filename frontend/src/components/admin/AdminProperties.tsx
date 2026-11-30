@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Eye, EyeOff, RefreshCw, ExternalLink, ShieldCheck, AlertCircle, Home } from 'lucide-react';
 import { api } from '../../services/api';
 import { useApp } from '../../context/AppContext';
+import { withBase } from '../../config/basePath';
 
 type Listing = {
   id: string;
@@ -96,7 +97,7 @@ export const AdminProperties: React.FC = () => {
           <p className="text-sm text-slate-400">Control which of your approved listings appear on the public website and your agency profile. Approval and moderation rules are enforced by the backend.</p>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => { window.history.pushState({}, '', '/agencies'); window.dispatchEvent(new PopStateEvent('popstate')); }} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-700 bg-[#0B1220] text-slate-200 hover:text-white text-sm">
+          <button onClick={() => { window.history.pushState({}, '', withBase('/agencies')); window.dispatchEvent(new PopStateEvent('popstate')); }} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-700 bg-[#0B1220] text-slate-200 hover:text-white text-sm">
             <ExternalLink className="w-4 h-4" /> View agencies
           </button>
           <button onClick={() => void load()} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#E7C878] hover:bg-[#F3C464] text-[#0B1220] font-semibold text-sm">
