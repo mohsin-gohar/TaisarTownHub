@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { stripBase, withBase } from '../config/basePath';
 import {
   Project,
   Property,
@@ -279,7 +280,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const params = new URLSearchParams(window.location.search);
     if (params.get('property')) return 'property-detail';
     if (params.get('project')) return 'project-detail';
-    const path = window.location.pathname;
+    const path = stripBase(window.location.pathname);
     if (path === '/admin-login') return 'admin-login';
     if (path.startsWith('/admin')) return 'admin';
     if (path === '/projects' || path === '/project-detail') return 'properties';
@@ -295,17 +296,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return params.get('property') || null;
   });
   const [adminTab, setAdminTabRaw] = useState<string>(() => {
-    return parseAdminTabFromPath(window.location.pathname);
+    return parseAdminTabFromPath(stripBase(window.location.pathname));
   });
   const adminTabRef = useRef(adminTab);
 
   const setAdminTab = React.useCallback((tab: string) => {
     adminTabRef.current = tab;
     setAdminTabRaw(tab);
-    if (window.location.pathname.startsWith('/admin')) {
+    const currentPath = stripBase(window.location.pathname);
+    if (currentPath.startsWith('/admin')) {
       const targetPath = tab === 'overview' ? '/admin' : `/admin/${tab}`;
-      if (window.location.pathname !== targetPath) {
-        window.history.pushState({ view: 'admin', tab }, '', targetPath);
+      if (currentPath !== targetPath) {
+        window.history.pushState({ view: 'admin', tab }, '', withBase(targetPath));
       }
     }
   }, []);
@@ -360,14 +362,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } else if (view === 'project-detail' && selectedProjectIdRef.current) {
       path = `/projects?project=${encodeURIComponent(selectedProjectIdRef.current)}`;
     } else if (view === 'agency-profile') {
-      const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+      const currentPath = stripBase(window.location.pathname).replace(/\/+$/, '') || '/';
       path = currentPath.startsWith('/agencies/') && currentPath !== '/agencies' ? currentPath : '/agencies';
     } else if (view === 'admin') {
       const tab = adminTabRef.current;
       path = tab && tab !== 'overview' ? `/admin/${tab}` : '/admin';
     }
-    if (window.location.pathname + window.location.search !== path) {
-      window.history.pushState({ view }, '', path);
+    if (stripBase(window.location.pathname) + window.location.search !== path) {
+      window.history.pushState({ view }, '', withBase(path));
     }
   }, []);
 
@@ -380,7 +382,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setSelectedPropertyIdState(params.get('property') || null);
       selectedProjectIdRef.current = params.get('project') || null;
       selectedPropertyIdRef.current = params.get('property') || null;
-      const path = window.location.pathname;
+      const path = stripBase(window.location.pathname);
       if (path.startsWith('/admin')) {
         const tab = parseAdminTabFromPath(path);
         adminTabRef.current = tab;

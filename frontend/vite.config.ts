@@ -30,6 +30,8 @@ const basePathLiterals = {
     // and canonical production URLs; keep them unprefixed and handle the only
     // asset path (og-image) explicitly in seo.ts.
     if (id.replace(/\\/g, '/').endsWith('/src/config/seo.ts')) return null;
+    // The helper itself defines the base sentinel values; leave it untouched.
+    if (id.replace(/\\/g, '/').endsWith('/src/config/basePath.ts')) return null;
 
     const prefix = `${normalizedBase}/`;
     // Only quoted string literals that begin with '/' are routed through the

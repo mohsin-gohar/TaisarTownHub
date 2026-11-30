@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { LayoutDashboard, Menu, X, ChevronRight, LogOut, UserCircle2, Search } from 'lucide-react';
+import { stripBase } from '../../config/basePath';
 
 export const Navbar: React.FC = () => {
   const {
@@ -59,7 +60,7 @@ export const Navbar: React.FC = () => {
     { label: 'Contact', path: '/contact' },
   ];
 
-  const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const currentPath = typeof window !== 'undefined' ? stripBase(window.location.pathname) : '/';
   const currentSearch = typeof window !== 'undefined' ? window.location.search : '';
   const isActive = (path: string) => {
     const [p, q] = path.split('?');

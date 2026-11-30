@@ -11,6 +11,7 @@ import { ConfirmDialogHost } from './components/common/ConfirmDialog';
 import { DeviceFrame } from './components/presentation/DeviceFrame';
 import { PresentationBar } from './components/presentation/PresentationBar';
 import { APP_MODE } from './config/appMode';
+import { stripBase, withBase } from './config/basePath';
 
 // Public views
 import { HeroSection } from './components/public/HeroSection';
@@ -271,8 +272,8 @@ const MainAppContent: React.FC = () => {
   } = useApp();
 
   // Resolve view considering legacy project path redirects
-  const isNotFoundRoute = !isKnownPath(window.location.pathname) && !isProjectsLikePath(window.location.pathname);
-  const resolvedView = isNotFoundRoute ? 'not-found' : getEffectiveView(currentView, window.location.pathname);
+  const isNotFoundRoute = !isKnownPath(stripBase(window.location.pathname)) && !isProjectsLikePath(stripBase(window.location.pathname));
+  const resolvedView = isNotFoundRoute ? 'not-found' : getEffectiveView(currentView, stripBase(window.location.pathname));
   const [pathTick, setPathTick] = useState(0);
   const [activeFilterCriteria, setActiveFilterCriteria] = useState<Parameters<React.ComponentProps<typeof HeroSection>['onSearch']>[0]>({});
   const [featuredAgencies, setFeaturedAgencies] = useState<FeaturedAgency[]>([]);
@@ -303,9 +304,9 @@ const MainAppContent: React.FC = () => {
   // Legacy project URLs must end up on the sale-only properties route so the
   // address bar matches the rendered content (avoids duplicate URLs in SEO).
   useEffect(() => {
-    const target = redirectLegacyProjectPaths(window.location.pathname);
+    const target = redirectLegacyProjectPaths(stripBase(window.location.pathname));
     if (target !== null) {
-      window.history.replaceState({}, '', target);
+      window.history.replaceState({}, '', withBase(target));
       window.dispatchEvent(new PopStateEvent('popstate'));
       setPathTick((tick) => tick + 1);
     }
@@ -410,7 +411,7 @@ const MainAppContent: React.FC = () => {
                 {resolvedView === 'property-detail' && <PropertyDetailPage />}
                 {resolvedView === 'agencies' && <AgenciesDirectoryPage />}
                 {resolvedView === 'agency-profile' && (
-                  <AgencyProfilePage slug={decodeURIComponent(window.location.pathname.replace(/^\/agencies\//, '').replace(/\/+$/, ''))} />
+                  <AgencyProfilePage slug={decodeURIComponent(stripBase(window.location.pathname).replace(/^\/agencies\//, '').replace(/\/+$/, ''))} />
                 )}
                 {resolvedView === 'guide' && <Scheme45Guide />}
                 {resolvedView === 'gallery' && <MediaGallerySection />}
@@ -774,7 +775,7 @@ const AUTH_FLOW_PATHS = new Set(['/reset-password', '/verify-email']);
 
 /** Renders the matching auth-flow page for /reset-password and /verify-email, bypassing the entire SPA shell. */
 const AuthFlowGate: React.FC = () => {
-  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const path = stripBase(window.location.pathname).replace(/\/+$/, '') || '/';
   if (!AUTH_FLOW_PATHS.has(path)) {
     return (
       <ErrorBoundary>
