@@ -1,0 +1,65 @@
+# ROOT-DOMAIN RELEASE RUNBOOK — taisartownhub.com
+
+## Goal
+Final website root must be `https://taisartownhub.com/`, **not** `/staging/`.
+
+## Packages (keep separate)
+| Package | Base path | Output | Purpose |
+|---|---|---|---|
+| `deployment/hostinger/staging-upload.zip` | `/staging/` | `staging/` | Temporary staging test; preserved, not reused for root |
+| `deployment/hostinger/root-domain-upload.zip` | `/` | `public_html/` root | Final root-domain frontend |
+
+Tracked production ZIPs (`frontend-upload.zip`, `backend-app.zip`, `backend-public.zip`) are never overwritten by the root builder.
+
+## Build (already performed by agent)
+```powershell
+.\deployment\hostinger\build-root.ps1
+```
+The builder sets, in its own process only:
+- `VITE_BASE_PATH=/`
+- `VITE_API_URL=/api` (same-origin API contract; no unverified external hostname)
+- `VITE_APP_MODE=production`
+- `VITE_PUBLIC_DEMO_DATA=false`
+- `VITE_SITE_URL=https://taisartownhub.com`
+
+It runs `npm ci`, `tsc --noEmit`, 165 frontend tests, Vite build + prerender, and `check:bundle`. It asserts:
+- `index.html` references `/assets/...`
+- no `/staging/...` reference exists anywhere in the root build
+- `.htaccess` uses `RewriteBase /` and falls back to `/index.html`
+- archive root contains `index.html`, `assets/`, `.htaccess`, `sitemap.xml`, `robots.txt`
+- no nested `dist/`, no `node_modules`, no `.env`
+
+## Hostinger pre-release state (prepared, not deployed)
+- Live root: `domains/taisartownhub.com/public_html/`
+- Current live root still contains `default.php` and `staging/`; agent does **not** replace them.
+- Full backup of current root is created before any release preparation:
+  `/home/u601308294/domains/taisartownhub.com/private_taisar_source/public_html_backup_<timestamp>/`
+- Root-domain ZIP is staged in the **private** source directory, never in `public_html`:
+  `/home/u601308294/domains/taisartownhub.com/private_taisar_source/root-domain-upload.zip`
+
+## Exact father action (DO NOT let the agent perform it)
+1. In Hostinger File Manager, open `domains/taisartownhub.com/public_html/`.
+2. Confirm the backup directory exists under `private_taisar_source/`.
+3. Extract `root-domain-upload.zip` **directly into `public_html/` root** (not into `public_html/root-build/`, not into `staging/`).
+4. Allow overwrite of `index.html`, `assets/`, prerendered `*.html`, `sitemap.xml`, `robots.txt` and `.htaccess`.
+5. Keep `default.php` and `staging/` unless you explicitly decide otherwise.
+6. Verify from a fresh browser tab:
+   - `https://taisartownhub.com/` → homepage with correct title, no `/staging/` URL
+   - `https://taisartownhub.com/assets/<hashed>.js` → 200
+   - `https://taisartownhub.com/assets/<hashed>.css` → 200
+   - `https://taisartownhub.com/properties` → correct page after direct refresh
+   - `https://taisartownhub.com/agencies` → correct page after direct refresh
+7. If any check fails, restore from the timestamped backup.
+
+## API / backend status (honest)
+- Frontend is built with same-origin `/api`; it does **not** bake in an unverified external API hostname, fake data, or demo credentials.
+- Laravel backend is **not deployed** on this Premium shared hosting account; MySQL, Redis, ClamAV, persistent workers and scheduler are not configured here.
+- Until a real backend is deployed and `/api/health` proves database connectivity, API-backed modules (properties, agencies, maps, auth, uploads) are **BLOCKED / NOT VERIFIED**.
+- Do **not** set `MALWARE_SCAN_ENABLED=false` or `MALWARE_SCAN_FAIL_CLOSED=false` to make uploads appear functional.
+- Full-stack production target remains the authoritative VPS path in `deployment/hostinger-vps/`.
+
+## Production verdict
+- Root frontend package: **READY**
+- Root deployment performed by agent: **NO**
+- Backend/database connected: **NO**
+- Full SaaS production approval: **NO-GO** until backend + database are actually deployed and verified.
