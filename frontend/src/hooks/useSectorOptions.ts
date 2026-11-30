@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../services/api';
-import { FALLBACK_SECTOR_OPTIONS, normalizeSectorOptions, SectorOption } from '../utils/sectorOptions';
+import { FALLBACK_SECTOR_OPTIONS, normalizeSectorOptions, type SectorOption } from '../utils/sectorOptions';
 
 /**
  * Shared sector catalogue for public search and agency registration forms.
