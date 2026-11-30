@@ -30,9 +30,9 @@ test('normalizeSectorOptions ignores invalid rows and duplicate names', () => {
   assert.deepEqual(result, [{ name: 'Sector 74', phase: 'Phase 1' }]);
 });
 
-test('normalizeSectorOptions uses the safe fallback when API data is missing or empty', () => {
+test('normalizeSectorOptions uses the safe fallback when API data is unavailable and honors an empty active catalogue', () => {
   assert.deepEqual(normalizeSectorOptions(null), FALLBACK_SECTOR_OPTIONS);
-  assert.deepEqual(normalizeSectorOptions({ sectors: [] }), FALLBACK_SECTOR_OPTIONS);
+  assert.deepEqual(normalizeSectorOptions({ sectors: [] }), []);
   assert.ok(FALLBACK_SECTOR_OPTIONS.some((sector) => sector.name === 'Sector 73'));
   assert.ok(FALLBACK_SECTOR_OPTIONS.some((sector) => sector.name === 'Sector 81'));
 });
