@@ -3,6 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { getPendingMfaChallenge, clearPendingMfaChallenge, setAuthToken } from '../../services/api';
 import { api } from '../../services/api';
 import { MfaChallengeForm } from '../common/MfaChallengeForm';
+import { useSectorOptions } from '../../hooks/useSectorOptions';
 import {
   Building2,
   ArrowRight,
@@ -65,6 +66,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialTab = 'signin' }) => 
     currentTheme,
     showToast,
   } = useApp();
+  const sectorOptions = useSectorOptions();
 
   const [tab, setTab] = useState<'signin' | 'register'>(initialTab);
   const [busy, setBusy] = useState(false);
@@ -84,6 +86,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialTab = 'signin' }) => 
   const [officeAddress, setOfficeAddress] = useState('');
   const [regAgency, setRegAgency] = useState('');
   const [regSector, setRegSector] = useState('Sector 63');
+
+  useEffect(() => {
+    if (sectorOptions.some((sector) => sector.name === regSector)) return;
+    setRegSector(sectorOptions[0]?.name ?? 'All Sectors');
+  }, [sectorOptions, regSector]);
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [regTermsAgreed, setRegTermsAgreed] = useState(false);
@@ -542,12 +549,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialTab = 'signin' }) => 
                   onChange={(e) => setRegSector(e.target.value)}
                   className="w-full bg-[#07141E] text-white text-xs rounded-xl px-3 py-2 border border-slate-700 focus:border-[#E7C878] focus:outline-none cursor-pointer"
                 >
-                  <option value="Sector 63">Sector 63 (100ft Boulevard)</option>
-                  <option value="Sector 70-D">Sector 70-D (Prime Possession)</option>
-                  <option value="Sector 71">Sector 71 (Park View & Villas)</option>
-                  <option value="Sector 50">Sector 50 (Commercial Arcade)</option>
-                  <option value="Sector 30-A">Sector 30-A (MDA Homes)</option>
-                  <option value="Sector 84">Sector 84 (Green Farmhouses)</option>
+                  {sectorOptions.map((sector) => (
+                    <option key={sector.name} value={sector.name}>
+                      {sector.name}{sector.phase ? ` (${sector.phase})` : ''}
+                    </option>
+                  ))}
                   <option value="All Sectors">All Scheme 45 Sectors</option>
                 </select>
               </div>
