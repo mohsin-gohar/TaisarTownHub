@@ -107,21 +107,29 @@ $htaccess = @'
 # Hostinger Premium (Apache) — ROOT React/Vite SPA in public_html.
 # Serves https://taisartownhub.com/ directly (NOT /staging/).
 Options -Indexes
+DirectoryIndex index.html index.php default.php
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
 
-    # Real files (hashed assets, prerendered *.html, images) and directories.
+    # Never send API traffic to the frontend SPA.
+    RewriteRule ^api(?:/|$) - [L]
+
+    # Serve existing files and directories.
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
 
-    # Direct refresh of a prerendered route: /properties -> properties.html
+    # Serve prerendered HTML routes.
     RewriteCond %{REQUEST_FILENAME}.html -f
     RewriteRule ^(.+?)/?$ /$1.html [L]
 
-    # Client-side routes -> root SPA shell.
+    # Missing static assets must be real 404s, not the SPA HTML shell.
+    RewriteCond %{REQUEST_URI} \.(?:js|css|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|map|mp4|webmanifest|json|xml)$ [NC]
+    RewriteRule ^ - [R=404,L]
+
+    # React SPA fallback.
     RewriteRule ^ /index.html [L]
 </IfModule>
 
@@ -132,7 +140,7 @@ Options -Indexes
 </IfModule>
 
 # Never allow dotfiles (.env, .git, .htaccess, .htpasswd) to be served.
-<FilesMatch "^\.(env|git|htaccess|htpasswd)">
+<FilesMatch "^(\.env|\.git|\.htaccess|\.htpasswd)">
     Require all denied
 </FilesMatch>
 '@
