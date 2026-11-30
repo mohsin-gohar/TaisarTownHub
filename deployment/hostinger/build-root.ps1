@@ -136,6 +136,11 @@ AddType text/markdown .md
     RewriteCond %{REQUEST_URI} \.(?:js|css|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|map|mp4|webmanifest|json|xml)$ [NC]
     RewriteRule ^ - [R=404,L]
 
+    # Real 404 for unknown agent-facing routes (agents treat HTTP 200 as "exists").
+    RewriteCond %{REQUEST_URI} !^/?$
+    RewriteCond %{REQUEST_URI} !^(?:/home|/properties|/agencies|/guide|/scheme45-guide|/gallery|/media-gallery|/video-walkthroughs|/maps|/services|/about|/contact|/terms|/login|/register|/signin|/auth|/admin|/admin-login|/reset-password|/verify-email|/projects|/project-detail)(?:/|\?.*)?$|^/(?:agencies|admin)/[^/]+$ [NC]
+    RewriteRule ^ - [R=404,L]
+
     # React SPA fallback.
     RewriteRule ^ /index.html [L]
 </IfModule>

@@ -340,10 +340,15 @@ export const robotsContent = (route: RouteSeo): string =>
 
 export type JsonLd = Record<string, unknown>;
 
-/** Primary entity: the brokerage itself (no fabricated ratings or price ranges). */
+/**
+ * Primary Organization entity describing the business itself (no fabricated
+ * ratings or price ranges). The brokerage branch (RealEstateAgent) is emitted
+ * separately via brokerageJsonLd, so agents see both the Organization node and
+ * the brokerage entity.
+ */
 export const organisationJsonLd = (): JsonLd => ({
   '@context': 'https://schema.org',
-  '@type': 'RealEstateAgent',
+  '@type': 'Organization',
   '@id': `${SITE_URL}/#organization`,
   name: BUSINESS.name,
   alternateName: BUSINESS.alternateName,
@@ -372,6 +377,47 @@ export const organisationJsonLd = (): JsonLd => ({
   knowsLanguage: ['en', 'ur'],
   // Entity-confirmation URIs. No unverified third-party social profiles are
   // invented; these are the canonical, owned URLs agents can resolve.
+  sameAs: [`${SITE_URL}/`, `${SITE_URL}/sitemap.xml`, `${SITE_URL}/about`, `${SITE_URL}/contact`],
+  currenciesAccepted: 'PKR',
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: [...BUSINESS.openingDays],
+      opens: BUSINESS.opens,
+      closes: BUSINESS.closes,
+    },
+  ],
+});
+
+/** Brokerage branch — RealEstateAgent describing the agency itself as a service. */
+export const brokerageJsonLd = (): JsonLd => ({
+  '@context': 'https://schema.org',
+  '@type': 'RealEstateAgent',
+  '@id': `${SITE_URL}/#realestateagent`,
+  name: BUSINESS.name,
+  url: `${SITE_URL}/`,
+  logo: LOGO_URL,
+  image: OG_IMAGE,
+  description: BUSINESS.description,
+  telephone: BUSINESS.telephone,
+  email: BUSINESS.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: BUSINESS.streetAddress,
+    addressLocality: BUSINESS.addressLocality,
+    addressRegion: BUSINESS.addressRegion,
+    addressCountry: BUSINESS.addressCountry,
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: BUSINESS.latitude,
+    longitude: BUSINESS.longitude,
+  },
+  areaServed: [
+    { '@type': 'Place', name: 'Taiser Town Scheme 45, Karachi, Pakistan' },
+    { '@type': 'City', name: 'Karachi' },
+  ],
+  knowsLanguage: ['en', 'ur'],
   sameAs: [`${SITE_URL}/`, `${SITE_URL}/sitemap.xml`, `${SITE_URL}/about`, `${SITE_URL}/contact`],
   currenciesAccepted: 'PKR',
   openingHoursSpecification: [
@@ -447,7 +493,8 @@ export const renderSeoHead = (route: RouteSeo): string => {
     `<meta name="twitter:title" content="${title}" />`,
     `<meta name="twitter:description" content="${description}" />`,
     `<meta name="twitter:image" content="${OG_IMAGE}" />`,
-    scriptTag(organisationJsonLd()),
+    scriptTag(organisationJsonLd(), 'organization-jsonld'),
+    scriptTag(brokerageJsonLd(), 'brokerage-jsonld'),
     scriptTag(websiteJsonLd()),
     scriptTag({
       '@context': 'https://schema.org',
