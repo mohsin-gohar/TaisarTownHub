@@ -62,5 +62,5 @@ export function normalizeSectorOptions(payload: unknown): SectorOption[] {
     byName.set(key, { name, phase });
   }
 
-  return byName.size > 0 ? Array.from(byName.values()) : FALLBACK_SECTOR_OPTIONS;
+  return Array.from(byName.values());
 }
