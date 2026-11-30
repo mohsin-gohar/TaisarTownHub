@@ -63,6 +63,15 @@ Result after cleanup:
 - Full `domains/taisartownhub.com/` tree: **267,675 files** (comfortably below the 350K target)
 - Target of <350,000: **PASS**
 
+## Final deployment evidence (2026-11-30)
+- Branch `perf/lightweight-frontend`, commit `af72259236625fa32638b9f3fee3da96403edf59` (pushed).
+- Deployed `root-domain-upload.zip` SHA256 `736F938AED216F830F775B0CEF1500B93C4D91CD3FA12FF6D9FC5853FC21DA91`.
+- Fresh rollback archive created before deploy: `private_taisar_source/public_html_pre_lazy_backup.tar.gz`, SHA256 `3cddb406caa3c2f7a6baa5751fafb6291d1e8df8782331d3e88c7804e34540e3`.
+- Live homepage references new main `index-DEg0CRTw.js` and CSS `index-CFNtSdFc.css`; no stale `index-DvRHIING.js`.
+- Live route QA with cache ignored: `/`, `/properties`, `/agencies`, `/maps`, `/gallery`, `/about`, `/contact`, `/login`, `/register` — all 200 (301→200 where prerendered), correct titles, non-empty body, no non-API JS/HTTP errors.
+- Lighthouse (live): Accessibility **1.00**, Best Practices **1.00**, SEO **1.00**, 0 reported failures. Performance category was **NOT RUN** by the available Lighthouse tool, so LCP/TBT/CLS/INP/Performance score are **NOT VERIFIED**.
+
 ## Limits
-- Dashboard resource widget was stale/cached at 440K immediately after cleanup; direct filesystem count is the source of truth used here.
-- Lighthouse metrics and live post-cleanup widget refresh: **NOT VERIFIED** at time of writing.
+- Dashboard resource widget was stale/cached at 440K immediately after cleanup; direct filesystem count (267,675 domain files) is the source of truth used here.
+- Cross-browser / real-device visual QA and Lighthouse performance metrics: **NOT VERIFIED**.
+- Backend/API-dependent E2E failures (32) are due to absent local API / `api.taisartownhub.com` DNS failure; none involve changed public routes.
