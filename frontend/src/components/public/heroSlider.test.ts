@@ -21,7 +21,7 @@ test('hero has a slideshow with four to five slides', () => {
 
 test('hero slideshow starts on the uploaded image', () => {
   const source = read('./HeroSection.tsx');
-  assert.ok(source.includes("background: '/image.png'"), 'first slide must use the uploaded image');
+  assert.ok(source.includes("background: '/image.jpg'"), 'first slide must use the uploaded image');
   const interval = Number(source.match(/HERO_SLIDE_INTERVAL_MS = (\d+)/)?.[1] ?? 0);
   assert.ok(interval >= 6000 && interval <= 8000, `interval out of 6-8s range: ${interval}`);
   assert.equal(source.includes('setInterval'), true);

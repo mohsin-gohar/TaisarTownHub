@@ -56,12 +56,34 @@ export default defineConfig(({ mode }) => {
   const isProduction = mode === 'production'
     || process.env.VITE_APP_MODE === 'production'
     || process.env.VITE_APP_MODE === 'public';
-  const alias: Record<string, string> = {
-    '@': path.resolve(import.meta.dirname, '.'),
-  };
+  const alias: Array<{ find: string | RegExp; replacement: string }> = [
+    { find: '@', replacement: path.resolve(import.meta.dirname, '.') },
+  ];
   if (isProduction) {
     // Alias erpSeed to an empty module so no demo credentials/CNICs ship.
-    alias['../data/erpSeed'] = path.resolve(import.meta.dirname, 'src/data/erpSeed.empty.ts');
+    alias.push({
+      find: '../data/erpSeed',
+      replacement: path.resolve(import.meta.dirname, 'src/data/erpSeed.empty.ts'),
+    });
+    // Public/production builds never use the large demo seed arrays
+    // (PUBLIC_DEMO_DATA=false). Swap them for tiny stubs so the initial bundle
+    // stays small; demo builds keep the full modules.
+    if (process.env.VITE_APP_MODE !== 'demo') {
+      alias.push(
+        {
+          find: /^.*data\/publicSeed$/,
+          replacement: path.resolve(import.meta.dirname, 'src/data/publicSeed.light.ts'),
+        },
+        {
+          find: /^.*data\/agencyVideosSeed$/,
+          replacement: path.resolve(import.meta.dirname, 'src/data/agencyVideosSeed.light.ts'),
+        },
+        {
+          find: /^.*data\/publicPresentationDemo$/,
+          replacement: path.resolve(import.meta.dirname, 'src/data/publicPresentationDemo.light.ts'),
+        },
+      );
+    }
   }
   return {
     base: basePath,

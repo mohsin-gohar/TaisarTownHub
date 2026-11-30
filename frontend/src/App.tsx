@@ -654,7 +654,7 @@ const MainAppContent: React.FC = () => {
                 <div className="rounded-3xl overflow-hidden border border-[#E7C878]/25 bg-gradient-to-r from-[#0B1220] via-[#0E1826] to-[#0B1220] flex flex-col md:flex-row items-stretch shadow-2xl shadow-black/40">
                   <div className="relative md:w-64 lg:w-80 shrink-0 min-h-[160px]">
                     <img
-                      src="/image.png"
+                      src="/image.jpg"
                       alt=""
                       aria-hidden="true"
                       loading="lazy"
