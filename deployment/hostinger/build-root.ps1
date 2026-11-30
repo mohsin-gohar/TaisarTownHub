@@ -108,6 +108,7 @@ $htaccess = @'
 # Serves https://taisartownhub.com/ directly (NOT /staging/).
 Options -Indexes
 DirectoryIndex index.html index.php default.php
+AddType text/markdown .md
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
@@ -115,6 +116,12 @@ DirectoryIndex index.html index.php default.php
 
     # Never send API traffic to the frontend SPA.
     RewriteRule ^api(?:/|$) - [L]
+
+    # Content negotiation for agents: serve Markdown when explicitly asked.
+    RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+    RewriteCond %{REQUEST_URI} ^/$ [OR]
+    RewriteCond %{REQUEST_URI} ^/index\.html$
+    RewriteRule ^ /index.md [L]
 
     # Serve existing files and directories.
     RewriteCond %{REQUEST_FILENAME} -f [OR]
@@ -134,6 +141,7 @@ DirectoryIndex index.html index.php default.php
 </IfModule>
 
 <IfModule mod_headers.c>
+    Header set Link "<https://taisartownhub.com/llms.txt>; rel=\"alternate\"; type=\"text/plain\", <https://taisartownhub.com/index.md>; rel=\"alternate\"; type=\"text/markdown\""
     <FilesMatch "\.(js|css)$">
         Header set Cache-Control "public, max-age=0, must-revalidate"
     </FilesMatch>

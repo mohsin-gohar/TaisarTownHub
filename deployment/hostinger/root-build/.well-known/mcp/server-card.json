@@ -1,0 +1,33 @@
+{
+  "name": "TaisarTownHub WebMCP",
+  "version": "1.0.0",
+  "description": "In-browser agent tools published by the TaisarTownHub public website. Tools are registered on page load via navigator.modelContext.registerTool().",
+  "endpoint": "https://taisartownhub.com/",
+  "protocol": "webmcp",
+  "capabilities": {
+    "tools": [
+      {
+        "name": "get_business_info",
+        "description": "Return the verified TaisarTownHub business name, contact details and address.",
+        "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+      },
+      {
+        "name": "list_public_pages",
+        "description": "List the public pages available on taisartownhub.com.",
+        "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+      },
+      {
+        "name": "open_page",
+        "description": "Open a public TaisarTownHub page by path.",
+        "inputSchema": {
+          "type": "object",
+          "properties": { "path": { "type": "string", "description": "Public path, e.g. /properties" } },
+          "required": ["path"],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "authentication": "none",
+  "policy": "Public, read-only tools. No backend, customer, or private ERP access."
+}

@@ -245,6 +245,19 @@ export const SEO_ROUTES: RouteSeo[] = [
     breadcrumb: ['Contact Us'],
   },
   {
+    view: 'terms',
+    path: '/terms',
+    title: 'Terms of Service | TaisarTownHub',
+    description:
+      'Terms governing use of the TaisarTownHub property marketplace, listings, inquiries and agency services.',
+    keywords: 'terms of service, TaisarTownHub terms, property marketplace terms',
+    indexable: true,
+    inSitemap: true,
+    changefreq: 'monthly',
+    priority: 0.3,
+    breadcrumb: ['Terms of Service'],
+  },
+  {
     view: 'login',
     path: '/login',
     title: 'Dealer & Client Portal Sign In | TaisarTownHub',
@@ -357,6 +370,9 @@ export const organisationJsonLd = (): JsonLd => ({
     { '@type': 'City', name: 'Karachi' },
   ],
   knowsLanguage: ['en', 'ur'],
+  // Entity-confirmation URIs. No unverified third-party social profiles are
+  // invented; these are the canonical, owned URLs agents can resolve.
+  sameAs: [`${SITE_URL}/`, `${SITE_URL}/sitemap.xml`, `${SITE_URL}/about`, `${SITE_URL}/contact`],
   currenciesAccepted: 'PKR',
   openingHoursSpecification: [
     {
@@ -433,7 +449,17 @@ export const renderSeoHead = (route: RouteSeo): string => {
     `<meta name="twitter:image" content="${OG_IMAGE}" />`,
     scriptTag(organisationJsonLd()),
     scriptTag(websiteJsonLd()),
-    route.breadcrumb.length ? scriptTag(breadcrumbJsonLd(route), 'route-breadcrumb-jsonld') : '',
+    scriptTag({
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': `${url}#webpage`,
+      url,
+      name: route.title,
+      description: route.description,
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      about: { '@id': `${SITE_URL}/#organization` },
+    }),
+    scriptTag(breadcrumbJsonLd(route), 'route-breadcrumb-jsonld'),
   ]
     .filter(Boolean)
     .join('\n    ');

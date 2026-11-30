@@ -25,6 +25,7 @@ import { MapsPage } from './components/public/MapsPage';
 import { AboutSection } from './components/public/AboutSection';
 
 import { ContactSection } from './components/public/ContactSection';
+import { TermsPage } from './components/public/TermsPage';
 import { AgencyProfilePage } from './components/public/AgencyProfilePage';
 import { Reveal } from './components/common/Reveal';
 import { Building2, ArrowRight, ShieldCheck, MapPin, Phone, Mail, Lock, Headphones } from 'lucide-react';
@@ -448,6 +449,7 @@ const MainAppContent: React.FC = () => {
                 {resolvedView === 'services' && <ServicesSection />}
                 {resolvedView === 'about' && <AboutSection />}
                 {resolvedView === 'contact' && <ContactSection />}
+                {resolvedView === 'terms' && <TermsPage />}
                 {resolvedView === 'login' && <AuthPage initialTab="signin" />}
                 {resolvedView === 'register' && <AuthPage initialTab="register" />}
               </Suspense>

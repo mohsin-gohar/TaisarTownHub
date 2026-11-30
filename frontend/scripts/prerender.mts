@@ -117,6 +117,7 @@ User-agent: *
 Allow: /
 ${disallowed}
 
+Content-Signal: search=yes, ai-train=no
 Sitemap: ${SITE_URL}/sitemap.xml
 `,
   'utf8',

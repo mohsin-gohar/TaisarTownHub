@@ -1,9 +1,13 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { registerWebMcpTools } from './agent/webmcp';
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(<App />);
+
+// Publish read-only public tools to in-browser agents where WebMCP exists.
+registerWebMcpTools();
 
 // G-17: PWA service worker — production builds only (never under HMR dev).
 // Registered from the bundle (instead of an inline script) so the deployed

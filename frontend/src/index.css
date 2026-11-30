@@ -391,6 +391,20 @@
   .glass-card { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 }
 
+/* Machine-readable public links for non-JS agents. Visually hidden but present
+   in the DOM and crawlable; does not alter the rendered premium UI. */
+.agent-nav {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Print: receipt/memo only */
 @media print {
   body { background: #fff !important; color: #000 !important; }

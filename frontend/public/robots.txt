@@ -12,3 +12,6 @@ Disallow: /login
 Disallow: /register
 Disallow: /reset-password
 Disallow: /verify-email
+
+Content-Signal: search=yes, ai-train=no
+Sitemap: https://taisartownhub.com/sitemap.xml

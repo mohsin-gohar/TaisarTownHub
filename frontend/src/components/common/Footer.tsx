@@ -45,6 +45,7 @@ export const Footer: React.FC = () => {
     { label: 'Agencies', view: 'agencies' },
     { label: 'About Us', view: 'about' },
     { label: 'Contact', view: 'contact' },
+    { label: 'Terms of Service', view: 'terms' },
   ];
 
   const serviceLinks = [
@@ -112,6 +113,10 @@ export const Footer: React.FC = () => {
             <p className="text-slate-400 text-xs sm:text-sm leading-relaxed max-w-md">
               Verified Taiser Town Scheme 45 sale listings from approved agencies — property discovery,
               master-plan insight and direct agency contact on one secure platform.
+            </p>
+            <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
+              <a href="mailto:contact@taisartownhub.com" className="hover:text-[#E7C878]">contact@taisartownhub.com</a>
+              <a href="tel:+923218292831" className="hover:text-[#E7C878]">+92 321 8292831</a>
             </p>
             {/* Only configured official social profiles are shown. */}
             {socialLinks.length > 0 && (
