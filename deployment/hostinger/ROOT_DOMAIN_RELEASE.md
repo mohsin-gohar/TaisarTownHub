@@ -63,3 +63,45 @@ It runs `npm ci`, `tsc --noEmit`, 165 frontend tests, Vite build + prerender, an
 - Root deployment performed by agent: **NO**
 - Backend/database connected: **NO**
 - Full SaaS production approval: **NO-GO** until backend + database are actually deployed and verified.
+
+## Actual deployment evidence — 2026-11-30
+
+### Frontend — PASS
+- Root frontend was actually extracted into `public_html/` from `root-domain-upload.zip`.
+- Deployed commit: `c58ea51c226d20c1caeedd6489b44fc8e6a6c397`
+- Deployed ZIP SHA256: `074fa3512253f690264121370772a21d4123a69906d66be4a9782df71264d1b5`
+- Verified live URLs: `/`, `/properties`, `/agencies`, `/maps` — all 200 (301→200 for prerendered routes), correct titles.
+- Assets verified 200; missing assets and `/api/*` return genuine 404s, not SPA fallback.
+- `default.php` and `staging/` preserved.
+- Backup: `/home/u601308294/domains/taisartownhub.com/private_taisar_source/pre_deploy_backup_final/` (44,127 files, includes hidden files).
+
+### Backend package verification — PASS
+- `backend-app.zip` SHA256: `EEE4C3E573850239A57D6400FB52CDF1F113A90B76DA2C622333A13C4B5DDE43` (7,568 entries; `artisan`, `vendor/`, `app/`, `bootstrap/`, `config/`, `routes/`, `database/migrations/`, `composer.json`, `composer.lock` present).
+- `backend-public.zip` SHA256: `46DBC6C078D538451FD57B8AFE3D6191321ECC1B378B939EBC5663CAD4305361` (4 entries; front controller expects `$appBase` placeholder).
+- Both ZIPs downloaded to the private directory; `backend-app.zip` extracted to `/home/u601308294/domains/taisartownhub.com/private_taisar_source/taisartownhub-backend/` — PASS.
+
+### MySQL — PARTIAL PASS
+- Created in hPanel: database `u601308294_taisar_prod`, user `u601308294_taisar_app`, external connections Off.
+- Hostinger-generated password was used only in the browser session and was never printed, committed or stored in the repository.
+- Database backup before migrations: NOT APPLICABLE (migrations never ran).
+- Migrations: NOT RUN.
+
+### Blocker — inode limit
+- Hostinger File Manager reported: **“Inode limit reached. Delete some files to upload, create or copy files.”**
+- Plan usage: **440K / 400K inodes**.
+- Consequence: could not create `public_html/api/` or write the private `.env`; therefore no `APP_KEY`, no `php artisan migrate`, no `/api/health`.
+- Do **not** delete backups, source archives or required files to free inodes without owner approval. Owner action: remove genuinely disposable files or move to a plan/runtime with sufficient inodes (preferably VPS for full stack).
+- Malware scanning remains fail-closed; uploads must not be reported as working.
+
+### Backend status summary
+| Item | Status |
+|---|---|
+| Database created | PASS |
+| Dedicated DB user created | PASS |
+| Private Laravel app extracted | PASS |
+| API public files in `public_html/api/` | FAIL (inode limit) |
+| `.env` / APP_KEY | NOT VERIFIED |
+| Migrations applied | NOT VERIFIED |
+| `/api/health` database-connected | NOT VERIFIED |
+| Frontend still functional | PASS |
+| Credentials exposed | NO |
