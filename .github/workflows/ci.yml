@@ -43,6 +43,7 @@ jobs:
       DB_USERNAME: root
       DB_PASSWORD: test-only-password
       DB_ROOT_PASSWORD: test-only-password
+      APP_KEY: base64:FCkLXSSnmmfbGJwJic1ie3qcv8XYDzm78f9Ax91nIGM=
       MYSQL_LOCK_WAIT_TIMEOUT: 5
     steps:
       - uses: actions/checkout@v4
@@ -70,6 +71,15 @@ jobs:
 
       - name: Confirm MySQL driver (no SQLite fallback)
         run: php scripts/assert-db-driver.php
+
+      # The production entrypoint runs both commands before starting services.
+      # A closure route or uncacheable config must fail here, not on the VPS.
+      - name: Verify production cache commands
+        run: |
+          php artisan config:cache
+          php artisan route:cache
+          php artisan config:clear
+          php artisan route:clear
 
       - name: Run full suite against MySQL 8
         run: php artisan test

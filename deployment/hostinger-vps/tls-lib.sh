@@ -71,8 +71,8 @@ tls_validate_cert_files() {
   key_pub=$(openssl pkey -in "$privkey" -pubout -outform PEM 2>/dev/null) \
     || { tls_fail "unable to read private key public key"; return 1; }
   [ "$cert_pub" = "$key_pub" ] || { tls_fail "certificate/private key mismatch"; return 1; }
-  openssl x509 -in "$fullchain" -noout -checkend 86400 >/dev/null 2>&1 \
-    || { tls_fail "certificate expired or expiring within 24h"; return 1; }
+  openssl x509 -in "$fullchain" -noout -checkend 604800 >/dev/null 2>&1 \
+    || { tls_fail "certificate expired or expiring within 7 days"; return 1; }
   tls_ok "certificate/key validated"
 }
 
@@ -143,12 +143,15 @@ tls_install_release() {
   tls_replace_symlink_atomic "$tmp_link" "$ssl_dir/current" \
     || { rm -f -- "$tmp_link"; rm -rf -- "$release_dir"; return 1; }
 
+  # Record the switch immediately: any later failure (verification, sync) must
+  # still be rollback-recoverable by the caller.
+  TLS_LAST_RELEASE="$release_name"
+
   active=$(tls_current_release "$ssl_dir" || true)
   if [ "$active" != "releases/$release_name" ]; then
     tls_fail "active release verification failed: expected releases/$release_name got ${active:-none}"
     return 1
   fi
-  TLS_LAST_RELEASE="$release_name"
   sync || { tls_fail "sync failed after certificate switch"; return 1; }
   tls_ok "installed TLS release $release_name and switched current atomically"
 }

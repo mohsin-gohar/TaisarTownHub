@@ -61,6 +61,7 @@ services:
     environment:
       APP_KEY: base64:FCkLXSSnmmfbGJwJic1ie3qcv8XYDzm78f9Ax91nIGM=
       APP_URL: http://localhost
+      FRONTEND_URL: http://localhost
       DB_DATABASE: taisartownhub_test
       DB_PASSWORD: test-password
       REDIS_PASSWORD: test-redis-password
@@ -113,6 +114,7 @@ services:
     image: taisartownhub-backend:test
     environment:
       APP_KEY: base64:FCkLXSSnmmfbGJwJic1ie3qcv8XYDzm78f9Ax91nIGM=
+      FRONTEND_URL: http://localhost
       DB_DATABASE: taisartownhub_test
       DB_PASSWORD: test-password
       REDIS_PASSWORD: test-redis-password
@@ -131,6 +133,7 @@ services:
     image: taisartownhub-backend:test
     environment:
       APP_KEY: base64:FCkLXSSnmmfbGJwJic1ie3qcv8XYDzm78f9Ax91nIGM=
+      FRONTEND_URL: http://localhost
       DB_DATABASE: taisartownhub_test
       DB_PASSWORD: test-password
       REDIS_PASSWORD: test-redis-password

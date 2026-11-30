@@ -2,38 +2,43 @@
 
 ## Branch / baseline
 - Branch: `feat/agency-ui-repair-deploy`
-- Baseline for defect-closure pass: `e591fed968816ef7221f2a422158ba263740090c`
-- Final SHA: see final delivery commit.
+- Starting HEAD for this closure pass: `f75af6141f2c17b57ab48b21d7d6bff540cc7b95`
+- Final SHA: see the final commit on the branch / delivery message.
+- `main` untouched.
 
-## Defect status
-| Defect | Status | Notes |
-|---|---|---|
-| 1. First-install backup failure | **FIXED (repo-side)** | Backup required before migrations; initial-install metadata/integrity checks. Runtime first-install on VPS **NOT RUN**. |
-| 2. TLS certificate bootstrap | **FIXED (repo-side)** | `tls-bootstrap.sh` records state, trap restore, validation, atomic install. Real DNS/cert issuance **NOT RUN**. |
-| 3. INSTALL env template reference | **FIXED** | `.env.example` referenced consistently. |
-| 4. APP_KEY first-install procedure | **FIXED (repo-side)** | `generate-app-key.sh` secure, no overwrite, no print. Runtime **NOT RUN**. |
-| 5. Smoke tests strict | **FIXED** | Critical checks fail. Runtime **NOT RUN**. |
-| 6. Backup dir outside git / cleanliness | **FIXED** | Default `/var/backups/taisartownhub`, 700, retention explicit. Runtime **NOT RUN**. |
-| 7. Production CORS cleanup | **FIXED** | Localhost origins removed. Runtime **NOT RUN**. |
-| 8. Deployment safety | **FIXED (repo-side)** | Safety checks added. Runtime **NOT RUN**. |
-| 9. TLS renewal & recovery lifecycle | **FIXED (repo-side)** | Atomic release install + full recovery; live renewal NOT tested. |
-| 10. TLS failure-injection suite failures | **FIXED / VERIFIED** | 57/57 assertions pass locally. |
+## Repo-side defects — closed
+| Defect | Status |
+|---|---|
+| TLS dry-run did not restore nginx | **FIXED / tested** |
+| `NGINX_STOPPED_BY_US` cleared before full recovery | **FIXED / tested** |
+| Post-symlink `sync` failure not rollback-recoverable | **FIXED / tested** |
+| Versioned cert release + one atomic `current` switch | **VERIFIED / tested** |
+| Backup weak permissions / missing checksums | **FIXED** |
+| Smoke tests accepted degraded API or merely running services | **FIXED** |
+| Preflight weak env/TLS/production checks | **FIXED** |
+| Restore validation/safe failure handling | **FIXED** |
+| Entrypoint hid `storage:link` failure | **FIXED** |
+| Worker missing explicit `APP_DEBUG=false` | **FIXED** |
+| Docker CI stale TLS layout / stale origin assertions | **FIXED** |
 
-## New TLS layout (must be used on VPS)
-`nginx/ssl/releases/<id>/{fullchain.pem,privkey.pem}` + `nginx/ssl/current` symlink.
-Nginx/preflight/deploy/smoke-test all reference `current/...`; old two-file paths removed.
-Rollback = point `current` at the previous release directory (never delete the last good one).
+## Verification
+- Backend: **516 passed, 5625 assertions, 0 failed**.
+- Frontend: **165/165 tests**, lint + build + prerender + bundle **PASS**.
+- TLS failure-injection: **128 pass, 0 fail, 3 skipped** (131 checks).
+- Bash/POSIX syntax, Composer validate/audit, `git diff --check`: **PASS**.
+- ShellCheck: **NOT RUN** (not installed).
+- Docker Compose config/build/runtime: **BLOCKED** (Docker unavailable locally).
 
 ## Remaining blockers (owner/VPS/runtime)
 | ID | Status | Blocker | Owner action |
 |---|---|---|---|
 | B1 | **BLOCKED** | No VPS provisioned | Provision Ubuntu LTS VPS, SSH keys, firewall, Docker official install |
-| B2 | **BLOCKED** | Docker runtime not available in this environment | Run docker compose config/build/up, health, smoke on VPS |
-| B3 | **BLOCKED** | TLS real issuance/renewal/recovery not tested on VPS | Confirm DNS, run tls-bootstrap.sh, install systemd timer, test renew/dry-run/failure recovery on VPS |
-| B4 | **BLOCKED** | ClamAV clean/EICAR/unavailable runtime proof | Run on VPS with real ClamAV; verify fail-closed |
-| B5 | **BLOCKED** | Backup/restore drill on isolated env | Execute backup/restore, verify integrity and access controls |
-| B6 | **BLOCKED** | First-install and redeploy runtime validation | Run deploy.sh on clean VPS and on existing install |
+| B2 | **BLOCKED** | Docker runtime unavailable here | Run compose config/build/up, health and smoke on VPS |
+| B3 | **BLOCKED** | Real TLS issuance/renewal/recovery not proven | Confirm DNS, run bootstrap, install systemd timer, test dry-run/failure recovery |
+| B4 | **BLOCKED** | ClamAV/Redis/queue/scheduler runtime proof | Run smoke + EICAR + authenticated Redis + worker/scheduler checks on VPS |
+| B5 | **BLOCKED** | Backup/restore drill not run on isolated env | Execute verified backup/restore and record evidence |
+| B6 | **BLOCKED** | First-install and redeploy not run | Run `deploy.sh` on clean VPS and existing install |
 | B7 | **NOT RUN** | Full browser/network Playwright sweep | Run on staging after VPS deploy |
 
 ## Final decision
-**NOT READY — BLOCKERS REMAIN**
+**SOURCE AUDIT COMPLETE / REPOSITORY DEPLOYMENT READY. VPS RUNTIME NOT VERIFIED. PRODUCTION DEPLOYMENT NOT APPROVED.**

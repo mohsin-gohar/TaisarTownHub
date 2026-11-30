@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-# Bootstrap Let's Encrypt TLS certs for the TaisarTownHub VPS Compose stack.
+# Bootstrap Let's Encrypt TLS certs for the TaisarTownHub Compose stack.
 # Requires DNS A records to point to this VPS BEFORE running.
 # Does NOT change DNS. Does NOT run migrations or any app deployment.
 # Certificates are installed as a versioned release with ONE atomic symlink
@@ -19,6 +19,7 @@ CERT_NAME="taisartownhub.com"
 LE_DIR="${TLS_LE_DIR:-/etc/letsencrypt/live/${CERT_NAME}}"
 DST_DIR="$ROOT_DIR/nginx/ssl"
 REQUIRED_SANS=(taisartownhub.com www.taisartownhub.com api.taisartownhub.com)
+NGINX_SETTLE_SECONDS="${TLS_NGINX_SETTLE_SECONDS:-3}"
 
 NGINX_WAS_RUNNING="false"
 NGINX_CONTAINER_EXISTS="false"
@@ -55,18 +56,46 @@ nginx_container_exists() {
   docker compose ps -a --services 2>/dev/null | grep -qx nginx
 }
 
+# Restore nginx only when this script stopped an originally-running nginx.
+# NGINX_STOPPED_BY_US stays true until start, running-state check, config test
+# and reload ALL succeed, so a later failure always retries recovery.
+restore_nginx_original_state() {
+  [ "$NGINX_WAS_RUNNING" = "true" ] || return 0
+  [ "$NGINX_STOPPED_BY_US" = "true" ] || return 0
+
+  if [ "$NGINX_CONTAINER_EXISTS" != "true" ]; then
+    echo "[TLS FAIL] nginx container missing; refusing docker compose up" >&2
+    return 1
+  fi
+
+  log "Restoring nginx to its original running state"
+  docker compose start nginx >/dev/null 2>&1 \
+    || { echo "[TLS FAIL] nginx restart failed" >&2; return 1; }
+  sleep "$NGINX_SETTLE_SECONDS"
+  nginx_is_running \
+    || { echo "[TLS FAIL] nginx not running after restart" >&2; return 1; }
+  docker compose exec -T nginx nginx -t >/dev/null 2>&1 \
+    || { echo "[TLS FAIL] nginx config test failed during restore" >&2; return 1; }
+  docker compose exec -T nginx nginx -s reload >/dev/null 2>&1 \
+    || { echo "[TLS FAIL] nginx reload failed during restore" >&2; return 1; }
+
+  NGINX_STOPPED_BY_US="false"
+  log "nginx restored and reloaded"
+  return 0
+}
+
 recover() {
   local rc=${1:-$EXIT_CODE}
   [ "$RECOVERY_DONE" = "true" ] && exit "$rc"
   RECOVERY_DONE="true"
   trap - EXIT INT TERM
   set +e
-  tls_cleanup_staging "$DST_DIR"
-  if [ "$rc" -eq 0 ]; then
-    exit 0
-  fi
 
-  if [ "$CERT_SWITCHED" = "true" ]; then
+  tls_cleanup_staging "$DST_DIR"
+
+  # Never roll back a successful bootstrap. On any failure after the atomic
+  # switch, restore the previous release (or remove `current` on first install).
+  if [ "$rc" -ne 0 ] && [ "$CERT_SWITCHED" = "true" ]; then
     log "Rolling back certificate release after failure"
     tls_restore_release "$DST_DIR" "$PREVIOUS_RELEASE" \
       || { echo "[TLS FAIL] certificate rollback failed" >&2; rc=1; }
@@ -74,26 +103,11 @@ recover() {
   tls_cleanup_staging "$DST_DIR"
 
   if [ "$NGINX_STOPPED_BY_US" = "true" ] && [ "$NGINX_WAS_RUNNING" = "true" ]; then
-    log "Restoring nginx to its original running state"
-    if [ "$NGINX_CONTAINER_EXISTS" != "true" ]; then
-      echo "[TLS FAIL] nginx container missing; refusing docker compose up" >&2
-      rc=1
-    else
-      docker compose start nginx >/dev/null 2>&1 || { echo "[TLS FAIL] nginx restart failed" >&2; rc=1; }
-      sleep 3
-      if ! nginx_is_running; then
-        echo "[TLS FAIL] nginx not running after restore attempt" >&2
-        rc=1
-      else
-        docker compose exec -T nginx nginx -t >/dev/null 2>&1 \
-          || { echo "[TLS FAIL] nginx config test failed during restore" >&2; rc=1; }
-        docker compose exec -T nginx nginx -s reload >/dev/null 2>&1 \
-          || { echo "[TLS FAIL] nginx reload failed during restore" >&2; rc=1; }
-      fi
-    fi
-  else
+    restore_nginx_original_state || rc=1
+  elif [ "$NGINX_WAS_RUNNING" = "false" ]; then
     log "nginx original state was stopped; leaving it stopped"
   fi
+
   exit "$rc"
 }
 
@@ -120,7 +134,7 @@ if [ "$NGINX_WAS_RUNNING" = "true" ]; then
   log "Stopping nginx for standalone HTTP-01 challenge"
   docker compose stop nginx >/dev/null 2>&1 || fail "failed to stop nginx" || exit 1
   NGINX_STOPPED_BY_US="true"
-  sleep 2
+  sleep "$NGINX_SETTLE_SECONDS"
 fi
 
 log "Requesting certificate via certbot standalone"
@@ -137,18 +151,18 @@ tls_validate_sans "$LE_DIR/fullchain.pem" "${REQUIRED_SANS[@]}" \
   || fail "issued certificate SAN validation failed" || exit 1
 
 PREVIOUS_RELEASE="$(tls_current_release "$DST_DIR" || true)"
-tls_install_release "$LE_DIR/fullchain.pem" "$LE_DIR/privkey.pem" "$DST_DIR" \
-  || fail "certificate release installation failed" || exit 1
+if ! tls_install_release "$LE_DIR/fullchain.pem" "$LE_DIR/privkey.pem" "$DST_DIR"; then
+  # tls_install_release records TLS_LAST_RELEASE immediately AFTER the atomic
+  # switch. A later failure (for example `sync`) must still roll back.
+  if [ -n "$TLS_LAST_RELEASE" ]; then CERT_SWITCHED="true"; fi
+  fail "certificate release installation failed"
+  exit 1
+fi
 CERT_SWITCHED="true"
 
-if [ "$NGINX_WAS_RUNNING" = "true" ]; then
-  log "Starting nginx with new certificates"
-  docker compose start nginx >/dev/null 2>&1 || fail "nginx failed to start after install" || exit 1
-  NGINX_STOPPED_BY_US="false"
-  sleep 3
-  nginx_is_running || fail "nginx not running after certificate install" || exit 1
-  docker compose exec -T nginx nginx -t >/dev/null 2>&1 || fail "nginx config test failed" || exit 1
-  docker compose exec -T nginx nginx -s reload >/dev/null 2>&1 || fail "nginx reload failed" || exit 1
+if ! restore_nginx_original_state; then
+  fail "nginx failed to start/test/reload after certificate install"
+  exit 1
 fi
 
 tls_cleanup_staging "$DST_DIR"

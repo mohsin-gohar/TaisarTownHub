@@ -20,8 +20,9 @@ php artisan serve --host=127.0.0.1 --port=8080
 cd frontend && npm ci && cp .env.example .env && npm run dev
 # VITE_API_URL=http://127.0.0.1:8080/api
 
-# or the full stack
-docker compose up -d --build
+# or the full Hostinger VPS stack (after DNS/TLS setup; see INSTALL.md)
+bash deployment/hostinger-vps/preflight.sh
+bash deployment/hostinger-vps/deploy.sh --pin <REVIEWED_SHA>
 ```
 
 Demo accounts and walkthrough: `docs/DEMO_GUIDE.md`. Deployment/VPS/TLS/env checklist: `docs/DEPLOYMENT.md`.
@@ -29,7 +30,7 @@ Demo accounts and walkthrough: `docs/DEMO_GUIDE.md`. Deployment/VPS/TLS/env chec
 ## Test it
 
 ```bash
-cd backend  && php artisan test        # full backend suite (SQLite default; MySQL 8 in CI)
+cd backend  && php artisan test        # full backend suite (MySQL 8; see backend/.env.testing)
 cd frontend && npm run verify          # tsc + unit tests + build + prerender + bundle check
 cd frontend && npm run e2e             # Playwright (backend must be on :8080)
 ```

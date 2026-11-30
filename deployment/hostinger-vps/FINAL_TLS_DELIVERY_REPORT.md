@@ -1,4 +1,4 @@
-# TLS Transactional Fix & VPS Deployment Readiness — Final Report
+# TLS Transactional Fix & VPS Deployment Readiness — Historical Report
 
 **Branch:** `feat/agency-ui-repair-deploy`
 **Starting commit:** `c9b2c0048afff8702c6ccc05857cf73566d29170`
@@ -6,8 +6,8 @@
 
 ## Verdicts
 
-- **REPOSITORY-SIDE DEPLOYMENT READY** — TLS lifecycle is transactional, tested with 57
-  failure-injection assertions; all repository checks pass.
+- **REPOSITORY-SIDE DEPLOYMENT READY** — TLS lifecycle is transactional, tested with 128
+  passing failure-injection checks (131 total; 3 POSIX-mode skips on Windows); all repository checks pass.
 - **VPS RUNTIME VERIFIED** — NO (no VPS/Docker/ClamAV/live DNS access in this environment).
 - **PRODUCTION DEPLOYMENT READY** — NO (owner must complete VPS runtime validation).
 
@@ -46,7 +46,7 @@ No private key material is committed.
 | Check | Result |
 |---|---|
 | `bash -n` on all deployment scripts | PASS (0 failures) |
-| TLS failure-injection suite (mocked docker/certbot, real openssl) | PASS — 57 assertions, 0 failures |
+| TLS failure-injection suite (mocked docker/certbot, real openssl) | PASS — 128 pass, 0 fail, 3 skip (131 checks) |
 | `npm run verify` (lint + 160 tests + build + prerender + bundle check) | PASS |
 | `php artisan test` | see test output evidence in final message |
 | `git diff --check` | PASS (exit 0) |

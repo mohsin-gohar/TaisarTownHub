@@ -11,3 +11,5 @@ storage/app/private/documents/*
 .phpunit.result.cache
 tests
 .php-cs-fixer.cache
+# Never bake developer-generated framework caches into a production image.
+bootstrap/cache/*.php

@@ -31,23 +31,24 @@ cd frontend && npm run verify                 # tsc + unit tests + build + prere
 ## 3. Docker (recommended)
 
 ```bash
-cp .env.example .env                           # Compose interpolation: set APP_KEY, DB_ROOT_PASSWORD, DB_PASSWORD, REDIS_PASSWORD
+cp deployment/hostinger-vps/.env.example .env  # authoritative Compose template; chmod 600
 # backend/.env.example is for running Laravel directly outside Docker; Compose injects runtime env.
 # frontend/.env.example is for running Vite directly; Docker build args are set in docker-compose.yml.
-docker compose up -d --build
-# The one-shot migrate service runs automatically during docker compose up.
-docker compose exec backend php artisan app:production-check --strict
+bash deployment/hostinger-vps/preflight.sh
+bash deployment/hostinger-vps/deploy.sh --pin <REVIEWED_SHA>
+# deploy.sh builds, starts infrastructure, backs up, runs the one-shot migrate
+# service exactly once, starts app services, then runs smoke-test.sh.
 ```
 
 Services: `nginx` (TLS gateway), `frontend`, `backend` (PHP-FPM), `worker`, `scheduler`, `mysql` (MySQL 8.4), `redis`, `clamav`, one-shot `migrate`. Volumes: `mysql_data`, `redis_data`, `clamav_data`, `private_vault`, `public_storage`. The `private_vault` volume is mounted at `storage/app/private` in the API, queue worker, and scheduler so both `documents` and `quarantine` disks survive restarts and remain available to background jobs. It is never mounted in the frontend or nginx gateway, so public web-serving containers cannot read private files. `php artisan serve` is not used in production. The root `Dockerfile.prod` is deprecated; use `backend/Dockerfile.prod` / `frontend/Dockerfile.prod` with `docker-compose.yml`.
 
 ## 4. VPS deployment (taisartownhub.com, e.g. Hostinger Ubuntu 22.04/24.04)
 
-1. **DNS:** point `taisartownhub.com` (and `www`, plus the API host if split) A-records at the VPS IP.
-2. **TLS:** obtain real certificates (e.g. `certbot certonly --webroot`) and mount them at `nginx/ssl/fullchain.pem` + `nginx/ssl/privkey.pem`. Nothing ships with the repo; CI uses the HTTP-only `docker/nginx.ci.conf`.
-3. **Deploy:** clone the repo, prepare env files (§6), `docker compose up -d --build`, then migrate once via the one-shot `migrate` service (`RUN_MIGRATIONS=false` on all replicas/workers/scheduler).
-4. **Post-deploy checks:** `/api/health` → 200 `healthy`; homepage renders over HTTPS; login, agency workspace, a private document download and one queued job all succeed; watch logs for one business day before sign-off.
-5. **Rollback:** keep previous image tags + a verified DB/storage backup; stop traffic at the gateway, restore previous images, restore data only if a schema/data regression is confirmed, re-run the B-gates on the rollback commit.
+1. **DNS:** point `taisartownhub.com`, `www.taisartownhub.com` and `api.taisartownhub.com` A-records at the VPS IP (only after cutover is authorized).
+2. **TLS:** after DNS is confirmed run `deployment/hostinger-vps/tls-bootstrap.sh --email ... --confirm-dns`. It installs `nginx/ssl/releases/<id>/{fullchain,privkey}.pem` and switches `nginx/ssl/current` atomically. Nginx mounts `nginx/ssl` and reads `current/...`. Do not hand-copy two loose cert files.
+3. **Deploy:** follow `deployment/hostinger-vps/INSTALL.md`. Prepare `.env` (§6), run `preflight.sh`, then `deploy.sh --pin <REVIEWED_SHA>`. The one-shot `migrate` service runs once; backend/worker/scheduler have `RUN_MIGRATIONS=false`.
+4. **Post-deploy checks:** `smoke-test.sh` must pass: strict `/api/health` `healthy`, MySQL/authenticated Redis, ClamAV/EICAR, TLS pair/SANs/expiry, storage, queue and scheduler. Then manually verify login, agency workspace, a private document download and one queued job; watch logs for one business day before sign-off.
+5. **Rollback:** `rollback.sh --pin <PREVIOUS_REVIEWED_SHA>` rolls back code only; it does **not** reverse migrations. Restore a verified DB/storage backup if a schema/data regression is confirmed, and re-run the B-gates on the rollback commit.
 
 ## 5. Vercel (frontend preview + API reverse proxy — NOT the full-stack production deployment)
 

@@ -52,6 +52,7 @@ git checkout feat/agency-ui-repair-deploy
 cp deployment/hostinger-vps/.env.example .env
 chmod 600 .env
 # Edit .env: fill DB_ROOT_PASSWORD, DB_PASSWORD, REDIS_PASSWORD, MAIL_*, etc.
+# DB/Redis secrets must be >=20 chars, contain letters+digits, and be distinct.
 # Leave APP_KEY empty on first install, then generate it:
 bash deployment/hostinger-vps/generate-app-key.sh
 chmod 600 .env
@@ -77,9 +78,10 @@ sudo bash deployment/hostinger-vps/tls-bootstrap.sh --email admin@taisartownhub.
 ```
 
 Certificates are copied into a new release directory and validated as a pair
-(public-key match, required SANs, expiry > 24h) BEFORE one atomic `current` symlink
-switch. Permissions are `700` on the release, `644` on the chain, `600` on the key.
-Previous releases are retained; never commit certs or private keys.
+(public-key match, required SANs, expiry > 7 days) BEFORE one atomic `current`
+symlink switch. Permissions are `700` on the release, `644` on the chain, `600`
+on the key. Previous releases are retained; never delete the last known-good
+release and never commit certs or private keys.
 
 **Renewal (single mechanism — systemd timer recommended):**
 ```bash
@@ -101,26 +103,60 @@ sudo systemctl disable --now certbot.timer 2>/dev/null || true
 `tls-renew.sh` records nginx's original state, stops it only when needed for the
 standalone challenge, validates the renewed pair, installs a new release with one
 atomic symlink switch, then starts/tests/reloads nginx. On any failure — including
-INT/TERM — it restores the previous release symlink and nginx's original state, and
-exits non-zero. If nginx was originally stopped, it is never accidentally started
-and no migration or full deployment is run. No alerting mechanism is configured;
-monitor the timer/service status and journal yourself.
+INT/TERM and a failure AFTER the symlink switch (for example `sync`) — it restores
+the previous release symlink and nginx's original state, and exits non-zero. The
+"stopped by us" flag is cleared only after start, running-state check, `nginx -t`
+and reload all succeed, so any later failure retries recovery. If nginx was
+originally stopped, it is never accidentally started and no migration or full
+deployment is run. No alerting mechanism is configured; monitor the timer/service
+status and journal yourself.
 
 ## 8. Preflight and deploy
 ```bash
 bash deployment/hostinger-vps/preflight.sh
 bash deployment/hostinger-vps/deploy.sh --pin <PINNED_SHA>
 ```
-Deploy validates env/TLS, builds images, starts mysql/redis/clamav, waits for health, takes a pre-migration backup, runs one-shot migrations, starts app services, waits for health, and runs strict smoke tests. It fails on any critical check.
+Deploy validates env/TLS and the rendered Compose config (malware scan enabled and
+fail-closed, `RUN_MIGRATIONS=false` on app containers), builds images, starts
+mysql/redis/clamav, waits for health, takes a pre-migration backup, runs one-shot
+migrations, starts app services, waits for health, and runs strict smoke tests.
+It fails on any critical check.
 
 ## 9. Smoke test
 ```bash
 bash deployment/hostinger-vps/smoke-test.sh
 ```
+The smoke test requires healthy containers wherever a healthcheck exists and
+verifies MySQL/Redis (including authenticated Redis), ClamAV readiness and real
+EICAR detection, storage mounts, the TLS pair/SANs/expiry/permissions, nginx,
+the API `"status":"healthy"` value with database connectivity, the queue worker
+and the scheduler.
 
-## 10. Backups
+## 10. Backups and restore
 Default backup location: `/var/backups/taisartownhub` (outside git checkout, `700`).
 ```bash
 sudo bash deployment/hostinger-vps/backup.sh
 ```
-Schedule via cron/systemd timer. Configure `BACKUP_RETENTION_DAYS` only with an explicit retention policy; backups are not auto-deleted by default. Test restore on an isolated environment before relying on backups.
+Each backup verifies gzip/tar integrity and writes `SHA256SUMS`; permissions are
+mandatory (`700` directories, `600` metadata/checksums). Schedule via
+cron/systemd timer. Configure `BACKUP_RETENTION_DAYS` only with an explicit
+retention policy; backups are not auto-deleted by default.
+
+Restore is destructive and requires explicit confirmation. It validates the
+checksums, archive integrity and backup `db_name` against the target before
+stopping application services:
+```bash
+sudo bash deployment/hostinger-vps/restore.sh \
+  --backup-dir /var/backups/taisartownhub/<timestamp> \
+  --confirm OVERWRITE_TARGET_DATABASE_AND_VOLUMES
+```
+Test restore on an isolated environment first. If a restore fails after services
+were stopped, they remain stopped so the API cannot serve inconsistent data.
+
+## 11. Code rollback
+```bash
+sudo bash deployment/hostinger-vps/rollback.sh --pin <PREVIOUS_REVIEWED_SHA>
+```
+Code rollback does **not** reverse database migrations. If the newer release
+applied an irreversible migration, restore a verified database backup instead
+and obtain explicit owner approval before proceeding.

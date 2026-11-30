@@ -31,14 +31,17 @@ This directory is the **authoritative** production deployment workflow for Taisa
 - `ENVIRONMENT.md` — env vars, secrets, permissions.
 - `preflight.sh` — checks before install/deploy.
 - `deploy.sh` — idempotent deployment (build, backup, migrate, start, health checks).
-- `backup.sh` — MySQL + private vault + public storage backup.
-- `restore.sh` — isolated restore procedure (explicit confirmation required).
+- `backup.sh` — MySQL + private vault + public storage backup with mandatory
+  permissions, gzip/tar integrity and SHA-256 checksums.
+- `restore.sh` — validates checksums/archives/metadata/target DB, then restores
+  with explicit confirmation; failures leave application services stopped.
 - `smoke-test.sh` — post-deploy smoke checks.
 - `rollback.sh` — rollback to previous pinned release.
 - `tls-bootstrap.sh` — initial Let's Encrypt issuance (DNS-confirmed, safe nginx recovery).
 - `tls-renew.sh` — standalone renewal with nginx stop/restore trap, pair validation, release install.
 - `tls-lib.sh` — shared validation helpers + versioned release install with ONE atomic symlink switch.
-- `tests/tls-failure-injection.sh` — mocked failure-injection suite (57 assertions).
+- `tests/tls-failure-injection.sh` — mocked failure-injection suite (131 checks:
+  128 pass, 3 POSIX-mode skips on Windows; 0 failures).
 - `systemd/` — `taisartownhub-tls-renew.service` + `.timer` (single renewal mechanism).
 
 ## Certificate layout
@@ -49,9 +52,11 @@ nginx/ssl/current -> releases/<release-id>      (ONE atomic symlink switch)
 ```
 Nginx reads `/etc/nginx/ssl/current/{fullchain,privkey}.pem` (directory bind mount).
 Previous releases are kept for rollback; a failed start/reload restores the prior
-symlink and nginx's original running/stopped state. INTERRUPT/TERM also trigger recovery.
-Dry-run never replaces live certificates. No alerting is configured — check the timer
-and journal explicitly.
+symlink and nginx's original running/stopped state. The "stopped by us" flag is
+cleared only after start + running check + `nginx -t` + reload all succeed, so a
+post-switch failure (including `sync`) remains rollback-recoverable. INTERRUPT/TERM
+also trigger recovery. Dry-run never replaces live certificates. No alerting is
+configured — check the timer and journal explicitly.
 
 ## Required owner actions (outside repo)
 1. Provision Hostinger VPS (Ubuntu LTS), SSH key auth, firewall.

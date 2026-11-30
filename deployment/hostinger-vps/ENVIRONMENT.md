@@ -19,11 +19,15 @@
 | Variable | Purpose | Notes |
 |---|---|---|
 | `APP_KEY` | Laravel encryption key | Required. Preserve forever for existing data. |
-| `DB_ROOT_PASSWORD` | MySQL root password | Strong random. |
+| `DB_ROOT_PASSWORD` | MySQL root password | >=20 chars, letters+digits, unique. |
 | `DB_DATABASE` | App DB name | default `taisartownhub` |
 | `DB_USERNAME` | App DB user | default `taisar` |
-| `DB_PASSWORD` | App DB password | Strong random. |
-| `REDIS_PASSWORD` | Redis auth | Strong random. |
+| `DB_PASSWORD` | App DB password | >=20 chars, letters+digits, unique. |
+| `REDIS_PASSWORD` | Redis auth | >=20 chars, letters+digits, unique. |
+
+`preflight.sh` rejects weak/default values, secrets containing common words
+(`password`, `secret`, `changeme`, `taisar`, ...), non-distinct DB/Redis
+passwords, and `.env` permissions other than `600`.
 
 ## Production URL/security variables
 | Variable | Recommended production value |
@@ -50,14 +54,25 @@ Stripe/Flutterwave/Sentry/LogRocket/GA/Google OAuth keys. Do not enable payment 
 - `VITE_PUBLIC_DEMO_DATA=false` for real production frontend
 - `VITE_APP_MODE=production`
 
+Compose hardcodes malware scanning enabled + fail-closed and sets
+`RUN_MIGRATIONS=false` on backend/worker/scheduler. Do not rely on an ignored
+`.env` override for these; `preflight.sh` verifies the rendered Compose config
+and fails closed if any of those invariants is missing.
+
 ## Filesystem permissions
 - `.env`: 600
 - deployment scripts: 750
 - backup dir: 700, owned by root/deploy user. Default: `/var/backups/taisartownhub` (outside git checkout). Configurable via `BACKUP_ROOT`, but must not be inside repo.
-- `nginx/ssl/fullchain.pem`: 644; `nginx/ssl/privkey.pem`: 600
+- `nginx/ssl/releases/<id>/fullchain.pem`: 644; `.../privkey.pem`: 600;
+  release directory `700`; `nginx/ssl/current` is a symlink to one release.
 - Docker volumes manage internal app data; host backup exports must be protected.
 
 ## TLS
-- Run `deployment/hostinger-vps/tls-bootstrap.sh` only after DNS A records for `taisartownhub.com` and `api.taisartownhub.com` point to the VPS.
+- Run `deployment/hostinger-vps/tls-bootstrap.sh` only after DNS A records for
+  `taisartownhub.com`, `www.taisartownhub.com` and `api.taisartownhub.com` point
+  to the VPS.
 - Never commit certificates/private keys. Never print private key contents.
-- Renew with certbot and reload nginx; see `tls-bootstrap.sh` output and INSTALL.md.
+- Never delete the last known-good release under `nginx/ssl/releases/`.
+- Renew with `tls-renew.sh` (single systemd timer); it restores nginx on
+  failure/INT/TERM, including failures after the atomic symlink switch.
+  See `INSTALL.md` for the dry-run and timer procedure.
