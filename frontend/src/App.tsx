@@ -184,6 +184,7 @@ const KNOWN_PUBLIC_PATHS = new Set([
   '/services',
   '/about',
   '/contact',
+  '/terms',
   '/login',
   '/auth',
   '/signin',
