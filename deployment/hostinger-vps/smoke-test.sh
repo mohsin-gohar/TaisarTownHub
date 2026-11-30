@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+﻿#!/usr/bin/env bash
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -41,9 +41,9 @@ for svc in backend frontend; do
 done
 
 # TLS cert validity inside nginx container
-docker compose exec -T nginx sh -c 'test -s /etc/nginx/ssl/fullchain.pem && test -s /etc/nginx/ssl/privkey.pem' \
+docker compose exec -T nginx sh -c 'test -s /etc/nginx/ssl/current/fullchain.pem && test -s /etc/nginx/ssl/current/privkey.pem' \
   || fail "TLS cert files missing or empty in nginx container"
-docker compose exec -T nginx sh -c 'if command -v openssl >/dev/null 2>&1; then openssl x509 -in /etc/nginx/ssl/fullchain.pem -noout -checkend 86400 >/dev/null; else exit 0; fi' \
+docker compose exec -T nginx sh -c 'if command -v openssl >/dev/null 2>&1; then openssl x509 -in /etc/nginx/ssl/current/fullchain.pem -noout -checkend 86400 >/dev/null; else exit 0; fi' \
   || fail "TLS certificate invalid or expiring within 24h"
 ok "TLS certificate present and validity checked"
 

@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+﻿#!/usr/bin/env bash
 set -euo pipefail
 
 # Preflight checks for Hostinger VPS Docker Compose deployment.
@@ -34,8 +34,8 @@ fi
 ok "Required compose files present"
 
 # TLS certs required before public nginx
-[ -s nginx/ssl/fullchain.pem ] || fail "Missing nginx/ssl/fullchain.pem - run deployment/hostinger-vps/tls-bootstrap.sh after DNS confirmation"
-[ -s nginx/ssl/privkey.pem ] || fail "Missing nginx/ssl/privkey.pem - run deployment/hostinger-vps/tls-bootstrap.sh after DNS confirmation"
+[ -s nginx/ssl/current/fullchain.pem ] || fail "Missing nginx/ssl/current/fullchain.pem - run deployment/hostinger-vps/tls-bootstrap.sh after DNS confirmation"
+[ -s nginx/ssl/current/privkey.pem ] || fail "Missing nginx/ssl/current/privkey.pem - run deployment/hostinger-vps/tls-bootstrap.sh after DNS confirmation"
 ok "TLS certificate files present"
 
 # .env checks (no secret values printed)

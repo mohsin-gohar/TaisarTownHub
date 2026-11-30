@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+﻿#!/usr/bin/env bash
 set -euo pipefail
 
 # Authoritative Docker Compose deployment for Hostinger VPS.
@@ -59,8 +59,8 @@ if grep -Eq '^MALWARE_SCAN_ENABLED=false' .env; then fail "MALWARE_SCAN_ENABLED=
 if grep -Eq '^MALWARE_SCAN_FAIL_CLOSED=false' .env; then fail "MALWARE_SCAN_FAIL_CLOSED=false is not allowed"; fi
 
 # TLS certs must exist before starting public nginx
-[ -s nginx/ssl/fullchain.pem ] || fail "Missing nginx/ssl/fullchain.pem (run tls-bootstrap.sh after DNS is confirmed)"
-[ -s nginx/ssl/privkey.pem ] || fail "Missing nginx/ssl/privkey.pem (run tls-bootstrap.sh after DNS is confirmed)"
+[ -s nginx/ssl/current/fullchain.pem ] || fail "Missing nginx/ssl/current/fullchain.pem (run tls-bootstrap.sh after DNS is confirmed)"
+[ -s nginx/ssl/current/privkey.pem ] || fail "Missing nginx/ssl/current/privkey.pem (run tls-bootstrap.sh after DNS is confirmed)"
 ok "TLS certificate files present"
 
 # Git checks

@@ -16,7 +16,13 @@
 | 6. Backup dir outside git / cleanliness | **FIXED** | Default `/var/backups/taisartownhub`, 700, retention explicit. Runtime **NOT RUN**. |
 | 7. Production CORS cleanup | **FIXED** | Localhost origins removed. Runtime **NOT RUN**. |
 | 8. Deployment safety | **FIXED (repo-side)** | Safety checks added. Runtime **NOT RUN**. |
-| 9. TLS renewal & recovery lifecycle | **FIXED (repo-side)** | `tls-renew.sh`/`tls-lib.sh`/systemd timer added; stop/restore trap, validation, atomic install, no migration/deploy trigger. **Live cert renewal NOT tested.** |
+| 9. TLS renewal & recovery lifecycle | **FIXED (repo-side)** | Atomic release install + full recovery; live renewal NOT tested. |
+| 10. TLS failure-injection suite failures | **FIXED / VERIFIED** | 57/57 assertions pass locally. |
+
+## New TLS layout (must be used on VPS)
+`nginx/ssl/releases/<id>/{fullchain.pem,privkey.pem}` + `nginx/ssl/current` symlink.
+Nginx/preflight/deploy/smoke-test all reference `current/...`; old two-file paths removed.
+Rollback = point `current` at the previous release directory (never delete the last good one).
 
 ## Remaining blockers (owner/VPS/runtime)
 | ID | Status | Blocker | Owner action |

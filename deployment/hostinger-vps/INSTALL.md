@@ -59,7 +59,10 @@ chmod 600 .env
 `generate-app-key.sh` uses a cryptographically secure random source, writes a Laravel-compatible `base64:` key, refuses to overwrite an existing non-empty `APP_KEY`, and does not print the key. **Never regenerate APP_KEY during routine redeploy.**
 
 ## 7. TLS certificates (required before Nginx starts)
-`nginx/nginx.conf` expects `nginx/ssl/fullchain.pem` and `nginx/ssl/privkey.pem` (mounted into the nginx container).
+`nginx/nginx.conf` expects certificates at `nginx/ssl/current/fullchain.pem` and
+`nginx/ssl/current/privkey.pem` (the `nginx/ssl` directory is mounted read-only into the
+nginx container at `/etc/nginx/ssl`). `current` is a symlink to a versioned release
+under `nginx/ssl/releases/<release-id>/`; the gateway resolves it inside the container.
 
 **Owner action required first:** create/confirm DNS A records for `taisartownhub.com`, `www.taisartownhub.com`, and `api.taisartownhub.com` point to the VPS IP. Do not request certs until DNS is correct.
 
@@ -69,15 +72,18 @@ After DNS is confirmed and ports 80/443 are reachable:
 sudo snap install --classic certbot
 sudo ln -sf /snap/bin/certbot /usr/bin/certbot
 
-# Bootstrap certs (script stops nginx if running, runs certbot standalone, installs certs)
+# Bootstrap certs (script stops nginx if running, runs certbot standalone, installs a release)
 sudo bash deployment/hostinger-vps/tls-bootstrap.sh --email admin@taisartownhub.com --confirm-dns
 ```
 
-Cert files are copied to `nginx/ssl/` with safe permissions. Never commit certs/private keys.
+Certificates are copied into a new release directory and validated as a pair
+(public-key match, required SANs, expiry > 24h) BEFORE one atomic `current` symlink
+switch. Permissions are `700` on the release, `644` on the chain, `600` on the key.
+Previous releases are retained; never commit certs or private keys.
 
-**Renewal (reliable, single mechanism - systemd timer recommended):**
+**Renewal (single mechanism — systemd timer recommended):**
 ```bash
-# Test renewal flow (dry-run requires port 80; stops/restores nginx safely)
+# Dry-run: validates renewal but never replaces or modifies live certificate files
 sudo bash deployment/hostinger-vps/tls-renew.sh --dry-run
 
 # Install systemd timer (do NOT also enable certbot.timer/cron for the same cert)
@@ -85,12 +91,20 @@ sudo cp deployment/hostinger-vps/systemd/taisartownhub-tls-renew.service /etc/sy
 sudo cp deployment/hostinger-vps/systemd/taisartownhub-tls-renew.timer /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now taisartownhub-tls-renew.timer
-sudo systemctl list-timers --all | grep taisartownhub-tls-renew
+systemctl list-timers taisartownhub-tls-renew.timer
+systemctl status taisartownhub-tls-renew.service
+journalctl -u taisartownhub-tls-renew.service -n 100 --no-pager
 
-# If certbot snap/apt timer exists, disable it to avoid competing renewals:
+# If certbot snap/apt timer exists, disable it so it cannot compete:
 sudo systemctl disable --now certbot.timer 2>/dev/null || true
 ```
-`tls-renew.sh` stops nginx for standalone renewal, restores nginx on EXIT/INT/TERM (success or failure), validates cert/key/SANs/expiry, installs atomically, reloads nginx only after valid install, and never runs app deployment/migrations.
+`tls-renew.sh` records nginx's original state, stops it only when needed for the
+standalone challenge, validates the renewed pair, installs a new release with one
+atomic symlink switch, then starts/tests/reloads nginx. On any failure — including
+INT/TERM — it restores the previous release symlink and nginx's original state, and
+exits non-zero. If nginx was originally stopped, it is never accidentally started
+and no migration or full deployment is run. No alerting mechanism is configured;
+monitor the timer/service status and journal yourself.
 
 ## 8. Preflight and deploy
 ```bash
