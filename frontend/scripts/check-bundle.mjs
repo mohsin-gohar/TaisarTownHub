@@ -45,10 +45,16 @@ const forbidden = [
   })),
 ];
 
-// Asset name from href/src like /assets/index-XYZ.js
+// Asset name from href/src like /assets/index-XYZ.js or /staging/assets/index-XYZ.js
 function assetPath(url) {
   const clean = url.replace(/^['"\s]+|['"\s]+$/g, '');
-  const file = clean.split('?')[0].replace(/^\//, '');
+  let file = clean.split('?')[0].replace(/^\//, '');
+  // Staging builds configure Vite base=/staging/, so emitted URLs are prefixed.
+  // Strip that single prefix before resolving inside dist/.
+  const base = String(process.env.VITE_BASE_PATH || '/').replace(/^\/+|\/+$/g, '');
+  if (base && (file === base || file.startsWith(`${base}/`))) {
+    file = file.slice(base.length).replace(/^\//, '');
+  }
   return path.join(dist, file);
 }
 

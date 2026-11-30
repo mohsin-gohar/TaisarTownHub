@@ -3,6 +3,50 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+/**
+ * Base path is configurable at BUILD TIME so the same source can produce:
+ *   - production root build  (default, base '/')
+ *   - staging subfolder build (VITE_BASE_PATH=/staging/)
+ *
+ * Production behaviour is unchanged when VITE_BASE_PATH is unset.
+ */
+const basePath = process.env.VITE_BASE_PATH || '/';
+const normalizedBase = basePath === '/' ? '' : basePath.replace(/\/+$/, '');
+
+/**
+ * Vite rewrites absolute URLs in index.html/CSS when `base` is set, but NOT
+ * absolute string literals inside TypeScript/JSX (images, videos, SPA routes,
+ * menu hrefs, history.pushState targets). This build-time transform prefixes
+ * those literals from the ONE configured base path — no hardcoded staging
+ * URLs are added to application components, and production output is untouched.
+ */
+const basePathLiterals = {
+  name: 'taisartownhub-base-path-literals',
+  enforce: 'pre' as const,
+  transform(code: string, id: string) {
+    if (!normalizedBase) return null;
+    if (!/\.[cm]?[jt]sx?($|\?)/.test(id) || id.includes('node_modules')) return null;
+    // SEO route paths are the single source of truth for prerendered filenames
+    // and canonical production URLs; keep them unprefixed and handle the only
+    // asset path (og-image) explicitly in seo.ts.
+    if (id.replace(/\\/g, '/').endsWith('/src/config/seo.ts')) return null;
+
+    const prefix = `${normalizedBase}/`;
+    // Only quoted string literals that begin with '/' are routed through the
+    // configured base. Already-prefixed values stay untouched (idempotent).
+    return {
+      code: code.replace(
+        /(["'`])(\/[A-Za-z0-9_.~/?=&%#:-]*)\1/g,
+        (whole: string, quote: string, value: string) => {
+          if (value.startsWith(prefix)) return whole;
+          return `${quote}${prefix}${value.slice(1)}${quote}`;
+        },
+      ),
+      map: null,
+    };
+  },
+};
+
 export default defineConfig(({ mode }) => {
   const isProduction = mode === 'production'
     || process.env.VITE_APP_MODE === 'production'
@@ -15,7 +59,8 @@ export default defineConfig(({ mode }) => {
     alias['../data/erpSeed'] = path.resolve(import.meta.dirname, 'src/data/erpSeed.empty.ts');
   }
   return {
-    plugins: [react(), tailwindcss()],
+    base: basePath,
+    plugins: [basePathLiterals, react(), tailwindcss()],
     resolve: { alias },
     build: {
       cssMinify: 'esbuild' as const,

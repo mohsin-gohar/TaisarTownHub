@@ -35,7 +35,26 @@ const resolveSiteUrl = (): string => {
 export const SITE_URL = resolveSiteUrl();
 export const SITE_NAME = 'TaisarTownHub';
 export const SITE_LOCALE = 'en_PK';
-export const OG_IMAGE_PATH = '/og-image.jpg';
+/**
+ * Public image used in Open Graph/Twitter tags. It lives in Vite's `public/`
+ * folder, so it is served under the configured base path (root in production,
+ * /staging/ in the staging build). `import.meta.env.BASE_URL` is Vite's single
+ * source of truth for that base; no hardcoded staging origin is introduced.
+ */
+const ASSET_BASE = (() => {
+  const fromVite =
+    typeof import.meta !== 'undefined' && import.meta.env
+      ? (import.meta.env.BASE_URL as string | undefined)
+      : undefined;
+  // scripts/prerender.mts runs in Node, where import.meta.env is undefined;
+  // the build script exports VITE_BASE_PATH there.
+  const fromNode =
+    typeof process !== 'undefined' && process.env
+      ? process.env.VITE_BASE_PATH
+      : undefined;
+  return (fromVite || fromNode || '/').replace(/\/+$/, '');
+})();
+export const OG_IMAGE_PATH = `${ASSET_BASE}/og-image.jpg`;
 export const OG_IMAGE = `${SITE_URL}${OG_IMAGE_PATH}`;
 export const OG_IMAGE_WIDTH = '1200';
 export const OG_IMAGE_HEIGHT = '630';
