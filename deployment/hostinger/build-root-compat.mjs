@@ -71,20 +71,22 @@ for (const [newName, oldName] of rename) {
   fs.copyFileSync(path.join(distDir, 'assets', newName), path.join(outAssets, oldName));
 }
 
-// Rewrite HTML references to the existing filenames.
-function walkHtml(dir) {
+// Rewrite ALL internal references (HTML, JS and CSS) to existing filenames.
+// Lazy chunks import other chunks by hashed filename; those specifiers must be
+// remapped too, otherwise the browser requests non-existent new filenames.
+function walkReplace(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, entry.name);
-    if (entry.isDirectory()) walkHtml(p);
-    else if (entry.isFile() && p.endsWith('.html')) {
-      let html = fs.readFileSync(p, 'utf8');
-      for (const [newName, oldName] of rename) html = html.split(newName).join(oldName);
-      html = html.split('/image.jpg').join('/image.png');
-      fs.writeFileSync(p, html);
+    if (entry.isDirectory()) walkReplace(p);
+    else if (entry.isFile() && /\.(?:html|js|css)$/.test(p)) {
+      let text = fs.readFileSync(p, 'utf8');
+      for (const [newName, oldName] of rename) text = text.split(newName).join(oldName);
+      text = text.split('/image.jpg').join('/image.png');
+      fs.writeFileSync(p, text);
     }
   }
 }
-walkHtml(outDir);
+walkReplace(outDir);
 
 // Root .htaccess from the committed root build (correct SPA/API rules).
 fs.copyFileSync(path.join(root, 'deployment/hostinger/root-build/.htaccess'), path.join(outDir, '.htaccess'));
