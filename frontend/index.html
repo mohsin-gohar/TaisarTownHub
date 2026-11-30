@@ -36,7 +36,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="image" href="/image.jpg" fetchpriority="high">
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Only families/weights actually used by the UI are requested.
+         Cinzel: 700 (navbar brand). Playfair Display: 600/700 (headings; no
+         italics used). Noto Nastaliq Urdu: 400 kept for the .font-urdu fallback.
+         Plus Jakarta Sans: 300-800 (body, incl. font-black's 800 fallback).
+         display=swap and the two preconnects above stay for fast, silent text. -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Noto+Nastaliq+Urdu:wght@400&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   </head>
   <body class="bg-[#050F19] text-slate-100 antialiased selection:bg-[#E7C878] selection:text-[#050F19]">
     <div id="root"></div>

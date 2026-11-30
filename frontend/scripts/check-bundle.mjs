@@ -11,7 +11,7 @@
  *      are NOT expanded, because public pages never execute them.
  *   3. Scan every file in that closure for banned strings.
  */
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -63,6 +63,23 @@ const seeds = new Set();
 for (const m of html.matchAll(/<script[^>]+type="module"[^>]+src="([^"]+)"/g)) seeds.add(assetPath(m[1]));
 for (const m of html.matchAll(/<link[^>]+rel="modulepreload"[^>]+href="([^"]+)"/g)) seeds.add(assetPath(m[1]));
 for (const m of html.matchAll(/<link[^>]+href="([^"]+\.css)"/g)) seeds.add(assetPath(m[1]));
+
+// Public pages loaded via dynamic import() are NOT in the static index.html
+// graph. Add them explicitly so code-splitting cannot hide leaked data from
+// this check. Admin/staff chunks remain intentionally out of scope.
+const publicLazyChunkPrefixes = [
+  'PropertyDetailPage-',
+  'PropertiesListingPage-',
+  'AgenciesDirectoryPage-',
+];
+const assetsDir = path.join(dist, 'assets');
+if (existsSync(assetsDir)) {
+  for (const file of readdirSync(assetsDir)) {
+    if (file.endsWith('.js') && publicLazyChunkPrefixes.some((prefix) => file.startsWith(prefix))) {
+      seeds.add(path.join(assetsDir, file));
+    }
+  }
+}
 
 if (seeds.size === 0) {
   console.error('[check:bundle] no entry assets found in dist/index.html');

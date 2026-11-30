@@ -248,6 +248,7 @@
   .animate-fadeInUp,
   .animate-slideIn,
   .animate-dropIn,
+  .animate-float,
   .animate-subtleZoom,
   .animate-scrollHint,
   .animate-progressBar,
@@ -274,10 +275,8 @@
   outline-offset: 2px;
 }
 
-/* Page transition wrapper (used with motion in App) */
-.page-surface {
-  will-change: opacity;
-}
+/* No persistent will-change here: the page surface has no opacity animation,
+   and promoting it to its own layer on every route only wastes GPU memory. */
 
 /* Homepage art direction: premium, editorial real-estate rather than a
    collection of generic dashboard blocks. Scoped so app/admin pages retain
@@ -386,6 +385,10 @@
 @media (max-width: 639px) {
   .premium-hero::after { height: 65px; bottom: -38px; box-shadow: 0 -7px 0 rgba(231,200,120,.85), 0 -12px 0 #07141e; }
   .premium-hero .glass-panel { padding: 1rem; }
+  /* Backdrop blur forces an extra render pass on every scroll frame. Smaller
+     radii keep the glass look while cutting mobile GPU work. */
+  .glass-panel { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .glass-card { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 }
 
 /* Print: receipt/memo only */

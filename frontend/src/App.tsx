@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { createLazyRoute } from './components/common/lazyRoute';
 import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
 import { ToastContainer } from './components/common/ToastContainer';
@@ -32,14 +33,36 @@ import { AuthPage } from './components/public/AuthPage';
 import { NotFoundPage } from './components/public/NotFoundPage';
 import { api } from './services/api';
 
-// Static imports for public pages used inside the main public route.
-// NOTE: converting these from React.lazy to static imports fixes a class of
-// stuck-on-navigation issues where new tabs and SPA navigations to
-// /agencies, /properties, /property-detail stayed on the Suspense fallback
-// forever (lazy import never resolving on the first navigation of a tab).
-import { PropertyDetailPage } from './components/public/PropertyDetailPage';
-import { PropertiesListingPage } from './components/public/PropertiesListingPage';
-import { AgenciesDirectoryPage } from './components/public/AgenciesDirectoryPage';
+// Public listing/detail pages are code-split, but ONLY through createLazyRoute:
+// plain React.lazy cached rejected/stalled chunk promises forever and left
+// new tabs and SPA navigations stuck on the fallback (see 5adaff9). The helper
+// adds a timeout, a retryable error UI, and preloads before navigation.
+type PropertiesProps = { initialFilter: Parameters<React.ComponentProps<typeof HeroSection>['onSearch']>[0] };
+const propertyDetailRoute = createLazyRoute<Record<string, never>>(
+  () => import('./components/public/PropertyDetailPage').then((m) => ({ default: m.PropertyDetailPage })),
+  'PropertyDetailPage',
+);
+const propertiesListingRoute = createLazyRoute<PropertiesProps>(
+  () => import('./components/public/PropertiesListingPage').then((m) => ({ default: m.PropertiesListingPage })),
+  'PropertiesListingPage',
+);
+const agenciesDirectoryRoute = createLazyRoute<Record<string, never>>(
+  () => import('./components/public/AgenciesDirectoryPage').then((m) => ({ default: m.AgenciesDirectoryPage })),
+  'AgenciesDirectoryPage',
+);
+
+const PUBLIC_ROUTE_PRELOADERS = [propertyDetailRoute.preload, propertiesListingRoute.preload, agenciesDirectoryRoute.preload];
+
+/** Warm the three public page chunks after first paint so SPA navigation and
+ *  direct loads rarely wait on a network round trip. Never blocks rendering. */
+const schedulePublicRoutePreload = () => {
+  const run = () => PUBLIC_ROUTE_PRELOADERS.forEach((preload) => preload());
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(run, { timeout: 2500 });
+  } else {
+    window.setTimeout(run, 1200);
+  }
+};
 
 // Admin views (code-split)
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })));
@@ -340,6 +363,12 @@ const MainAppContent: React.FC = () => {
     };
   }, []);
 
+  // Warm the code-split public chunks once the shell has painted. Chunks are
+  // ready before the average navigation, so no Suspense-style wait is visible.
+  useEffect(() => {
+    schedulePublicRoutePreload();
+  }, []);
+
   // SEO: keeps the crawlable <head> in sync with the active route
   useEffect(() => applySeo(resolvedView, isNotFoundRoute, pathTick, properties, selectedPropertyId), [resolvedView, isNotFoundRoute, pathTick, properties, selectedPropertyId]);
 
@@ -407,9 +436,9 @@ const MainAppContent: React.FC = () => {
               </Suspense>
             ) : resolvedView !== 'home' ? (
               <Suspense fallback={<div className="min-h-[50vh] flex items-center justify-center text-slate-400">Loading content...</div>}>
-                {resolvedView === 'properties' && <PropertiesListingPage initialFilter={activeFilterCriteria} />}
-                {resolvedView === 'property-detail' && <PropertyDetailPage />}
-                {resolvedView === 'agencies' && <AgenciesDirectoryPage />}
+                {resolvedView === 'properties' && <propertiesListingRoute.LazyRoute initialFilter={activeFilterCriteria} />}
+                {resolvedView === 'property-detail' && <propertyDetailRoute.LazyRoute />}
+                {resolvedView === 'agencies' && <agenciesDirectoryRoute.LazyRoute />}
                 {resolvedView === 'agency-profile' && (
                   <AgencyProfilePage slug={decodeURIComponent(stripBase(window.location.pathname).replace(/^\/agencies\//, '').replace(/\/+$/, ''))} />
                 )}

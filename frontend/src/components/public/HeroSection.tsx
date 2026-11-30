@@ -93,6 +93,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSearch }) => {
   const [selectedSize, setSelectedSize] = useState<string>('All');
 
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [heroVisible, setHeroVisible] = useState(true);
 
   // Parallax: background drifts slower than scroll; content fades gently.
   const heroRef = useRef<HTMLDivElement>(null);
@@ -100,10 +101,26 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSearch }) => {
   const contentRef = useRef<HTMLDivElement>(null);
   const reduceMotion = usePrefersReducedMotion();
 
+  // Stop rotating slides while the hero is offscreen: no layout/paint work
+  // from an animation nobody can see (and no wake-ups in background tabs).
+  useEffect(() => {
+    const node = heroRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => setHeroVisible(entries.some((entry) => entry.isIntersecting)),
+      { threshold: 0 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     if (reduceMotion) return;
     let raf = 0;
     const onScroll = () => {
+      // Mobile viewports skip the decorative parallax entirely; the same
+      // scroll listener stays passive so it never blocks touch scrolling.
+      if (window.innerWidth < 640) return;
       if (raf) return;
       raf = requestAnimationFrame(() => {
         const y = Math.max(0, Math.min(window.scrollY, window.innerHeight));
@@ -124,14 +141,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSearch }) => {
     };
   }, [reduceMotion]);
 
-  // Hero slideshow: cross-fade between slides on an interval (6–8s).
+  // Hero slideshow: cross-fade between slides on an interval (6–8s),
+  // paused whenever the hero is scrolled out of view.
   useEffect(() => {
-    if (reduceMotion) return;
+    if (reduceMotion || !heroVisible) return;
     const timer = window.setInterval(() => {
       setActiveSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
     }, HERO_SLIDE_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [reduceMotion]);
+  }, [reduceMotion, heroVisible]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
