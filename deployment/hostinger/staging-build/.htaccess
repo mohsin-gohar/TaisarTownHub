@@ -1,0 +1,30 @@
+# Hostinger Premium (Apache) â€” staging React/Vite SPA in public_html/staging/
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /staging/
+
+    # Real files (hashed assets, prerendered *.html, images) and directories.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Direct refresh of a prerendered route: /staging/properties -> properties.html
+    RewriteCond %{REQUEST_FILENAME}.html -f
+    RewriteRule ^(.+?)/?$ /staging/$1.html [L]
+
+    # Client-side routes -> staging SPA shell.
+    RewriteRule ^ /staging/index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(js|css)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+
+# Never allow dotfiles (.env, .git, .htaccess) to be served.
+<FilesMatch "^\.(env|git|htaccess|htpasswd)">
+    Require all denied
+</FilesMatch>
