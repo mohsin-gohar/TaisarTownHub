@@ -135,7 +135,7 @@ DirectoryIndex index.html index.php default.php
 
 <IfModule mod_headers.c>
     <FilesMatch "\.(js|css)$">
-        Header set Cache-Control "public, max-age=31536000, immutable"
+        Header set Cache-Control "public, max-age=0, must-revalidate"
     </FilesMatch>
 </IfModule>
 
