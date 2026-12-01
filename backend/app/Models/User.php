@@ -33,6 +33,8 @@ class User extends Authenticatable
         'avatar',
         'google_id',
         'google_avatar',
+        'clerk_user_id',
+        'clerk_linked_at',
     ];
 
     /**

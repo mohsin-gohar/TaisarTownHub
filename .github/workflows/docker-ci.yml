@@ -31,6 +31,9 @@ env:
   DB_ROOT_PASSWORD: test-root-password
   DB_PASSWORD: test-password
   REDIS_PASSWORD: test-redis-password
+  # Test-only APP_KEY (never a production key). Required by docker-compose.yml's
+  # ${APP_KEY:?...} interpolation before the CI override is merged.
+  APP_KEY: base64:FCkLXSSnmmfbGJwJic1ie3qcv8XYDzm78f9Ax91nIGM=
 
 jobs:
   docker-backend:

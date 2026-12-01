@@ -100,6 +100,9 @@ const TOKEN_KEY = 'tth_token';
 /** Currently acting agency (resolved server-side, sent back as X-Agency-Id). */
 let currentAgencyId: string | null = null;
 
+/** Optional runtime token provider (set by Clerk bridge when active). */
+let apiTokenProvider: (() => Promise<string | null>) | null = null;
+
 export function setApiAgencyId(id: string | null): void {
   currentAgencyId = id;
 }
@@ -119,6 +122,20 @@ export function getAuthToken(): string | null {
 export function setAuthToken(token: string | null): void {
   if (token) sessionStorage.setItem(TOKEN_KEY, token);
   else sessionStorage.removeItem(TOKEN_KEY);
+}
+
+/** Sanctum token resolver used as fallback when no Clerk token is available. */
+export function getSanctumToken(): string | null {
+  return getAuthToken();
+}
+
+/**
+ * Set a runtime token provider (e.g. from Clerk). The provider is called for
+ * each API request; if it returns null, the Sanctum sessionStorage token is
+ * used as fallback. Passing null removes the provider.
+ */
+export function setApiTokenProvider(provider: (() => Promise<string | null>) | null): void {
+  apiTokenProvider = provider;
 }
 
 /**
@@ -164,7 +181,18 @@ async function apiFetch(path: string, options: RequestInit = {}): Promise<Respon
   if (!isFormData && !headers.has('Content-Type') && options.body) {
     headers.set('Content-Type', 'application/json');
   }
-  const token = getAuthToken();
+  // Resolve token: Clerk provider first, then Sanctum sessionStorage fallback.
+  let token: string | null = null;
+  if (apiTokenProvider) {
+    try {
+      token = await apiTokenProvider();
+    } catch {
+      token = null;
+    }
+  }
+  if (!token) {
+    token = getAuthToken();
+  }
   if (token) headers.set('Authorization', `Bearer ${token}`);
   if (currentAgencyId) headers.set('X-Agency-Id', currentAgencyId);
   const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });

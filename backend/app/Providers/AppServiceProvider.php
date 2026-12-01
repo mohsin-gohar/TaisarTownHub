@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\AuthenticateClerkOrSanctum;
+use App\Support\ClerkIdentityResolver;
+use App\Support\ClerkJwtVerifier;
+use App\Support\ClerkWebhookVerifier;
 use App\Services\ClamAVScanner;
 use App\Services\DisabledMalwareScanner;
 use App\Services\MalwareScanner;
@@ -31,6 +35,18 @@ class AppServiceProvider extends ServiceProvider
                 $config['socket'] ?? null,
                 (bool) config('malware.fail_closed', false),
                 (int) ($config['timeout'] ?? 30),
+            );
+        });
+
+        $this->app->singleton(ClerkJwtVerifier::class);
+        $this->app->singleton(ClerkIdentityResolver::class);
+        $this->app->singleton(ClerkWebhookVerifier::class);
+
+        // AuthenticateClerkOrSanctum is resolved with its dependencies injected.
+        $this->app->singleton(AuthenticateClerkOrSanctum::class, function ($app) {
+            return new AuthenticateClerkOrSanctum(
+                $app->make(ClerkJwtVerifier::class),
+                $app->make(ClerkIdentityResolver::class),
             );
         });
     }

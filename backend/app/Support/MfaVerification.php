@@ -63,4 +63,24 @@ final class MfaVerification
         }
         Cache::forget(self::indexKey($userId));
     }
+
+    public static function clerkKey(int $userId, string $sid): string
+    {
+        return 'mfa_verified:clerk:' . $userId . ':' . hash('sha256', $sid);
+    }
+
+    public static function isClerkSessionVerified(int $userId, string $sid): bool
+    {
+        return Cache::has(self::clerkKey($userId, $sid));
+    }
+
+    public static function stampClerkSession(int $userId, string $sid): void
+    {
+        Cache::put(self::clerkKey($userId, $sid), now(), self::TTL_SECONDS);
+    }
+
+    public static function forgetClerkSession(int $userId, string $sid): void
+    {
+        Cache::forget(self::clerkKey($userId, $sid));
+    }
 }

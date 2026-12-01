@@ -11,6 +11,9 @@ import { ConfirmDialogHost } from './components/common/ConfirmDialog';
 
 import { DeviceFrame } from './components/presentation/DeviceFrame';
 import { PresentationBar } from './components/presentation/PresentationBar';
+import { ClerkFeatureProvider } from './auth/ClerkAuth';
+import { ClerkSessionBridge } from './auth/ClerkSessionBridge';
+import { ClerkUserButton } from './auth/ClerkAuthScreen';
 import { APP_MODE } from './config/appMode';
 import { stripBase, withBase } from './config/basePath';
 
@@ -26,6 +29,7 @@ import { AboutSection } from './components/public/AboutSection';
 
 import { ContactSection } from './components/public/ContactSection';
 import { TermsPage } from './components/public/TermsPage';
+import { PrivacyPolicyPage } from './components/public/PrivacyPolicyPage';
 import { AgencyProfilePage } from './components/public/AgencyProfilePage';
 import { Reveal } from './components/common/Reveal';
 import { Building2, ArrowRight, ShieldCheck, MapPin, Phone, Mail, Lock, Headphones } from 'lucide-react';
@@ -185,6 +189,7 @@ const KNOWN_PUBLIC_PATHS = new Set([
   '/about',
   '/contact',
   '/terms',
+  '/privacy-policy',
   '/login',
   '/auth',
   '/signin',
@@ -451,6 +456,7 @@ const MainAppContent: React.FC = () => {
                 {resolvedView === 'about' && <AboutSection />}
                 {resolvedView === 'contact' && <ContactSection />}
                 {resolvedView === 'terms' && <TermsPage />}
+                {resolvedView === 'privacy-policy' && <PrivacyPolicyPage />}
                 {resolvedView === 'login' && <AuthPage initialTab="signin" />}
                 {resolvedView === 'register' && <AuthPage initialTab="register" />}
               </Suspense>
@@ -835,5 +841,10 @@ const AuthFlowGate: React.FC = () => {
 };
 
 export default function App() {
-  return <AuthFlowGate />;
+  return (
+    <ClerkFeatureProvider>
+      <ClerkSessionBridge />
+      <AuthFlowGate />
+    </ClerkFeatureProvider>
+  );
 }

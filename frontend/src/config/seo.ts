@@ -258,6 +258,19 @@ export const SEO_ROUTES: RouteSeo[] = [
     breadcrumb: ['Terms of Service'],
   },
   {
+    view: 'privacy-policy',
+    path: '/privacy-policy',
+    title: 'Privacy Policy | TaisarTownHub',
+    description:
+      'How TaisarTownHub collects, uses, stores, and protects information when you use the property marketplace, accounts, inquiries, and related platform services.',
+    keywords: 'privacy policy, TaisarTownHub privacy, data protection, property marketplace privacy',
+    indexable: true,
+    inSitemap: true,
+    changefreq: 'monthly',
+    priority: 0.3,
+    breadcrumb: ['Privacy Policy'],
+  },
+  {
     view: 'login',
     path: '/login',
     title: 'Dealer & Client Portal Sign In | TaisarTownHub',

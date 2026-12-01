@@ -46,6 +46,7 @@ export const Footer: React.FC = () => {
     { label: 'About Us', view: 'about' },
     { label: 'Contact', view: 'contact' },
     { label: 'Terms of Service', view: 'terms' },
+    { label: 'Privacy Policy', view: 'privacy-policy' },
   ];
 
   const serviceLinks = [

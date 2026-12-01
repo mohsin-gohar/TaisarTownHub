@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\AgencyController;
 use App\Http\Controllers\Api\AgencyStaffController;
 use App\Http\Controllers\Api\AgencyVideoController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ClerkWebhookController;
 use App\Http\Controllers\Api\DealerController;
 use App\Http\Controllers\Api\DealerFilesController;
 use App\Http\Controllers\Api\DocumentController;
@@ -106,6 +107,10 @@ Route::get('/shares/{token}/download', [DocumentController::class, 'sharedDownlo
 Route::post('/payments/webhook/stripe', [PaymentController::class, 'stripeWebhook'])->middleware('throttle:60,1');
 Route::post('/payments/webhook/flutterwave', [PaymentController::class, 'flutterwaveWebhook'])->middleware('throttle:60,1');
 
+// Clerk webhook: public, signature-verified by ClerkWebhookVerifier.
+// Idempotent on svix_id; duplicate deliveries return success without reprocessing.
+Route::post('/clerk/webhook', [ClerkWebhookController::class, 'handle'])->middleware('throttle:60,1');
+
 // Public lead capture (property-scoped leads get agency-attached server-side).
 // G-11 bot protection: submissions must first solve a signed, single-use,
 // expiring math challenge issued by the endpoint below — no third-party
@@ -132,6 +137,9 @@ Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureMfaVerified::class
     Route::post('/auth/mfa/setup', [AuthController::class, 'mfaSetup'])->middleware('throttle:5,1');
     Route::post('/auth/mfa/enable', [AuthController::class, 'mfaEnable'])->middleware('throttle:10,1');
     Route::post('/auth/mfa/disable', [AuthController::class, 'mfaDisable'])->middleware('throttle:10,1');
+    // Clerk dual-auth: verify MFA for a verified Clerk session (sid). Never
+    // issues a Sanctum token; requires Clerk authentication middleware.
+    Route::post('/auth/mfa/verify-clerk-session', [AuthController::class, 'mfaVerifyClerkSession'])->middleware(\App\Http\Middleware\AuthenticateClerkOrSanctum::class);
     Route::get('/auth/login-history', [AuthController::class, 'loginHistory']);
 
     /* ---------- Legacy workspace sync (hardened) ---------- */

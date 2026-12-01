@@ -36,13 +36,31 @@ class EnsureMfaVerified
             return $next($request);
         }
 
-        // MFA verification endpoint itself is always allowed.
-        if ($request->route() && str_ends_with($request->route()->uri, 'auth/mfa/verify')) {
+        // MFA verification endpoints are always allowed (both Sanctum and Clerk).
+        $routeUri = $request->route()?->uri ?? '';
+        if ($routeUri === 'auth/mfa/verify' || $routeUri === 'auth/mfa/verify-clerk-session') {
             return $next($request);
         }
 
         if (!$this->mfaRequiredFor($user, $request)) {
             return $next($request);
+        }
+
+        // Clerk-authenticated requests use a session stamp (sid), not a
+        // Sanctum token. Verify the Clerk session MFA stamp first.
+        $authProvider = $request->attributes->get('auth_provider');
+        if ($authProvider === 'clerk') {
+            $claims = $request->attributes->get('clerk_claims');
+            $sid = is_array($claims) ? trim((string) ($claims['sid'] ?? '')) : '';
+            if ($sid !== '' && MfaVerification::isClerkSessionVerified((int) $user->id, $sid)) {
+                return $next($request);
+            }
+            return response()->json([
+                'success' => false,
+                'message' => 'Multi-factor authentication is required.',
+                'mfa_required' => true,
+                'auth_provider' => 'clerk',
+            ], 403);
         }
 
         // Verification is bound to the exact token used for this request.
