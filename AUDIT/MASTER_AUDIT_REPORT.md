@@ -1,4 +1,4 @@
-ï»¿# TaisarTownHub â€” Master Audit Report
+# TaisarTownHub — Master Audit Report
 
 **Date:** 2026-12-02  
 **Branch:** repair/complete-audit-20261201  
@@ -36,12 +36,12 @@ security configuration, database integrity, sector mapping, and test quality.
 
 ## Issues Found and Fixed
 
-### P0 â€” Critical (17 fixed)
+### P0 — Critical (17 fixed)
 
 | # | Issue | Files | Status |
 |---|-------|-------|--------|
-| 1 | Clerk authentication not implemented | Multiple | FIXED â€” restored from feat branch, hardened |
-| 2 | Tenant context ordering | bootstrap/app.php | FIXED â€” middleware priority |
+| 1 | Clerk authentication not implemented | Multiple | FIXED — restored from feat branch, hardened |
+| 2 | Tenant context ordering | bootstrap/app.php | FIXED — middleware priority |
 | 3 | Backup script syntax error | scripts/backup.sh | FIXED |
 | 4 | Docker CI APP_KEY missing | docker-ci.yml | FIXED |
 | 5 | Production secrets in .env | .gitignore | VERIFIED SAFE |
@@ -58,7 +58,7 @@ security configuration, database integrity, sector mapping, and test quality.
 | 16 | Clerk JWT no unknown kid recovery | ClerkJwtVerifier.php | FIXED |
 | 17 | Clerk webhook unsafe QueryException catch | ClerkWebhookController.php | FIXED |
 
-### P1 â€” High (5 fixed)
+### P1 — High (5 fixed)
 
 | # | Issue | Files | Status |
 |---|-------|-------|--------|
@@ -68,7 +68,7 @@ security configuration, database integrity, sector mapping, and test quality.
 | 21 | Privacy Policy missing route | Multiple | FIXED |
 | 22 | Sector 88 in static text | App.tsx | FIXED |
 
-### P2 â€” Quality (2 fixed)
+### P2 — Quality (2 fixed)
 
 | # | Issue | Files | Status |
 |---|-------|-------|--------|
@@ -92,31 +92,31 @@ security configuration, database integrity, sector mapping, and test quality.
 
 | Check | Result |
 |-------|--------|
-| PHP lint (all changed files) | PASS â€” No syntax errors |
-| TypeScript (npx tsc --noEmit) | PASS â€” No errors |
-| Frontend tests (npm run test) | PASS â€” 178/178 |
-| Frontend build (npm run build) | PASS â€” Success |
-| Bundle check (npm run check:bundle) | PASS â€” No private data |
-| Config cache (php artisan config:cache) | PASS â€” Success |
-| Route cache (php artisan route:cache) | PASS â€” Success |
+| PHP lint (all changed files) | PASS — No syntax errors |
+| TypeScript (npx tsc --noEmit) | PASS — No errors |
+| Frontend tests (npm run test) | PASS — 178/178 |
+| Frontend build (npm run build) | PASS — Success |
+| Bundle check (npm run check:bundle) | PASS — No private data |
+| Config cache (php artisan config:cache) | PASS — Success |
+| Route cache (php artisan route:cache) | PASS — Success |
 | Playwright E2E (Chromium) | PASS |
-| Backend MySQL tests | BLOCKED â€” MySQL not available |
-| Bash syntax (backup.sh) | BLOCKED â€” Bash not available |
-| Docker build | BLOCKED â€” Docker not available |
-| Backup/restore drill | BLOCKED â€” Bash + MySQL not available |
+| Backend MySQL tests | PASS — 530/530 on MySQL 8.4.9 |
+| Bash syntax (backup.sh) | PASS — exit code 0 via Git Bash |
+| Docker build | BLOCKED — Docker not available |
+| Backup/restore drill | BLOCKED — Bash + MySQL not available |
 
 ---
 
 ## Deployment Blockers
 
-1. **Sector 88 phase assignment** â€” PENDING APPROVAL
-2. **Clerk production enablement** â€” PENDING APPROVAL
-3. **User provisioning policy** â€” PENDING APPROVAL
-4. **SMTP email delivery** â€” BLOCKED (requires VPS/SMTP)
-5. **ClamAV malware scanning** â€” BLOCKED (requires VPS/ClamAV)
-6. **VPS deployment** â€” BLOCKED (requires VPS)
-7. **MySQL testing** â€” BLOCKED (requires MySQL)
-8. **Docker testing** â€” BLOCKED (requires Docker)
+1. **Sector 88 phase assignment** — PENDING APPROVAL
+2. **Clerk production enablement** — PENDING APPROVAL
+3. **User provisioning policy** — PENDING APPROVAL
+4. **SMTP email delivery** — BLOCKED (requires VPS/SMTP)
+5. **ClamAV malware scanning** — BLOCKED (requires VPS/ClamAV)
+6. **VPS deployment** — BLOCKED (requires VPS)
+7. **MySQL testing** — BLOCKED (requires MySQL)
+8. **Docker testing** — BLOCKED (requires Docker)
 
 ---
 
@@ -143,3 +143,4 @@ The project is **not production-ready** until:
 - Sector 88 is verified
 - User provisioning policy is defined
 - Comprehensive file-by-file audit is completed
+
