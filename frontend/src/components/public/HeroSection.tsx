@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { PropertyType } from '../../types';
 import { usePrefersReducedMotion } from '../common/usePrefersReducedMotion';
+import { useSectorOptions } from '../../hooks/useSectorOptions';
 
 interface HeroSectionProps {
   onSearch: (criteria: {
@@ -85,6 +86,7 @@ const HERO_SLIDE_INTERVAL_MS = 7000;
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onSearch }) => {
   const { cmsConfig, currentTheme, setCurrentView } = useApp();
+  const sectorOptions = useSectorOptions();
 
   const [selectedType, setSelectedType] = useState<PropertyType | 'All'>('All');
   const [selectedPhase, setSelectedPhase] = useState<'Phase 1' | 'Phase 2' | 'Phase 3' | 'All'>('All');
@@ -298,15 +300,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSearch }) => {
                   className="w-full bg-[#07141E]/90 text-white text-xs sm:text-sm rounded-lg pl-9 pr-3 py-3 border border-slate-700 focus:border-[#E7C878] focus:outline-none appearance-none cursor-pointer"
                 >
                   <option value="All">All Sectors</option>
-                  <option value="Sector 70-D">Sector 70-D (Phase 1)</option>
-                  <option value="Sector 71">Sector 71 (Phase 1)</option>
-                  <option value="Sector 50">Sector 50 (Phase 1)</option>
-                  <option value="Sector 30-A">Sector 30-A (Phase 1)</option>
-                  <option value="Sector 40">Sector 40 (Phase 1)</option>
-                  <option value="Sector 63">Sector 63 (Phase 2 - 100ft)</option>
-                  <option value="Sector 77">Sector 77 (Phase 2)</option>
-                  <option value="Sector 84">Sector 84 (Phase 3 Farmhouses)</option>
-                  <option value="Sector 85">Sector 85 (Phase 3)</option>
+                  {sectorOptions.map((sector) => (
+                    <option key={sector.name} value={sector.name}>
+                      {sector.name}{sector.phase ? ` (${sector.phase})` : ''}
+                    </option>
+                  ))}
                 </select>
               </div>
 

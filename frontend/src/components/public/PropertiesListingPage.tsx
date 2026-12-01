@@ -17,6 +17,7 @@ import { EmptyState } from '../common/EmptyState';
 import { FavoriteHeart } from '../common/FavoriteHeart';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { api } from '../../services/api';
+import { useSectorOptions } from '../../hooks/useSectorOptions';
 import {
   MAX_COMPARE_ITEMS,
   buildCompareShareUrl,
@@ -57,6 +58,7 @@ export const PropertiesListingPage: React.FC<PropertiesListingPageProps> = ({ in
     showToast,
     confirmAction,
   } = useApp();
+  const sectorOptions = useSectorOptions();
 
   // Filters State
   const [searchTerm, setSearchTerm] = useState('');
@@ -406,27 +408,14 @@ export const PropertiesListingPage: React.FC<PropertiesListingPageProps> = ({ in
                 className="w-full bg-white text-[#0B1220] text-xs rounded-lg px-3 py-2 border border-slate-300 focus:border-[#E7C878] focus:outline-none cursor-pointer"
               >
                 <option value="All">All Sectors</option>
-                <optgroup label="Phase 1 (Possession Ready)">
-                  <option value="Sector 70-D">Sector 70-D (Prime Possession)</option>
-                  <option value="Sector 71">Sector 71 (Park View & Villas)</option>
-                  <option value="Sector 72">Sector 72 (Executive Enclave)</option>
-                  <option value="Sector 50">Sector 50 (Main Commercial)</option>
-                  <option value="Sector 30-A">Sector 30-A (MDA Homes)</option>
-                  <option value="Sector 40">Sector 40 (Boulevard)</option>
-                </optgroup>
-                <optgroup label="Phase 2 (Developing Avenues)">
-                  <option value="Sector 63">Sector 63 (High Ground)</option>
-                  <option value="Sector 64">Sector 64 (Boulevard Links)</option>
-                  <option value="Sector 65">Sector 65 (Arterial)</option>
-                  <option value="Sector 77">Sector 77 (Budget Residential)</option>
-                  <option value="Sector 78">Sector 78 (Expansion)</option>
-                  <option value="Sector 80">Sector 80 (Hill View)</option>
-                </optgroup>
-                <optgroup label="Phase 3 (Upcoming & Enclaves)">
-                  <option value="Sector 84">Sector 84 (Green Farmhouses)</option>
-                  <option value="Sector 85">Sector 85 (Long-Term Value)</option>
-                  <option value="Sector 88">Sector 88 (Northern Crest)</option>
-                </optgroup>
+                {selectedSector !== 'All' && !sectorOptions.some((sector) => sector.name === selectedSector) && (
+                  <option value={selectedSector}>{selectedSector}</option>
+                )}
+                {sectorOptions.map((sector) => (
+                  <option key={sector.name} value={sector.name}>
+                    {sector.name}{sector.phase ? ` (${sector.phase})` : ''}
+                  </option>
+                ))}
               </select>
             </div>
 
