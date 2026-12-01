@@ -23,6 +23,7 @@ class Agency extends Model
         'whatsapp', 'office_address', 'city', 'registration_number', 'website',
         'status', 'verification_status', 'verification_notes', 'verification_document_id',
         'owner_user_id', 'verified_by', 'verified_at', 'settings',
+        'stripe_customer_id',
     ];
 
     protected $hidden = ['settings'];
