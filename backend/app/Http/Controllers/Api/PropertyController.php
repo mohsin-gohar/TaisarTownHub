@@ -11,6 +11,7 @@ use App\Models\Property;
 use App\Models\PropertyStatusHistory;
 use App\Models\PropertyView;
 use App\Support\PlanLimits;
+use App\Support\TaiserTownPhases;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -87,7 +88,16 @@ class PropertyController extends Controller
         }
 
         if ($request->filled('phase') && $request->phase !== 'All') {
-            $query->where('phase', $request->phase);
+            $normalizedPhase = TaiserTownPhases::normalize($request->phase);
+            $phases = [$request->phase];
+            if ($normalizedPhase) {
+                $phases[] = $normalizedPhase;
+                if ($normalizedPhase === TaiserTownPhases::PHASE_3) {
+                    $phases[] = 'New Balloting';
+                    $phases[] = 'Phase 3 / New Balloting';
+                }
+            }
+            $query->whereIn('phase', array_values(array_unique($phases)));
         }
         if ($request->filled('type') && $request->type !== 'All') {
             $query->where('type', $request->type);
@@ -296,6 +306,9 @@ class PropertyController extends Controller
             'submit' => 'nullable|boolean',
         ]);
 
+        $this->validatePhaseSector($data['phase'] ?? null, $data['sector'] ?? null);
+        $data['phase'] = TaiserTownPhases::normalize($data['phase']) ?? $data['phase'];
+
         $sensitiveFields = ['purchasePricePKR', 'sellingPricePKR', 'internalNotes'];
         $hasSensitiveChanges = count(array_intersect(array_keys($data), $sensitiveFields)) > 0;
         $canManageSensitive = $this->can($request, 'finance.view')
@@ -416,6 +429,15 @@ class PropertyController extends Controller
         ]);
 
         unset($data['id'], $data['agency_id'], $data['created_by']);
+
+        $nextPhase = array_key_exists('phase', $data) ? $data['phase'] : $property->phase;
+        $nextSector = array_key_exists('sector', $data) ? $data['sector'] : $property->sector;
+        if (array_key_exists('phase', $data) || array_key_exists('sector', $data)) {
+            $this->validatePhaseSector($nextPhase, $nextSector);
+            if (array_key_exists('phase', $data)) {
+                $data['phase'] = TaiserTownPhases::normalize($nextPhase) ?? $nextPhase;
+            }
+        }
 
         $sensitiveFields = ['purchasePricePKR', 'sellingPricePKR', 'internalNotes'];
         $hasSensitiveChanges = count(array_intersect(array_keys($data), $sensitiveFields)) > 0;
@@ -1080,5 +1102,49 @@ class PropertyController extends Controller
     private function escapeLike(string $value): string
     {
         return addcslashes($value, '%_\\');
+    }
+
+    private function validatePhaseSector(?string $phase, ?string $sector): void
+    {
+        $normalizedPhase = TaiserTownPhases::normalize($phase);
+        if ($normalizedPhase === null || !TaiserTownPhases::isCanonical($normalizedPhase)) {
+            abort(response()->json([
+                'success' => false,
+                'message' => 'Phase must be one of: Phase 1, Phase 2, Phase 3 / New Balloting.',
+                'errors' => ['phase' => ['Invalid phase.']],
+            ], 422));
+        }
+
+        $sectorName = trim((string) $sector);
+        if ($sectorName === '') {
+            abort(response()->json([
+                'success' => false,
+                'message' => 'Sector is required.',
+                'errors' => ['sector' => ['Sector is required.']],
+            ], 422));
+        }
+
+        $match = TaiserTownPhases::findSector($sectorName, false);
+
+        if (!$match) {
+            // Legacy/free-text sectors (for example addresses entered before
+            // the catalogue existed) must keep working. They cannot be proven
+            // to be cross-phase, so only the canonical phase is enforced.
+            return;
+        }
+
+        // An unassigned sector cannot be validated against a phase yet; the
+        // admin assigns it through Locations & Categories.
+        if ($match->phase === null || trim((string) $match->phase) === '') {
+            return;
+        }
+
+        if (!TaiserTownPhases::matches($match->phase, $normalizedPhase)) {
+            abort(response()->json([
+                'success' => false,
+                'message' => 'Selected sector does not belong to the selected phase.',
+                'errors' => ['sector' => ['Sector does not belong to selected phase.']],
+            ], 422));
+        }
     }
 }

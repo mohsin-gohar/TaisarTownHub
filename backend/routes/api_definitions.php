@@ -269,7 +269,9 @@ Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureMfaVerified::class
     Route::delete('/saved-searches/{id}', [SavedSearchController::class, 'destroy'])->middleware('auth:sanctum');
 
     /* ---------- Locations & categories (reads public above) ---------- */
+    Route::get('/locations/admin', [LocationController::class, 'adminIndex']);
     Route::post('/locations/sectors', [LocationController::class, 'storeSector']);
+    Route::match(['put', 'patch'], '/locations/sectors/{id}', [LocationController::class, 'updateSector']);
     Route::post('/locations/blocks', [LocationController::class, 'storeBlock']);
     Route::post('/locations/categories', [LocationController::class, 'storeCategory']);
 

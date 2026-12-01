@@ -18,6 +18,7 @@ import {
 import { PropertyType } from '../../types';
 import { usePrefersReducedMotion } from '../common/usePrefersReducedMotion';
 import { useSectorOptions } from '../../hooks/useSectorOptions';
+import { phaseLabel, sectorsForPhase } from '../../utils/sectorOptions';
 
 interface HeroSectionProps {
   onSearch: (criteria: {
@@ -86,13 +87,22 @@ const HERO_SLIDE_INTERVAL_MS = 7000;
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onSearch }) => {
   const { cmsConfig, currentTheme, setCurrentView } = useApp();
-  const sectorOptions = useSectorOptions();
+  const { sectors: sectorOptions, loading: sectorsLoading, error: sectorsError } = useSectorOptions();
 
   const [selectedType, setSelectedType] = useState<PropertyType | 'All'>('All');
-  const [selectedPhase, setSelectedPhase] = useState<'Phase 1' | 'Phase 2' | 'Phase 3' | 'All'>('All');
+  const [selectedPhase, setSelectedPhase] = useState<'Phase 1' | 'Phase 2' | 'Phase 3' | ''>('');
   const [selectedSector, setSelectedSector] = useState<string>('All');
   const [selectedBudget, setSelectedBudget] = useState<string>('All');
   const [selectedSize, setSelectedSize] = useState<string>('All');
+  const phaseSelected = selectedPhase !== '';
+  const visibleSectors = phaseSelected ? sectorsForPhase(sectorOptions, selectedPhase) : [];
+
+  useEffect(() => {
+    if (sectorsLoading) return;
+    if (selectedSector !== 'All' && !visibleSectors.some((s) => s.name === selectedSector)) {
+      setSelectedSector('All');
+    }
+  }, [selectedSector, visibleSectors, sectorsLoading]);
 
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [heroVisible, setHeroVisible] = useState(true);
@@ -157,7 +167,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSearch }) => {
     e.preventDefault();
     onSearch({
       type: selectedType,
-      phase: selectedPhase,
+      phase: selectedPhase === '' ? 'All' : selectedPhase,
       sector: selectedSector,
       budget: selectedBudget,
       size: selectedSize,
@@ -280,13 +290,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSearch }) => {
                 <select
                   aria-label="Taiser Town phase"
                   value={selectedPhase}
-                  onChange={(e) => setSelectedPhase(e.target.value as 'Phase 1' | 'Phase 2' | 'Phase 3' | 'All')}
+                  onChange={(e) => {
+                    setSelectedPhase(e.target.value as 'Phase 1' | 'Phase 2' | 'Phase 3' | '');
+                    setSelectedSector('All');
+                  }}
                   className="w-full bg-[#07141E]/90 text-[#F6E3B4] font-medium text-xs sm:text-sm rounded-lg pl-9 pr-3 py-3 border border-[#E7C878]/50 focus:border-[#E7C878] focus:outline-none appearance-none cursor-pointer"
                 >
-                  <option value="All">All Phases (1, 2, 3)</option>
+                  <option value="">Select phase</option>
                   <option value="Phase 1">Phase 1 (Possession Ready)</option>
                   <option value="Phase 2">Phase 2 (Developing Boulevards)</option>
-                  <option value="Phase 3">Phase 3 (Affordable & Farmhouses)</option>
+                  <option value="Phase 3">Phase 3 / New Balloting</option>
                 </select>
               </div>
 
@@ -297,15 +310,31 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSearch }) => {
                   aria-label="Sector or location"
                   value={selectedSector}
                   onChange={(e) => setSelectedSector(e.target.value)}
-                  className="w-full bg-[#07141E]/90 text-white text-xs sm:text-sm rounded-lg pl-9 pr-3 py-3 border border-slate-700 focus:border-[#E7C878] focus:outline-none appearance-none cursor-pointer"
+                  disabled={!phaseSelected}
+                  className={`w-full bg-[#07141E]/90 text-white text-xs sm:text-sm rounded-lg pl-9 pr-3 py-3 border border-slate-700 focus:border-[#E7C878] focus:outline-none appearance-none ${phaseSelected ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'}`}
                 >
-                  <option value="All">All Sectors</option>
-                  {sectorOptions.map((sector) => (
+                  <option value="All">
+                    {!phaseSelected
+                      ? 'Select a phase first'
+                      : sectorsLoading
+                        ? 'Loading sectors…'
+                        : sectorsError
+                          ? sectorsError
+                          : visibleSectors.length === 0
+                            ? 'No sectors available for this phase'
+                            : 'All Sectors'}
+                  </option>
+                  {visibleSectors.map((sector) => (
                     <option key={sector.name} value={sector.name}>
-                      {sector.name}{sector.phase ? ` (${sector.phase})` : ''}
+                      {sector.name}
                     </option>
                   ))}
                 </select>
+                {phaseSelected && !sectorsLoading && !sectorsError && visibleSectors.length === 0 && (
+                  <p className="mt-1 text-[10px] text-[#E7C878]/90">
+                    No sectors are assigned to {phaseLabel(selectedPhase)} yet.
+                  </p>
+                )}
               </div>
 
               {/* Budget */}

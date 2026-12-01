@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Building2, FolderTree, MapPin, Plus, RefreshCw, Tag } from 'lucide-react';
+import { PHASE_OPTIONS, normalizePhase, phaseLabel } from '../../utils/sectorOptions';
+import { Building2, FolderTree, MapPin, Pencil, Plus, RefreshCw, Save, Tag, X } from 'lucide-react';
 import { api } from '../../services/api';
 import {
   EnterpriseBadge,
@@ -25,14 +26,29 @@ export const AdminLocations: React.FC<LocationsProps> = ({ canManage }) => {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  const [sectorForm, setSectorForm] = useState({ name: '', phase: '', description: '' });
+  const [sectorForm, setSectorForm] = useState({ name: '', phase: 'Phase 1', description: '' });
   const [blockForm, setBlockForm] = useState({ sector_id: '', name: '' });
+  // A sector may legitimately have no phase (for example Sector 88 until the
+  // production catalogue is confirmed). Editing must never invent one.
+  const [editSectorUnassigned, setEditSectorUnassigned] = useState(false);
   const [categoryForm, setCategoryForm] = useState({ key: '', name: '', group: 'residential', icon: '' });
+
+  // Inline sector editor (name / phase / description / order / active). The id
+  // and slug never change so existing listings keep resolving.
+  const [editingSectorId, setEditingSectorId] = useState<string | null>(null);
+  const [editSectorForm, setEditSectorForm] = useState({
+    name: '',
+    phase: 'Phase 1',
+    description: '',
+    sort_order: 0,
+    is_active: true,
+  });
 
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
-    const body = await api.getLocations();
+    // Managers need inactive sectors too; read-only roles use the public list.
+    const body = canManage ? await api.getAdminLocations() : await api.getLocations();
     if (!body || body.success === false) {
       setError(body?.message || 'Could not load location structures.');
       setSectors([]);
@@ -46,7 +62,7 @@ export const AdminLocations: React.FC<LocationsProps> = ({ canManage }) => {
       }));
     }
     setLoading(false);
-  }, []);
+  }, [canManage]);
 
   useEffect(() => {
     void load();
@@ -68,7 +84,7 @@ export const AdminLocations: React.FC<LocationsProps> = ({ canManage }) => {
       setError(result.body?.message || 'Sector could not be created.');
       return;
     }
-    setSectorForm({ name: '', phase: '', description: '' });
+    setSectorForm({ name: '', phase: 'Phase 1', description: '' });
     setNotice('Sector created.');
     await load();
   };
@@ -115,6 +131,55 @@ export const AdminLocations: React.FC<LocationsProps> = ({ canManage }) => {
     await load();
   };
 
+  const beginEditSector = (sector: any) => {
+    // Use the canonical option value, not the display label: Phase 3's label
+    // is "Phase 3 / New Balloting" but the <option> value is "Phase 3".
+    const currentPhase = normalizePhase(sector.phase) ?? '';
+    setEditingSectorId(String(sector.id));
+    setEditSectorUnassigned(currentPhase === '');
+    setEditSectorForm({
+      name: String(sector.name ?? ''),
+      phase: currentPhase,
+      description: String(sector.description ?? ''),
+      sort_order: Number(sector.sort_order ?? 0),
+      is_active: sector.is_active !== false,
+    });
+    setError('');
+    setNotice('');
+  };
+
+  const handleUpdateSector = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!editingSectorId) return;
+    if (!editSectorForm.name.trim()) {
+      setError('Sector name is required.');
+      return;
+    }
+    setBusy(`sector-edit-${editingSectorId}`);
+    setError('');
+    setNotice('');
+    const payload: Record<string, unknown> = {
+      name: editSectorForm.name.trim(),
+      description: editSectorForm.description.trim(),
+      sort_order: editSectorForm.sort_order,
+      is_active: editSectorForm.is_active,
+    };
+    // Omit phase when the sector is intentionally unassigned so the backend
+    // preserves its existing (null) value instead of inventing a phase.
+    if (editSectorForm.phase) {
+      payload.phase = editSectorForm.phase;
+    }
+    const result = await api.updateLocationSector(editingSectorId, payload);
+    setBusy('');
+    if (!result.ok) {
+      setError(result.body?.message || 'Sector could not be updated.');
+      return;
+    }
+    setEditingSectorId(null);
+    setNotice('Sector updated. Public dropdowns pick up the change on refresh.');
+    await load();
+  };
+
   return (
     <EnterprisePage
       title="Locations & Categories"
@@ -139,36 +204,115 @@ export const AdminLocations: React.FC<LocationsProps> = ({ canManage }) => {
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
           <div className="xl:col-span-7 space-y-6">
-            <EnterpriseCard title="Sectors & Blocks" subtitle={`${sectors.length} active sector(s)`}>
+            <EnterpriseCard title="Sectors & Blocks" subtitle={`${sectors.length} sector(s), including inactive records for managers`}>
               {sectors.length === 0 ? (
                 <EnterpriseEmpty title="No sectors configured" hint="Create the first Taisar Town sector." />
               ) : (
                 <div className="space-y-3">
                   {sectors.map((sector) => (
                     <div key={sector.id} className="p-3 rounded-xl bg-[#07141E] border border-slate-800">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <MapPin className="w-4 h-4 text-[#E7C878]" />
-                          <span className="text-xs font-bold text-white">{sector.name}</span>
-                          {sector.phase && <EnterpriseBadge tone="gold">{sector.phase}</EnterpriseBadge>}
-                          <span className="text-[10px] text-slate-500">{sector.slug}</span>
-                        </div>
-                        <span className="text-[10px] text-slate-400">{sector.listing_count ?? 0} public listing(s)</span>
-                      </div>
-                      {sector.description && (
-                        <p className="text-[10px] text-slate-500 mt-1">{sector.description}</p>
+                      {editingSectorId === String(sector.id) ? (
+                        <form onSubmit={handleUpdateSector} className="space-y-2.5">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input
+                              className={enterpriseInputClass}
+                              aria-label="Sector name"
+                              placeholder="Sector name *"
+                              value={editSectorForm.name}
+                              onChange={(e) => setEditSectorForm((prev) => ({ ...prev, name: e.target.value }))}
+                              required
+                            />
+                            <select
+                              className={enterpriseInputClass}
+                              aria-label="Sector phase"
+                              value={editSectorForm.phase}
+                              onChange={(e) => setEditSectorForm((prev) => ({ ...prev, phase: e.target.value }))}
+                              required={!editSectorUnassigned}
+                            >
+                              {editSectorUnassigned && (
+                                <option value="">Unassigned (preserve current)</option>
+                              )}
+                              {PHASE_OPTIONS.map((p) => (
+                                <option key={p.value} value={p.value}>{p.label}</option>
+                              ))}
+                            </select>
+                          </div>
+                          <textarea
+                            className={`${enterpriseInputClass} min-h-[54px]`}
+                            aria-label="Sector description"
+                            placeholder="Description"
+                            value={editSectorForm.description}
+                            onChange={(e) => setEditSectorForm((prev) => ({ ...prev, description: e.target.value }))}
+                          />
+                          <div className="grid grid-cols-2 gap-2 items-center">
+                            <input
+                              type="number"
+                              min={0}
+                              max={9999}
+                              className={enterpriseInputClass}
+                              aria-label="Sector sort order"
+                              placeholder="Sort order"
+                              value={editSectorForm.sort_order}
+                              onChange={(e) => setEditSectorForm((prev) => ({ ...prev, sort_order: Number(e.target.value) }))}
+                            />
+                            <label className="flex items-center gap-2 text-[11px] font-semibold text-slate-300">
+                              <input
+                                type="checkbox"
+                                checked={editSectorForm.is_active}
+                                onChange={(e) => setEditSectorForm((prev) => ({ ...prev, is_active: e.target.checked }))}
+                                className="accent-[#E7C878]"
+                              />
+                              Active in public dropdowns
+                            </label>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <EnterpriseButton type="submit" disabled={busy === `sector-edit-${sector.id}`}>
+                              <Save className="w-3.5 h-3.5" /> Save changes
+                            </EnterpriseButton>
+                            <EnterpriseButton type="button" variant="secondary" onClick={() => setEditingSectorId(null)}>
+                              <X className="w-3.5 h-3.5" /> Cancel
+                            </EnterpriseButton>
+                          </div>
+                        </form>
+                      ) : (
+                        <>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <MapPin className="w-4 h-4 text-[#E7C878]" />
+                              <span className="text-xs font-bold text-white">{sector.name}</span>
+                              {sector.phase && <EnterpriseBadge tone="gold">{phaseLabel(sector.phase)}</EnterpriseBadge>}
+                              {sector.is_active === false && <EnterpriseBadge tone="red">Inactive</EnterpriseBadge>}
+                              <span className="text-[10px] text-slate-500">{sector.slug}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-[10px] text-slate-400">{sector.listing_count ?? 0} public listing(s)</span>
+                              {canManage && (
+                                <EnterpriseButton
+                                  type="button"
+                                  variant="secondary"
+                                  onClick={() => beginEditSector(sector)}
+                                >
+                                  <Pencil className="w-3 h-3" /> Edit
+                                </EnterpriseButton>
+                              )}
+                            </div>
+                          </div>
+                          {sector.description && (
+                            <p className="text-[10px] text-slate-500 mt-1">{sector.description}</p>
+                          )}
+                          <div className="flex flex-wrap gap-1.5 mt-2">
+                            {(sector.blocks ?? []).length === 0 ? (
+                              <span className="text-[10px] text-slate-500">No blocks yet</span>
+                            ) : (
+                              sector.blocks.map((block: any) => (
+                                <span key={block.id} className="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] text-slate-300">
+                                  {block.name}
+                                </span>
+                              ))
+                            )}
+                          </div>
+                        </>
                       )}
-                      <div className="flex flex-wrap gap-1.5 mt-2">
-                        {(sector.blocks ?? []).length === 0 ? (
-                          <span className="text-[10px] text-slate-500">No blocks yet</span>
-                        ) : (
-                          sector.blocks.map((block: any) => (
-                            <span key={block.id} className="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] text-slate-300">
-                              {block.name}
-                            </span>
-                          ))
-                        )}
-                      </div>
                     </div>
                   ))}
                 </div>
@@ -221,12 +365,16 @@ export const AdminLocations: React.FC<LocationsProps> = ({ canManage }) => {
                       onChange={(e) => setSectorForm((prev) => ({ ...prev, name: e.target.value }))}
                       required
                     />
-                    <input
+                    <select
                       className={enterpriseInputClass}
-                      placeholder="Phase (e.g. Phase 1)"
                       value={sectorForm.phase}
                       onChange={(e) => setSectorForm((prev) => ({ ...prev, phase: e.target.value }))}
-                    />
+                      required
+                    >
+                      {PHASE_OPTIONS.map((p) => (
+                        <option key={p.value} value={p.value}>{p.label}</option>
+                      ))}
+                    </select>
                     <textarea
                       className={`${enterpriseInputClass} min-h-[60px]`}
                       placeholder="Description"

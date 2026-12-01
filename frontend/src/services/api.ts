@@ -1832,6 +1832,17 @@ export const api = {
     }
   },
 
+  /** Management catalogue (auth + properties.approve): includes inactive sectors. */
+  async getAdminLocations(): Promise<any | null> {
+    try {
+      const res = await apiFetch('/locations/admin');
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
   async getProjects(): Promise<any[] | null> {
     try {
       const res = await apiFetch('/projects');
@@ -2080,6 +2091,19 @@ export const api = {
   async createLocationSector(data: Record<string, unknown>): Promise<{ ok: boolean; status: number; body: any }> {
     try {
       const res = await apiFetch('/locations/sectors', { method: 'POST', body: JSON.stringify(data) });
+      const body = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, body };
+    } catch {
+      return { ok: false, status: 0, body: { message: 'Cannot reach the API.' } };
+    }
+  },
+
+  async updateLocationSector(id: string, data: Record<string, unknown>): Promise<{ ok: boolean; status: number; body: any }> {
+    try {
+      const res = await apiFetch(`/locations/sectors/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      });
       const body = await res.json().catch(() => ({}));
       return { ok: res.ok, status: res.status, body };
     } catch {

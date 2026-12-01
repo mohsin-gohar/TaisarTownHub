@@ -9,6 +9,7 @@ use App\Models\SystemSetting;
 use App\Models\User;
 use App\Notifications\VerifyEmailLink;
 use App\Support\Permissions;
+use App\Support\TaiserTownPhases;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -47,7 +48,28 @@ class AgencyController extends Controller
             'description' => 'nullable|string|max:2000',
             'website' => 'nullable|url|max:255',
             'registration_number' => 'nullable|string|max:60',
+            'sectorFocus' => 'nullable|string|max:100',
+            'phase' => 'nullable|string|max:100',
         ]);
+
+        $selectionError = TaiserTownPhases::selectionError($request->input('sectorFocus'), $request->input('phase'));
+        if ($selectionError !== null) {
+            return response()->json([
+                'success' => false,
+                'message' => $selectionError,
+                'errors' => ['sectorFocus' => [$selectionError]],
+            ], 422);
+        }
+
+        $description = trim((string) $request->input('description'));
+        $sectorFocus = trim((string) $request->input('sectorFocus'));
+        if ($sectorFocus !== '' && stripos($description, 'primary sector focus') === false) {
+            $description = trim($description . ($description !== '' ? "\n" : '') . "Primary sector focus: {$sectorFocus}");
+        }
+        $phaseFocus = TaiserTownPhases::normalize($request->input('phase'));
+        if ($phaseFocus !== null && stripos($description, 'primary phase focus') === false) {
+            $description = trim($description . ($description !== '' ? "\n" : '') . "Primary phase focus: {$phaseFocus}");
+        }
 
         try {
             $agencyId = 'agy_' . bin2hex(random_bytes(8));
@@ -59,7 +81,7 @@ class AgencyController extends Controller
                 $slug .= '-' . substr($agencyId, -4);
             }
 
-            $result = DB::transaction(function () use ($request, $agencyId, $slug) {
+            $result = DB::transaction(function () use ($request, $agencyId, $slug, $description) {
                 $user = User::create([
                     'name' => $request->contactName,
                     'email' => $request->email,
@@ -74,7 +96,7 @@ class AgencyController extends Controller
                     'id' => $agencyId,
                     'name' => $request->name,
                     'slug' => $slug,
-                    'description' => $request->description,
+                    'description' => $description !== '' ? $description : null,
                     'email' => $request->email,
                     'phone' => $request->phone,
                     'office_address' => $request->office_address,

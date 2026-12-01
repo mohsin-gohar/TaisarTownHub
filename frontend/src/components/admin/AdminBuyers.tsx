@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { Buyer, BuyerPaymentStatus } from '../../types';
 import { maskCNIC, formatPKRCurrency, hasPermission } from '../../utils/logic';
+import { useSectorOptions } from '../../hooks/useSectorOptions';
+import { PHASE_OPTIONS, phaseLabel, sectorsForPhase } from '../../utils/sectorOptions';
 
 export const AdminBuyers: React.FC = () => {
   const { buyers, addBuyer, updateBuyer, deleteBuyer, properties, dealers, showToast, setSelectedPropertyId, setCurrentView, currentUser, confirmAction } = useApp();
@@ -29,12 +31,16 @@ export const AdminBuyers: React.FC = () => {
   const [editingBuyerId, setEditingBuyerId] = useState<string | null>(null);
   const [unmaskedCnicIds, setUnmaskedCnicIds] = useState<Record<string, boolean>>({});
 
+  const { sectors: sectorOptions, loading: sectorsLoading, error: sectorsError } = useSectorOptions();
+  const [targetPhase, setTargetPhase] = useState('');
+  const visibleTargetSectors = sectorsForPhase(sectorOptions, targetPhase);
+
   const [formData, setFormData] = useState({
     fullName: '',
     cnic: '',
     phone: '',
     budgetPKR: 4000000,
-    interestedSector: 'Sector 63',
+    interestedSector: '',
     interestedPlotSize: '120 Sq Yds',
     paymentStatus: 'Advance Paid' as BuyerPaymentStatus,
     advancePaidPKR: 800000,
@@ -60,12 +66,13 @@ export const AdminBuyers: React.FC = () => {
 
   const handleOpenAdd = () => {
     setEditingBuyerId(null);
+    setTargetPhase('');
     setFormData({
       fullName: '',
       cnic: '',
       phone: '',
       budgetPKR: 4000000,
-      interestedSector: 'Sector 63',
+      interestedSector: '',
       interestedPlotSize: '120 Sq Yds',
       paymentStatus: 'Advance Paid',
       advancePaidPKR: 0,
@@ -77,6 +84,8 @@ export const AdminBuyers: React.FC = () => {
 
   const handleOpenEdit = (buyer: Buyer) => {
     setEditingBuyerId(buyer.id);
+    const knownSector = sectorOptions.find((sector) => sector.name === buyer.interestedSector);
+    setTargetPhase(knownSector?.phase ?? '');
     setFormData({
       fullName: buyer.fullName,
       cnic: buyer.cnic || buyer.cnicMasked,
@@ -448,18 +457,50 @@ export const AdminBuyers: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Target Phase</label>
+                  <select
+                    value={targetPhase}
+                    onChange={(e) => {
+                      setTargetPhase(e.target.value);
+                      setFormData((prev) => ({ ...prev, interestedSector: '' }));
+                    }}
+                    className="w-full bg-[#07141E] text-white p-2.5 rounded-lg border border-slate-700 focus:border-[#E7C878] focus:outline-none"
+                  >
+                    <option value="">Select phase</option>
+                    {PHASE_OPTIONS.map((phase) => (
+                      <option key={phase.value} value={phase.value}>{phase.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
                   <label className="block text-slate-300 font-semibold mb-1">Target Sector</label>
                   <select
                     value={formData.interestedSector}
                     onChange={(e) => setFormData({ ...formData, interestedSector: e.target.value })}
-                    className="w-full bg-[#07141E] text-white p-2.5 rounded-lg border border-slate-700 focus:border-[#E7C878] focus:outline-none"
+                    disabled={!targetPhase}
+                    className={`w-full bg-[#07141E] text-white p-2.5 rounded-lg border border-slate-700 focus:border-[#E7C878] focus:outline-none ${targetPhase ? '' : 'opacity-60 cursor-not-allowed'}`}
                   >
-                    <option value="Sector 63">Sector 63 (Scheme 45)</option>
-                    <option value="Sector 70-D">Sector 70-D</option>
-                    <option value="Sector 71">Sector 71</option>
-                    <option value="Sector 74">Sector 74</option>
-                    <option value="MDA Homes">MDA Homes Project</option>
+                    <option value="">
+                      {!targetPhase
+                        ? 'Select a phase first'
+                        : sectorsLoading
+                          ? 'Loading sectors…'
+                          : sectorsError
+                            ? sectorsError
+                            : visibleTargetSectors.length === 0
+                              ? 'No sectors available for this phase'
+                              : 'Any sector'}
+                    </option>
+                    {formData.interestedSector && !visibleTargetSectors.some((sector) => sector.name === formData.interestedSector) && (
+                      <option value={formData.interestedSector}>{formData.interestedSector} (current)</option>
+                    )}
+                    {visibleTargetSectors.map((sector) => (
+                      <option key={sector.name} value={sector.name}>{sector.name}</option>
+                    ))}
                   </select>
+                  {targetPhase && !sectorsLoading && !sectorsError && visibleTargetSectors.length === 0 && (
+                    <p className="mt-1 text-[10px] text-[#E7C878]">No sectors are assigned to {phaseLabel(targetPhase)} yet.</p>
+                  )}
                 </div>
                 <div>
                   <label className="block text-slate-300 font-semibold mb-1">Plot Size Preference</label>

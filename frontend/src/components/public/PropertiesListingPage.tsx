@@ -18,6 +18,7 @@ import { FavoriteHeart } from '../common/FavoriteHeart';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { api } from '../../services/api';
 import { useSectorOptions } from '../../hooks/useSectorOptions';
+import { phaseLabel, sectorsForPhase } from '../../utils/sectorOptions';
 import {
   MAX_COMPARE_ITEMS,
   buildCompareShareUrl,
@@ -58,7 +59,7 @@ export const PropertiesListingPage: React.FC<PropertiesListingPageProps> = ({ in
     showToast,
     confirmAction,
   } = useApp();
-  const sectorOptions = useSectorOptions();
+  const { sectors: sectorOptions, loading: sectorsLoading, error: sectorsError } = useSectorOptions();
 
   // Filters State
   const [searchTerm, setSearchTerm] = useState('');
@@ -68,6 +69,15 @@ export const PropertiesListingPage: React.FC<PropertiesListingPageProps> = ({ in
   const [selectedType, setSelectedType] = useState<PropertyType | 'All'>(initialFilter?.type || 'All');
   const [selectedSector, setSelectedSector] = useState<string>(initialFilter?.sector || 'All');
   const [selectedSize, setSelectedSize] = useState<string>(initialFilter?.size || 'All');
+  const phaseSelected = selectedPhase !== 'All';
+  const visibleSectors = phaseSelected ? sectorsForPhase(sectorOptions, selectedPhase) : [];
+
+  useEffect(() => {
+    if (sectorsLoading) return;
+    if (selectedSector !== 'All' && !visibleSectors.some((s) => s.name === selectedSector)) {
+      setSelectedSector('All');
+    }
+  }, [selectedSector, visibleSectors, sectorsLoading]);
   const [selectedPurpose] = useState<'sale'>('sale');
   const [possessionOnly, setPossessionOnly] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'newest'>('featured');
@@ -342,14 +352,14 @@ export const PropertiesListingPage: React.FC<PropertiesListingPageProps> = ({ in
                 { id: 'All', label: 'All Phases', desc: 'Complete Inventory' },
                 { id: 'Phase 1', label: 'Phase 1', desc: 'Possession Sectors' },
                 { id: 'Phase 2', label: 'Phase 2', desc: 'Developing Avenues' },
-                { id: 'Phase 3', label: 'Phase 3', desc: 'Upcoming Expansions' }
+                { id: 'Phase 3', label: 'Phase 3 / New Balloting', desc: 'Upcoming / Balloting' }
               ].map((tab) => {
                 const isActive = selectedPhase === tab.id;
                 return (
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setSelectedPhase(tab.id as any)}
+                    onClick={() => { setSelectedPhase(tab.id as any); setSelectedSector('All'); }}
                     className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                       isActive
                         ? 'bg-[#E7C878] text-[#0B1220] border-[#F6E3B4] font-bold shadow-md shadow-[#E7C878]/20'
@@ -405,18 +415,34 @@ export const PropertiesListingPage: React.FC<PropertiesListingPageProps> = ({ in
               <select
                 value={selectedSector}
                 onChange={(e) => setSelectedSector(e.target.value)}
-                className="w-full bg-white text-[#0B1220] text-xs rounded-lg px-3 py-2 border border-slate-300 focus:border-[#E7C878] focus:outline-none cursor-pointer"
+                disabled={!phaseSelected}
+                className={`w-full bg-white text-[#0B1220] text-xs rounded-lg px-3 py-2 border border-slate-300 focus:border-[#E7C878] focus:outline-none ${phaseSelected ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'}`}
               >
-                <option value="All">All Sectors</option>
-                {selectedSector !== 'All' && !sectorOptions.some((sector) => sector.name === selectedSector) && (
+                <option value="All">
+                  {!phaseSelected
+                    ? 'Select a phase first'
+                    : sectorsLoading
+                      ? 'Loading sectors…'
+                      : sectorsError
+                        ? sectorsError
+                        : visibleSectors.length === 0
+                          ? 'No sectors available for this phase'
+                          : 'All Sectors'}
+                </option>
+                {selectedSector !== 'All' && !visibleSectors.some((sector) => sector.name === selectedSector) && (
                   <option value={selectedSector}>{selectedSector}</option>
                 )}
-                {sectorOptions.map((sector) => (
+                {visibleSectors.map((sector) => (
                   <option key={sector.name} value={sector.name}>
-                    {sector.name}{sector.phase ? ` (${sector.phase})` : ''}
+                    {sector.name}
                   </option>
                 ))}
               </select>
+              {phaseSelected && !sectorsLoading && !sectorsError && visibleSectors.length === 0 && (
+                <p className="text-[10px] text-[#B98A2F]">
+                  No sectors are assigned to {phaseLabel(selectedPhase)} yet.
+                </p>
+              )}
             </div>
 
             {/* Size */}
