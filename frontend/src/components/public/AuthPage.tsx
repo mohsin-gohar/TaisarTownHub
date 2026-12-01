@@ -4,6 +4,7 @@ import { getPendingMfaChallenge, clearPendingMfaChallenge, setAuthToken } from '
 import { api } from '../../services/api';
 import { MfaChallengeForm } from '../common/MfaChallengeForm';
 import { useSectorOptions } from '../../hooks/useSectorOptions';
+import { PHASE_OPTIONS, sectorsForPhase } from '../../utils/sectorOptions';
 import {
   Building2,
   ArrowRight,
@@ -66,7 +67,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialTab = 'signin' }) => 
     currentTheme,
     showToast,
   } = useApp();
-  const sectorOptions = useSectorOptions();
+  const { sectors: sectorOptions, loading: sectorsLoading, error: sectorsError } = useSectorOptions();
 
   const [tab, setTab] = useState<'signin' | 'register'>(initialTab);
   const [busy, setBusy] = useState(false);
@@ -85,12 +86,16 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialTab = 'signin' }) => 
   const [regPhone, setRegPhone] = useState('');
   const [officeAddress, setOfficeAddress] = useState('');
   const [regAgency, setRegAgency] = useState('');
-  const [regSector, setRegSector] = useState('Sector 63');
+  const [regPhase, setRegPhase] = useState('');
+  const [regSector, setRegSector] = useState('');
+  const visibleRegSectors = sectorsForPhase(sectorOptions, regPhase);
 
   useEffect(() => {
-    if (sectorOptions.some((sector) => sector.name === regSector)) return;
-    setRegSector(sectorOptions[0]?.name ?? 'All Sectors');
-  }, [sectorOptions, regSector]);
+    if (sectorsLoading) return;
+    if (regSector === '') return;
+    if (visibleRegSectors.some((sector) => sector.name === regSector)) return;
+    setRegSector('');
+  }, [visibleRegSectors, regSector, sectorsLoading]);
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [regTermsAgreed, setRegTermsAgreed] = useState(false);
@@ -247,7 +252,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialTab = 'signin' }) => 
         phone: regPhone,
         officeAddress,
         agencyOrBranch: regAgency,
-        sectorFocus: regSector,
+        sectorFocus: regSector || undefined,
+        phase: regPhase || undefined,
       });
 
       if (result.success) {
@@ -521,7 +527,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialTab = 'signin' }) => 
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
                 <label className="text-[11px] font-semibold text-slate-300">Agency / Brokerage Firm *</label>
                 <input
@@ -539,6 +545,21 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialTab = 'signin' }) => 
               </div>
 
               <div className="space-y-1">
+                <label className="text-[11px] font-semibold text-slate-300">Phase</label>
+                <select
+                  aria-label="Primary phase focus"
+                  value={regPhase}
+                  onChange={(e) => { setRegPhase(e.target.value); setRegSector(''); }}
+                  className="w-full bg-[#07141E] text-white text-xs rounded-xl px-3 py-2 border border-slate-700 focus:border-[#E7C878] focus:outline-none cursor-pointer"
+                >
+                  <option value="">Select phase</option>
+                  {PHASE_OPTIONS.map((phase) => (
+                    <option key={phase.value} value={phase.value}>{phase.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1">
                 <label className="text-[11px] font-semibold text-slate-300 flex items-center gap-1">
                   <MapPin className="w-3 h-3 text-[#E7C878]" />
                   <span>Primary Sector Focus</span>
@@ -547,14 +568,25 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialTab = 'signin' }) => 
                   aria-label="Primary sector focus"
                   value={regSector}
                   onChange={(e) => setRegSector(e.target.value)}
-                  className="w-full bg-[#07141E] text-white text-xs rounded-xl px-3 py-2 border border-slate-700 focus:border-[#E7C878] focus:outline-none cursor-pointer"
+                  disabled={!regPhase}
+                  className={`w-full bg-[#07141E] text-white text-xs rounded-xl px-3 py-2 border border-slate-700 focus:border-[#E7C878] focus:outline-none ${regPhase ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'}`}
                 >
-                  {sectorOptions.map((sector) => (
+                  <option value="">
+                    {!regPhase
+                      ? 'Select a phase first'
+                      : sectorsLoading
+                        ? 'Loading sectors…'
+                        : sectorsError
+                          ? sectorsError
+                          : visibleRegSectors.length === 0
+                            ? 'No sectors available for this phase'
+                            : 'Any sector'}
+                  </option>
+                  {visibleRegSectors.map((sector) => (
                     <option key={sector.name} value={sector.name}>
-                      {sector.name}{sector.phase ? ` (${sector.phase})` : ''}
+                      {sector.name}
                     </option>
                   ))}
-                  <option value="All Sectors">All Scheme 45 Sectors</option>
                 </select>
               </div>
             </div>

@@ -13,6 +13,7 @@ use App\Notifications\VerifyEmailLink;
 use App\Support\MfaService;
 use App\Support\MfaVerification;
 use App\Support\RolePermissions;
+use App\Support\TaiserTownPhases;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -161,7 +162,19 @@ class AuthController extends Controller
             'cnic' => 'required|string|max:20',
             'agencyOrBranch' => 'nullable|string|min:3|max:120',
             'sectorFocus' => 'nullable|string|max:100',
+            'phase' => 'nullable|string|max:100',
         ]);
+
+        $selectionError = TaiserTownPhases::selectionError($data['sectorFocus'] ?? null, $data['phase'] ?? null);
+        if ($selectionError !== null) {
+            $field = str_starts_with($selectionError, 'Phase') ? 'phase' : 'sectorFocus';
+
+            return response()->json([
+                'success' => false,
+                'message' => $selectionError,
+                'errors' => [$field => [$selectionError]],
+            ], 422);
+        }
 
         // CNIC is no longer retained by self-registration. Replace rather than
         // merge so unvalidated role/status/tenant fields cannot reach creation.

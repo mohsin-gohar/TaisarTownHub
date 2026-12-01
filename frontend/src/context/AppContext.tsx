@@ -109,6 +109,7 @@ interface AppContextType {
     officeAddress?: string;
     agencyOrBranch: string;
     sectorFocus?: string;
+    phase?: string;
   }) => Promise<{ success: boolean; error?: string }>;
   logoutAdmin: () => void;
   
@@ -888,6 +889,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     officeAddress?: string;
     agencyOrBranch: string;
     sectorFocus?: string;
+    phase?: string;
   }): Promise<{ success: boolean; error?: string }> => {
     const name = data.fullName.trim();
     const email = data.email.trim().toLowerCase();
@@ -905,7 +907,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       password,
       phone,
       office_address: data.officeAddress?.trim(),
-      description: data.sectorFocus ? `Primary sector focus: ${data.sectorFocus}` : undefined,
+      sectorFocus: data.sectorFocus?.trim() || undefined,
+      phase: data.phase?.trim() || undefined,
     });
     if (!result.success || !result.token || !result.user) {
       const message = result.error || 'Registration failed.';

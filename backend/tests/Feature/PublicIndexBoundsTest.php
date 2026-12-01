@@ -121,7 +121,12 @@ class PublicIndexBoundsTest extends EnterpriseTestCase
         });
 
         $response = $this->getJson('/api/locations')->assertOk();
-        $this->assertCount(3, $response->json('sectors'));
+        $sectorNames = array_column($response->json('sectors'), 'name');
+        // The canonical-phase migration may seed baseline sectors, so assert the
+        // three probe sectors are present (not that the catalogue holds only 3).
+        foreach (['Sector Perf A', 'Sector Perf B', 'Sector Perf C'] as $name) {
+            $this->assertContains($name, $sectorNames);
+        }
         // The backfill migration seeds a baseline category catalog, so assert the
         // three probe categories are present (not that the catalog holds only 3).
         $categoryKeys = array_column($response->json('categories'), 'key');
