@@ -39,6 +39,7 @@ import {
 } from '../data/publicSeed';
 import { initialAgencyVideos } from '../data/agencyVideosSeed';
 import { APP_MODE, DEMO_PIN, IS_DEMO, PUBLIC_DEMO_DATA } from '../config/appMode';
+import { CLERK_INTEGRATION_ACTIVE } from '../config/clerk';
 import { checkDuplicateProperty, hasPermission, userHasPermission, maskCNIC, calculateMediaSaleProfit } from '../utils/logic';
 import { logAudit } from '../domain/auditLog';
 import { normalizeRole, authorize, ROLE_LABELS, toLegacyRoleLabel, type Permission } from '../domain/permissions';
@@ -53,7 +54,7 @@ import {
   genId,
   accrueCommission,
 } from '../domain/transactions';
-import { api, getAuthToken, setAuthToken, setApiAgencyId } from '../services/api';
+import { api, getAuthToken, resolveApiToken, setAuthToken, setApiAgencyId } from '../services/api';
 import { decideMediaDeletion } from '../domain/mediaPolicy';
 import { anonymousUser, defaultAgencyId, userFromServer } from '../domain/authSession';
 
@@ -93,6 +94,9 @@ interface AppContextType {
   isAdminAuthenticated: boolean;
   isSessionLoading: boolean;
   refreshSession: () => Promise<void>;
+  pendingClerkMfa: boolean;
+  verifyClerkMfa: (code: string) => Promise<{ success: boolean; error?: string }>;
+  cancelClerkMfa: () => void;
   currentUser: AuthUser;
   authUsers: AuthUser[];
   activeRole: UserRole;
@@ -412,7 +416,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [deviceViewport, setDeviceViewport] = useState<DeviceViewport>('desktop');
 
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
-  const [isSessionLoading, setIsSessionLoading] = useState(() => Boolean(getAuthToken()));
+  const [isSessionLoading, setIsSessionLoading] = useState(() => Boolean(getAuthToken()) || CLERK_INTEGRATION_ACTIVE);
+  const [pendingClerkMfa, setPendingClerkMfa] = useState(false);
   const [currentUser, setCurrentUser] = useState<AuthUser>(anonymousUser);
   const sessionVersionRef = useRef(0);
 
@@ -616,6 +621,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setAuthToken(null);
     setApiAgencyId(null);
     sessionStorage.removeItem('tth_user');
+    setPendingClerkMfa(false);
     setCurrentUser(anonymousUser);
     setIsAdminAuthenticated(false);
   };
@@ -663,25 +669,61 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     staffPersistRef.current = false;
     setIsSessionLoading(true);
     try {
-      const payload = getAuthToken() ? await api.getMe() : null;
+      const token = await resolveApiToken();
+      const payload = token ? await api.getMe() : null;
       if (version !== sessionVersionRef.current) return;
+      if (payload?.mfa_required) {
+        setPendingClerkMfa(true);
+        setIsAdminAuthenticated(false);
+        setCurrentUser(anonymousUser);
+        return;
+      }
+      setPendingClerkMfa(false);
       if (payload) {
         await loadAuthenticatedWorkspace(payload, version);
       } else {
         clearSession();
-        showToast('error', 'Your session could not be verified. Please sign in again.');
+        if (token) showToast('error', 'Your session could not be verified. Please sign in again.');
       }
     } finally {
       if (version === sessionVersionRef.current) setIsSessionLoading(false);
     }
   };
 
+  const verifyClerkMfa = async (code: string): Promise<{ success: boolean; error?: string }> => {
+    const result = await api.verifyClerkMfaSession(code);
+    if (!result.success) {
+      if (result.status === 401) {
+        setPendingClerkMfa(false);
+        clearSession();
+      }
+      return { success: false, error: result.error };
+    }
+    setPendingClerkMfa(false);
+    await refreshSession();
+    return { success: true };
+  };
+
+  const cancelClerkMfa = () => {
+    setPendingClerkMfa(false);
+    clearSession();
+  };
+
   useEffect(() => {
     const version = ++sessionVersionRef.current;
     const boot = async () => {
-      if (getAuthToken()) {
+      const token = await resolveApiToken();
+      if (token) {
         const payload = await api.getMe();
         if (version !== sessionVersionRef.current) return;
+        if (payload?.mfa_required) {
+          setPendingClerkMfa(true);
+          setIsAdminAuthenticated(false);
+          setCurrentUser(anonymousUser);
+          if (version === sessionVersionRef.current) setIsSessionLoading(false);
+          return;
+        }
+        setPendingClerkMfa(false);
         if (payload) {
           await loadAuthenticatedWorkspace(payload, version);
           if (version === sessionVersionRef.current) setIsSessionLoading(false);
@@ -703,7 +745,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   useEffect(() => {
-    if (!staffPersistRef.current || !getAuthToken()) return;
+    if (!staffPersistRef.current || (!getAuthToken() && !isAdminAuthenticated)) return;
     const handle = window.setTimeout(() => {
       void api.saveWorkspace({
         projects,
@@ -2070,7 +2112,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return;
     }
 
-    if (staffPersistRef.current && getAuthToken()) {
+    if (staffPersistRef.current && (getAuthToken() || isAdminAuthenticated)) {
       // The workspace autosave effect persists the CMS collection through
       // PUT /api/workspace. Do not tell administrators the feature is local-only.
       showToast('info', 'CMS settings updated. Saving to MySQL…');
@@ -2081,7 +2123,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const resetToDefaultData = async () => {
-    const token = getAuthToken();
+    const token = await resolveApiToken();
     if (token) {
       const data = await api.getWorkspace();
       if (!data) {
@@ -2116,6 +2158,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isAdminAuthenticated,
         isSessionLoading,
         refreshSession,
+        pendingClerkMfa,
+        verifyClerkMfa,
+        cancelClerkMfa,
         currentUser,
         authUsers,
         activeRole: currentUser.role,

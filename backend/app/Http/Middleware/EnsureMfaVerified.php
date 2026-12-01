@@ -36,8 +36,11 @@ class EnsureMfaVerified
             return $next($request);
         }
 
-        // MFA verification endpoint itself is always allowed.
-        if ($request->route() && str_ends_with($request->route()->uri, 'auth/mfa/verify')) {
+        // MFA verification endpoints themselves are always allowed.
+        if ($request->route() && (
+            str_ends_with($request->route()->uri, 'auth/mfa/verify')
+            || str_ends_with($request->route()->uri, 'auth/mfa/verify-clerk-session')
+        )) {
             return $next($request);
         }
 
@@ -45,9 +48,36 @@ class EnsureMfaVerified
             return $next($request);
         }
 
-        // Verification is bound to the exact token used for this request.
-        // A user-wide stamp let any other token (e.g. one issued before MFA
-        // enrolment or via invitation acceptance) bypass the second factor.
+        // Verification is bound to the exact authentication proof. Sanctum uses
+        // the current personal access token id; Clerk uses the cryptographically
+        // verified Clerk session id (`sid`) from the verified JWT claims.
+        if ($request->attributes->get('auth_provider') === 'clerk') {
+            $claims = $request->attributes->get('clerk_claims');
+            $sid = is_array($claims) ? trim((string) ($claims['sid'] ?? '')) : '';
+            if ($sid === '') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Multi-factor authentication is required.',
+                    'mfa_required' => true,
+                ], 403);
+            }
+            if (MfaVerification::isClerkSessionVerified((int) $user->id, $sid)) {
+                return $next($request);
+            }
+
+            Log::info('MFA enforcement: Clerk session blocked pending MFA verification', [
+                'user_id' => $user->id,
+                'clerk_sid_present' => true,
+                'agency_id' => $request->attributes->get('agency_id'),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Multi-factor authentication is required.',
+                'mfa_required' => true,
+            ], 403);
+        }
+
         $token = $request->user()->currentAccessToken();
         if (!$token) {
             return response()->json([

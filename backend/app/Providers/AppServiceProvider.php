@@ -59,7 +59,8 @@ class AppServiceProvider extends ServiceProvider
         }); // login/register/password/MFA — credential-attack surface
 
         RateLimiter::for('api.write', function (Request $request) {
-            return Limit::perMinute(30)->by($request->user()?->id ?: $request->ip());
+            $user = $request->user() ?: $request->user('sanctum');
+            return Limit::perMinute(30)->by($user?->id ?: $request->ip());
         }); // state-changing writes
 
         RateLimiter::for('api', function (Request $request) {
@@ -69,8 +70,16 @@ class AppServiceProvider extends ServiceProvider
             // 60/min value silently capped the 300/min public marketplace and
             // throttled ordinary browsing (61st request -> 429). Auth (10/min)
             // and write (30/min) routes still enforce their stricter limits.
-            return $request->user()
-                ? Limit::perMinute(600)->by($request->user()->getAuthIdentifier())
+            //
+            // Resolve sanctum explicitly: throttle:api runs in the api group
+            // before route auth middleware, so $request->user() can be null on
+            // the first authenticated request while the sanctum guard can still
+            // resolve the bearer token. Without this fallback, the first request
+            // is counted under an IP key and subsequent requests under a user
+            // key, allowing one extra request past the route-specific limit.
+            $user = $request->user() ?: $request->user('sanctum');
+            return $user
+                ? Limit::perMinute(600)->by($user->getAuthIdentifier())
                 : Limit::perMinute(300)->by($request->ip());
         }); // legacy fallback limiter (kept for backwards compatibility)
     }

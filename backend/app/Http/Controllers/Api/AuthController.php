@@ -666,6 +666,127 @@ class AuthController extends Controller
     }
 
     /**
+     * POST /api/auth/mfa/verify-clerk-session (authenticated via Clerk dual-auth)
+     *
+     * Verifies application MFA for the current cryptographically verified Clerk
+     * session (sid). Never issues a Sanctum token and never trusts frontend MFA state.
+     */
+    public function mfaVerifyClerkSession(Request $request)
+    {
+        $user = $request->user();
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'Authentication required.'], 401);
+        }
+
+        if ($request->attributes->get('auth_provider') !== 'clerk') {
+            return response()->json(['success' => false, 'message' => 'Clerk session authentication required.'], 403);
+        }
+
+        $claims = $request->attributes->get('clerk_claims');
+        $sid = is_array($claims) ? trim((string) ($claims['sid'] ?? '')) : '';
+        if ($sid === '') {
+            return response()->json(['success' => false, 'message' => 'Verified Clerk session id is required.'], 403);
+        }
+
+        if (!$this->mfaRequiredForUser($user)) {
+            MfaVerification::stampClerkSession((int) $user->id, $sid);
+            return response()->json(['success' => true, 'mfa_required' => false]);
+        }
+
+        $data = $request->validate([
+            'code' => 'required|string|max:40',
+        ]);
+
+        $lock = Cache::lock('auth:mfa:clerk-verify-lock:' . (int) $user->id . ':' . hash('sha256', $sid), 30);
+        if (!$lock->get()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This verification session is already being used. Please retry.',
+            ], 429);
+        }
+
+        try {
+            $verified = $this->mfa->verify((string) $user->mfa_secret, $data['code']);
+            $usedRecovery = false;
+            if (!$verified) {
+                $usedRecovery = $this->mfa->consumeRecoveryCode($user, $data['code']);
+            }
+
+            if (!$verified && !$usedRecovery) {
+                $this->recordLoginAttempt($request, $user, $user->email, false, false, 'invalid_mfa_code_clerk');
+                return response()->json([
+                    'success' => false,
+                    'message' => 'That verification code is not valid.',
+                ], 422);
+            }
+
+            if ($usedRecovery) {
+                MfaVerification::forgetAll((int) $user->id);
+            }
+
+            MfaVerification::stampClerkSession((int) $user->id, $sid);
+            $this->recordLoginAttempt($request, $user, $user->email, true, true, ($usedRecovery ? 'recovery_code' : 'totp') . '_clerk');
+
+            $this->writeAudit($request, 'auth.mfa_verified', (string) $user->id, 'Two-factor Clerk session verification completed.', [
+                'entity_type' => 'user',
+                'entity_id' => (string) $user->id,
+                'metadata' => [
+                    'method' => $usedRecovery ? 'recovery_code' : 'totp',
+                    'auth_provider' => 'clerk',
+                    'clerk_sid_hash' => hash('sha256', $sid),
+                ],
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'mfa_used' => true,
+                'auth_provider' => 'clerk',
+            ]);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function mfaRequiredForUser(User $user): bool
+    {
+        if ($user->hasMfaEnabled()) {
+            return true;
+        }
+
+        $requireForAdmins = (bool) SystemSetting::get('security.mfa_required_for_admins', false);
+        if (!$requireForAdmins) {
+            return false;
+        }
+
+        if (in_array($user->role, ['super_admin', 'admin', 'manager'], true)) {
+            return true;
+        }
+
+        if ($user->memberships()
+            ->where('status', 'active')
+            ->whereHas('role', fn ($q) => $q->whereIn('key', ['agency_owner', 'agency_manager']))
+            ->exists()) {
+            return true;
+        }
+
+        $elevatedAgencyKeys = [
+            'agency.manage_staff', 'agency.manage_settings', 'agency.subscribe',
+            'documents.manage_permissions', 'finance.manage_payments',
+            'properties.publish', 'properties.delete', 'crm.delete_lead',
+        ];
+        $memberships = $user->memberships()->where('status', 'active')->pluck('agency_id');
+        foreach ($memberships as $membershipAgencyId) {
+            foreach ($elevatedAgencyKeys as $key) {
+                if ($user->hasPermission($key, (string) $membershipAgencyId)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * GET /api/auth/login-history (authenticated)
      * The account owner's own sign-in trail (IP, device, outcome).
      */

@@ -31,6 +31,9 @@ import { Reveal } from './components/common/Reveal';
 import { Building2, ArrowRight, ShieldCheck, MapPin, Phone, Mail, Lock, Headphones } from 'lucide-react';
 import { AgencyAccessPage } from './components/public/AgencyAccessPage';
 import { AuthPage } from './components/public/AuthPage';
+import { ClerkAuthScreen } from './auth/ClerkAuthScreen';
+import { ClerkSessionBridge } from './auth/ClerkSessionBridge';
+import { CLERK_INTEGRATION_ACTIVE } from './config/clerk';
 import { NotFoundPage } from './components/public/NotFoundPage';
 import { api } from './services/api';
 
@@ -390,7 +393,7 @@ const MainAppContent: React.FC = () => {
     if (!isAdminAuthenticated) {
       return (
         <Suspense fallback={<div className="min-h-screen bg-[#070B14] flex items-center justify-center text-slate-400">Loading Portal...</div>}>
-          <AuthPage initialTab="signin" />
+          {CLERK_INTEGRATION_ACTIVE ? <ClerkAuthScreen initialTab="signin" /> : <AuthPage initialTab="signin" />}
           <ToastContainer />
           <ConfirmDialogHost />
         </Suspense>
@@ -451,8 +454,8 @@ const MainAppContent: React.FC = () => {
                 {resolvedView === 'about' && <AboutSection />}
                 {resolvedView === 'contact' && <ContactSection />}
                 {resolvedView === 'terms' && <TermsPage />}
-                {resolvedView === 'login' && <AuthPage initialTab="signin" />}
-                {resolvedView === 'register' && <AuthPage initialTab="register" />}
+                {resolvedView === 'login' && (CLERK_INTEGRATION_ACTIVE ? <ClerkAuthScreen initialTab="signin" /> : <AuthPage initialTab="signin" />)}
+                {resolvedView === 'register' && (CLERK_INTEGRATION_ACTIVE ? <ClerkAuthScreen initialTab="register" /> : <AuthPage initialTab="register" />)}
               </Suspense>
             ) : null}
 
@@ -791,9 +794,11 @@ const MainAppContent: React.FC = () => {
 
       {/* Login modal popup if requested */}
       {resolvedView === 'admin-login' && (
-        <Suspense fallback={null}>
-          <AdminLoginModal />
-        </Suspense>
+        CLERK_INTEGRATION_ACTIVE ? <ClerkAuthScreen initialTab="signin" /> : (
+          <Suspense fallback={null}>
+            <AdminLoginModal />
+          </Suspense>
+        )
       )}
     </div>
   );
@@ -812,6 +817,7 @@ const AuthFlowGate: React.FC = () => {
     return (
       <ErrorBoundary>
         <AppProvider>
+          {CLERK_INTEGRATION_ACTIVE ? <ClerkSessionBridge /> : null}
           <MainAppContent />
         </AppProvider>
       </ErrorBoundary>

@@ -65,6 +65,7 @@ class User extends Authenticatable
             'mfa_secret' => 'encrypted',
             'mfa_recovery_codes' => 'encrypted:array',
             'mfa_enabled_at' => 'datetime',
+            'clerk_linked_at' => 'datetime',
         ];
     }
 

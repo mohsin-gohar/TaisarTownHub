@@ -97,6 +97,23 @@ function buildStaticPublicCatalog(): Record<string, unknown> {
 
 const TOKEN_KEY = 'tth_token';
 
+type ApiTokenProvider = () => Promise<string | null>;
+let apiTokenProvider: ApiTokenProvider | null = null;
+
+/**
+ * Stage 2 token bridge: when Clerk is active, supply a provider that resolves
+ * Clerk session tokens at request time. Sanctum sessionStorage token remains the
+ * default/fallback when no provider is set.
+ */
+export function setApiTokenProvider(provider: ApiTokenProvider | null): void {
+  apiTokenProvider = provider;
+}
+
+export async function resolveApiToken(): Promise<string | null> {
+  if (apiTokenProvider) return apiTokenProvider();
+  return getAuthToken();
+}
+
 /** Currently acting agency (resolved server-side, sent back as X-Agency-Id). */
 let currentAgencyId: string | null = null;
 
@@ -114,6 +131,11 @@ export function getAuthToken(): string | null {
   } catch {
     return null;
   }
+}
+
+/** Sanctum-only session token. Clerk tokens are never persisted here. */
+export function getSanctumToken(): string | null {
+  return getAuthToken();
 }
 
 export function setAuthToken(token: string | null): void {
@@ -164,16 +186,20 @@ async function apiFetch(path: string, options: RequestInit = {}): Promise<Respon
   if (!isFormData && !headers.has('Content-Type') && options.body) {
     headers.set('Content-Type', 'application/json');
   }
-  const token = getAuthToken();
+  const token = await resolveApiToken();
   if (token) headers.set('Authorization', `Bearer ${token}`);
   if (currentAgencyId) headers.set('X-Agency-Id', currentAgencyId);
   const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
-  if (token && token === getAuthToken() && (response.status === 401 || response.status === 403)) {
+  if (token && (response.status === 401 || response.status === 403)) {
     const body = await response.clone().json().catch(() => null);
-    if (response.status === 401 || body?.workspace_access?.allowed === false) {
+    const sanctumTokenStillCurrent = apiTokenProvider ? true : token === getAuthToken();
+    if (sanctumTokenStillCurrent && (response.status === 401 || body?.workspace_access?.allowed === false)) {
       window.dispatchEvent(new CustomEvent('tth:access-denied', {
         detail: { expired: response.status === 401, access: body?.workspace_access },
       }));
+    }
+    if (body?.mfa_required) {
+      window.dispatchEvent(new CustomEvent('tth:mfa-required', { detail: { body } }));
     }
   }
   return response;
@@ -558,6 +584,24 @@ export const api = {
       }
       if (body?.token) setAuthToken(String(body.token));
       return { success: true, user: body.user ?? {} };
+    } catch {
+      return { success: false, error: 'Cannot reach the API. Please try again.' };
+    }
+  },
+
+  /** Stage 3: verify MFA for an authenticated Clerk session (sid bound server-side). */
+  async verifyClerkMfaSession(code: string): Promise<{ success: boolean; error?: string; status?: number }> {
+    try {
+      const res = await apiFetch('/auth/mfa/verify-clerk-session', {
+        method: 'POST',
+        body: JSON.stringify({ code }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const message = body?.message || 'That verification code is not valid.';
+        return { success: false, error: message, status: res.status };
+      }
+      return { success: true };
     } catch {
       return { success: false, error: 'Cannot reach the API. Please try again.' };
     }
@@ -1935,9 +1979,10 @@ export const api = {
   async getMe(): Promise<any | null> {
     try {
       const res = await apiFetch('/auth/me');
-      if (!res.ok) return null;
       const body = await res.json().catch(() => ({}));
-      return body?.user ?? body;
+      if (res.ok) return body?.user ?? body;
+      if (body?.mfa_required) return { mfa_required: true, ...body };
+      return null;
     } catch {
       return null;
     }

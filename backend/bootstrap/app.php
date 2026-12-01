@@ -29,6 +29,20 @@ return Application::configure(basePath: dirname(__DIR__))
         // Authenticate middleware, which crashes with RouteNotFoundException
         // before the 401 JSON renderer can run).
         $middleware->redirectGuestsTo(fn () => null);
+
+        // Stage 1 Clerk foundation: additive alias only. Existing routes still use
+        // auth:sanctum; this alias is not wired into production route groups yet.
+        $middleware->alias([
+            'auth.clerk_or_sanctum' => \App\Http\Middleware\AuthenticateClerkOrSanctum::class,
+        ]);
+
+        // Ensure dual auth resolves the request user before throttling so
+        // throttle keys are bound to the authenticated identity, not split
+        // across IP/user keys on the first request.
+        $middleware->prependToPriorityList(
+            \Illuminate\Routing\Middleware\ThrottleRequests::class,
+            \App\Http\Middleware\AuthenticateClerkOrSanctum::class
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Unauthenticated API requests must get JSON 401 — never a redirect to
