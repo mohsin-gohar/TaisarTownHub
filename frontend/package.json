@@ -20,7 +20,6 @@
     "verify": "npm run lint && npm run test && npm run build && npm run check:bundle"
   },
   "dependencies": {
-    "@clerk/react": "^6.19.7",
     "lucide-react": "^0.546.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1"

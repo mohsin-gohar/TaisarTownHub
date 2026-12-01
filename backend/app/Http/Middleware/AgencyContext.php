@@ -16,16 +16,14 @@ class AgencyContext
 {
     public function handle(Request $request, Closure $next)
     {
-        $user = $request->user() ?? Auth::guard('sanctum')->user();
+        $user = Auth::guard('sanctum')->user();
 
         if ($user) {
             $requested = $request->header('X-Agency-Id');
             $access = $user->workspaceAccess($requested);
             $request->attributes->set('workspace_access', $access);
 
-            $routeMiddleware = $request->route()?->gatherMiddleware() ?? [];
-            $protected = in_array('auth:sanctum', $routeMiddleware, true)
-                || in_array('auth.clerk_or_sanctum', $routeMiddleware, true);
+            $protected = in_array('auth:sanctum', $request->route()?->gatherMiddleware() ?? [], true);
             $statusOrLogout = $request->is(
                 'api/auth/me',
                 'api/auth/logout',

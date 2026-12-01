@@ -1,1 +1,0 @@
-var e=[],t=[],n=[],r=[],i=[],a=[],o=[],s=[],c=[],l=[],u=[];export{e as DEMO_ACCOUNTS,u as initialAuthUsers,i as initialBuyers,c as initialCommissionEntries,a as initialDealers,n as initialInquiries,s as initialPaymentEntries,t as initialProperties,l as initialPropertyFiles,r as initialSellers,o as initialTransactions};

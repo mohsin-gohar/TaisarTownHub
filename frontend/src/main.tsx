@@ -1,15 +1,10 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
-import { ClerkFeatureProvider } from './auth/ClerkAuth';
 import { registerWebMcpTools } from './agent/webmcp';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(
-  <ClerkFeatureProvider>
-    <App />
-  </ClerkFeatureProvider>
-);
+createRoot(document.getElementById('root')!).render(<App />);
 
 // Publish read-only public tools to in-browser agents where WebMCP exists.
 registerWebMcpTools();
