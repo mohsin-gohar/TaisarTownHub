@@ -14,6 +14,7 @@ import { PresentationBar } from './components/presentation/PresentationBar';
 import { ClerkFeatureProvider } from './auth/ClerkAuth';
 import { ClerkSessionBridge } from './auth/ClerkSessionBridge';
 import { ClerkUserButton } from './auth/ClerkAuthScreen';
+import { CLERK_INTEGRATION_ACTIVE } from './config/clerk';
 import { APP_MODE } from './config/appMode';
 import { stripBase, withBase } from './config/basePath';
 
@@ -620,7 +621,7 @@ const MainAppContent: React.FC = () => {
                     <ul className="space-y-2 text-sm text-slate-300">
                       <li className="flex items-center gap-2"><Building2 className="w-3.5 h-3.5 text-[#E7C878]" />Phase 1: Possession-ready sectors (70-D, 71, 72, 50, 30-A, 40)</li>
                       <li className="flex items-center gap-2"><Building2 className="w-3.5 h-3.5 text-[#E7C878]" />Phase 2: Developing avenues (63, 64, 65, 77, 78)</li>
-                      <li className="flex items-center gap-2"><Building2 className="w-3.5 h-3.5 text-[#E7C878]" />Phase 3: Upcoming expansions (84, 85, 88)</li>
+                      <li className="flex items-center gap-2"><Building2 className="w-3.5 h-3.5 text-[#E7C878]" />Phase 3: Upcoming expansions (84, 85)</li>
                     </ul>
                   </div>
                   <div>
@@ -818,6 +819,7 @@ const AuthFlowGate: React.FC = () => {
     return (
       <ErrorBoundary>
         <AppProvider>
+          {CLERK_INTEGRATION_ACTIVE && <ClerkSessionBridge />}
           <MainAppContent />
         </AppProvider>
       </ErrorBoundary>
@@ -843,7 +845,6 @@ const AuthFlowGate: React.FC = () => {
 export default function App() {
   return (
     <ClerkFeatureProvider>
-      <ClerkSessionBridge />
       <AuthFlowGate />
     </ClerkFeatureProvider>
   );

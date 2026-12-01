@@ -1,61 +1,22 @@
-# Security Audit
+﻿# Security Audit
 
-## Authentication & Authorization
+**Date:** 2026-12-01  
+**Status:** **PARTIAL - NOT PENETRATION TESTED**
 
-### Sanctum (Primary)
-- Token-based authentication with `auth:sanctum` middleware
-- Token expiration: 1440 minutes (24 hours)
-- Token prefix: `tth_` (configurable)
-- MFA enforcement via `EnsureMfaVerified` middleware
-- Rate limiting: 10/min auth attempts per IP
+## Verified/Observed
+- `.env` is gitignored; no secrets printed in report.
+- Auth routes throttled; MFA middleware present; password reset/email verification routes exist.
+- `AuthenticateClerkOrSanctum` rejects invalid Clerk tokens and blocked users; webhook signature verification/idempotency logic present.
+- AgencyContext appended globally to API middleware; tenant isolation tests exist in backend suite (not fully re-run).
+- File upload/document routes present; ClamAV/malware env config present in .env.example/phpunit disables malware scan for hermetic tests.
+- Backup script `scripts/backup.sh` has no obvious literal `\n` syntax issue in inspected head; syntax/drill not fully executed here.
+- CI includes composer audit, npm audit, route/config cache checks.
 
-### Clerk (Additive, Disabled by Default)
-- JWT verification with JWKS caching
-- Issuer, audience (azp), expiration, clock-skew validation
-- No auto-merge by email
-- No privilege escalation on sign-up
-- Production guard: `CLERK_ALLOW_PRODUCTION=false`
-- Webhook signature verification (Svix)
+## Not verified in this pass
+- Full OWASP-style pentest, SSRF/exfiltration, dependency CVE remediation completeness, webhook signature replay across all providers, IDOR across all resources, file download authz across all endpoints, rate-limit effectiveness, secrets scanning across history.
+- Docker/CI full run, backup restore drill, browser XSS/CSP behavior.
 
-## Tenant Isolation
-
-- AgencyContext middleware resolves tenant from user's OWN memberships
-- `agency_id` set from trusted source, never from request body
-- Cross-tenant access denied by default
-- 30+ tenant isolation tests
-
-## RBAC
-
-- Role-based permissions with `hasPermission()` checks
-- Super Admin from database role assignment only
-- MFA required for privileged roles
-- Backend authorization enforced server-side
-
-## File Security
-
-- Private documents outside public web root
-- AES-256-GCM at-rest encryption for vault
-- Malware scanning (ClamAV) with fail-closed in production
-- Signed/authenticated download flows
-- Cross-tenant file isolation
-
-## CORS
-
-- Exact origin allowlist (no wildcard)
-- Credentials supported
-- Preflight handling
-
-## General Security
-
-- SQL injection: parameterized queries via Eloquent
-- XSS: output escaping in frontend
-- CSRF: token-based API (no CSRF for API routes)
-- Rate limiting: per-IP and per-user
-- Password hashing: bcrypt with 12 rounds
-- Secrets: gitignored .env files
-
-## Known Limitations
-
-1. Shared hosting: no ClamAV, no SMTP, no long-running workers
-2. Malware scanning fail-closed disabled on shared hosting
-3. Email uses log driver on shared hosting
+## Findings
+- **P1:** Clerk not applied to normal routes; potential product gap, not direct exploit by itself.
+- **P2:** Payment integration activation/business rule discrepancy requires confirmation.
+- **P2:** 100% code review not completed.

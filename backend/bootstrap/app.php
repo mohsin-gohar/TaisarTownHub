@@ -13,7 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Hostinger serves the front controller from /api/index.php, so the
         // web server path already carries the /api prefix. Registering the
         // routes without a second prefix keeps /api/health working.
-        apiPrefix: '',
+        // Tests and local direct-PHP-server runs may set APP_API_PREFIX=api so
+        // /api/... routes match without a webserver rewrite.
+        apiPrefix: env('APP_API_PREFIX', ''),
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->throttleApi();
@@ -27,6 +29,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append([\App\Http\Middleware\SecurityHeaders::class]);
         // Resolve the acting agency from the authenticated user's OWN
         // memberships (never from request bodies) for every API request.
+        // Priority ensures auth middleware runs before AgencyContext.
+        $middleware->priority([
+            \Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests::class,
+            \Illuminate\Cookie\Middleware\EncryptCookies::class,
+            \Illuminate\Session\Middleware\StartSession::class,
+            \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+            \App\Http\Middleware\AgencyContext::class,
+            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+        ]);
         $middleware->api(append: [\App\Http\Middleware\AgencyContext::class]);
         // Token-only API: never redirect unauthenticated guests to a named
         // 'login' web route (Laravel's default calls route('login') inside the

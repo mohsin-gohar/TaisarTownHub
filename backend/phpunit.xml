@@ -22,6 +22,8 @@
         <env name="APP_DEBUG" value="false" force="true"/>
         <env name="APP_KEY" value="base64:FCkLXSSnmmfbGJwJic1ie3qcv8XYDzm78f9Ax91nIGM="/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <!-- Tests call /api/... directly; production Hostinger uses webserver /api prefix. -->
+        <env name="APP_API_PREFIX" value="api"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>

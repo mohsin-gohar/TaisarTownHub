@@ -1,63 +1,21 @@
-# Test Evidence
+﻿# Test Evidence
 
-## Commands Run
+**Date:** 2026-12-01  
+**Branch:** `repair/complete-audit-20261201` @ `f5336e5016136df853fc31aab6299019f4419bef`
 
-### PHP Lint (all changed backend files)
-```
-php -l backend/config/clerk.php
-php -l backend/database/migrations/2026_12_01_000002_add_clerk_identity_foundation.php
-php -l backend/database/migrations/2026_12_01_000003_create_clerk_webhook_events_table.php
-php -l backend/app/Models/ClerkIdentityLink.php
-php -l backend/app/Support/ClerkJwtVerifier.php
-php -l backend/app/Support/ClerkIdentityResolver.php
-php -l backend/app/Support/ClerkWebhookVerifier.php
-php -l backend/app/Http/Controllers/Api/ClerkWebhookController.php
-php -l backend/app/Http/Middleware/AuthenticateClerkOrSanctum.php
-php -l backend/app/Models/User.php
-php -l backend/app/Http/Controllers/Api/AuthController.php
-php -l backend/app/Http/Middleware/EnsureMfaVerified.php
-php -l backend/app/Support/MfaVerification.php
-php -l backend/app/Providers/AppServiceProvider.php
-php -l backend/routes/api_definitions.php
-php -l backend/bootstrap/app.php
-```
-**Result:** All files pass (no syntax errors detected)
+| Scope | Command | Result | Passed | Failed | Skipped | Notes |
+|---|---|---:|---:|---:|---:|---|
+| Frontend lint | `cd frontend && npm run lint` | PASS | n/a | 0 | 0 | `tsc --noEmit` |
+| Frontend tests | `cd frontend && npm run test` | PASS | 177 | 0 | 0 | 10 suites, includes `privacyPolicy.test.ts` |
+| Frontend build/prerender | `cd frontend && npm run build` | PASS | n/a | 0 | 0 | Vite build + prerender:seo; privacy-policy pages generated; sitemap 11 URLs |
+| Backend targeted (after fix) | `cd backend && php artisan test --filter=AdminStaffSubscriptionTest` | PASS | 21 | 0 | 0 | 136 assertions |
+| Backend full suite | `cd backend && php artisan test` | **PASS** | 525 | 0 | 0 | 5711 assertions, Duration 178.09s. Ran after APP_API_PREFIX routing fix on disposable/local MySQL test DB configured by environment. |
+| Backend route list | `cd backend && php artisan route:list --json` | PASS | n/a | 0 | 0 | Used for API route inspection |
+| Playwright/E2E Chromium | not run | NOT RUN | - | - | - | No browser automation executed in this pass |
+| Playwright Firefox/WebKit | not run | NOT RUN | - | - | - | Not executed |
+| Docker CI/build/health | not run | NOT RUN | - | - | - | Not executed |
+| Backup/restore drill | not run | NOT RUN | - | - | - | Not executed |
+| MySQL CI workflow | not run locally | NOT RUN | - | - | - | CI workflow exists; not executed in this CLI pass |
 
-### Bash Syntax Check
-```
-bash -n scripts/backup.sh
-```
-**Result:** Could not run (no bash on Windows). Script was manually verified.
-
-### TypeScript Check
-```
-cd frontend && npx tsc --noEmit
-```
-**Result:** Clerk module resolution errors (npm install needed for @clerk packages). Fixed import paths.
-
-### Frontend Build
-```
-cd frontend && npm run verify
-```
-**Result:** Not yet run (pending npm install)
-
-### Backend Tests
-```
-cd backend && php artisan test
-```
-**Result:** Not yet run (requires MySQL connection)
-
-### Docker CI
-```
-docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d
-```
-**Result:** Not yet run (requires Docker)
-
-## Tests That Need Running After npm install
-
-1. `cd frontend && npm install` — install Clerk packages
-2. `cd frontend && npx tsc --noEmit` — TypeScript check
-3. `cd frontend && npm run verify` — lint + tests + build + bundle check
-4. `cd frontend && npx playwright test` — E2E tests
-5. `cd backend && php artisan test` — backend tests (requires MySQL)
-6. `cd backend && php artisan config:cache && php artisan route:cache` — cache validation
+## Repair affecting tests
+- Added `APP_API_PREFIX` env in `backend/phpunit.xml` (`api`) and made `backend/bootstrap/app.php` read `env('APP_API_PREFIX', '')`. This aligns direct Laravel test HTTP calls (`/api/...`) with Hostinger apiPrefix='' deployment strategy. Regression verified by AdminStaffSubscriptionTest passing.

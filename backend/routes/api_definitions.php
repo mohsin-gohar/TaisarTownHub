@@ -125,7 +125,7 @@ Route::post('inquiries', [InquiryController::class, 'store'])->middleware('throt
 | acting agency from the user's OWN memberships on each request.
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureMfaVerified::class])->group(function () {
+Route::middleware([\App\Http\Middleware\AuthenticateClerkOrSanctum::class, \App\Http\Middleware\EnsureMfaVerified::class])->group(function () {
 
     /* ---------- Auth ---------- */
     Route::get('/auth/me', [AuthController::class, 'me']);
@@ -143,138 +143,138 @@ Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureMfaVerified::class
     Route::get('/auth/login-history', [AuthController::class, 'loginHistory']);
 
     /* ---------- Legacy workspace sync (hardened) ---------- */
-    Route::get('/workspace', [WorkspaceController::class, 'show'])->middleware('auth:sanctum');
-    Route::put('/workspace', [WorkspaceController::class, 'save'])->middleware('auth:sanctum');
+    Route::get('/workspace', [WorkspaceController::class, 'show']);
+    Route::put('/workspace', [WorkspaceController::class, 'save']);
 
     /* ---------- Agency profile ---------- */
     Route::get('/agency/profile', [AgencyController::class, 'current']);
     Route::match(['put', 'patch'], '/agency/profile', [AgencyController::class, 'updateCurrent']);
 
     /* ---------- Agency staff, invitations & roles (auth required) ---------- */
-    Route::get('/agency/members', [AgencyStaffController::class, 'members'])->middleware('auth:sanctum');
-    Route::post('/agency/members/invite', [AgencyStaffController::class, 'invite'])->middleware('auth:sanctum');
-    Route::match(['put', 'patch'], '/agency/members/{id}', [AgencyStaffController::class, 'updateMember'])->middleware('auth:sanctum');
-    Route::delete('/agency/members/{id}', [AgencyStaffController::class, 'removeMember'])->middleware('auth:sanctum');
-    Route::get('/agency/invitations', [AgencyStaffController::class, 'invitations'])->middleware('auth:sanctum');
-    Route::delete('/agency/invitations/{id}', [AgencyStaffController::class, 'revokeInvitation'])->middleware('auth:sanctum');
-    Route::get('/agency/roles', [AgencyStaffController::class, 'roles'])->middleware('auth:sanctum');
-    Route::post('/agency/roles', [AgencyStaffController::class, 'storeRole'])->middleware('auth:sanctum');
-    Route::match(['put', 'patch'], '/agency/roles/{id}', [AgencyStaffController::class, 'updateRole'])->middleware('auth:sanctum');
-    Route::delete('/agency/roles/{id}', [AgencyStaffController::class, 'destroyRole'])->middleware('auth:sanctum');
+    Route::get('/agency/members', [AgencyStaffController::class, 'members']);
+    Route::post('/agency/members/invite', [AgencyStaffController::class, 'invite']);
+    Route::match(['put', 'patch'], '/agency/members/{id}', [AgencyStaffController::class, 'updateMember']);
+    Route::delete('/agency/members/{id}', [AgencyStaffController::class, 'removeMember']);
+    Route::get('/agency/invitations', [AgencyStaffController::class, 'invitations']);
+    Route::delete('/agency/invitations/{id}', [AgencyStaffController::class, 'revokeInvitation']);
+    Route::get('/agency/roles', [AgencyStaffController::class, 'roles']);
+    Route::post('/agency/roles', [AgencyStaffController::class, 'storeRole']);
+    Route::match(['put', 'patch'], '/agency/roles/{id}', [AgencyStaffController::class, 'updateRole']);
+    Route::delete('/agency/roles/{id}', [AgencyStaffController::class, 'destroyRole']);
 
     /* ---------- Property lifecycle (auth required) ---------- */
-    Route::post('properties', [PropertyController::class, 'store'])->middleware('auth:sanctum');
-    Route::match(['put', 'patch'], 'properties/{id}', [PropertyController::class, 'update'])->middleware('auth:sanctum');
-    Route::delete('properties/{id}', [PropertyController::class, 'destroy'])->middleware('auth:sanctum');
-    Route::post('properties/{id}/submit', [PropertyController::class, 'submit'])->middleware('auth:sanctum');
-    Route::post('properties/{id}/approve', [PropertyController::class, 'approve'])->middleware('auth:sanctum');
-    Route::post('properties/{id}/reject', [PropertyController::class, 'reject'])->middleware('auth:sanctum');
-    Route::post('properties/{id}/feature', [PropertyController::class, 'feature'])->middleware('auth:sanctum');
-    Route::post('properties/{id}/visibility', [PropertyController::class, 'setMarketplaceVisibility'])->middleware('auth:sanctum');
-    Route::get('/moderation/queue', [PropertyController::class, 'moderationQueue'])->middleware('auth:sanctum');
+    Route::post('properties', [PropertyController::class, 'store']);
+    Route::match(['put', 'patch'], 'properties/{id}', [PropertyController::class, 'update']);
+    Route::delete('properties/{id}', [PropertyController::class, 'destroy']);
+    Route::post('properties/{id}/submit', [PropertyController::class, 'submit']);
+    Route::post('properties/{id}/approve', [PropertyController::class, 'approve']);
+    Route::post('properties/{id}/reject', [PropertyController::class, 'reject']);
+    Route::post('properties/{id}/feature', [PropertyController::class, 'feature']);
+    Route::post('properties/{id}/visibility', [PropertyController::class, 'setMarketplaceVisibility']);
+    Route::get('/moderation/queue', [PropertyController::class, 'moderationQueue']);
 
     /* ---------- Dealers (legacy CRUD, auth required) ---------- */
-    Route::post('dealers', [DealerController::class, 'store'])->middleware('auth:sanctum');
-    Route::match(['put', 'patch'], 'dealers/{id}', [DealerController::class, 'update'])->middleware('auth:sanctum');
-    Route::delete('dealers/{id}', [DealerController::class, 'destroy'])->middleware('auth:sanctum');
+    Route::post('dealers', [DealerController::class, 'store']);
+    Route::match(['put', 'patch'], 'dealers/{id}', [DealerController::class, 'update']);
+    Route::delete('dealers/{id}', [DealerController::class, 'destroy']);
 
     /* ---------- Dealer files & sales attribution (auth required) ---------- */
-    Route::get('dealer-files', [DealerFilesController::class, 'index'])->middleware('auth:sanctum');
-    Route::post('dealer-files', [DealerFilesController::class, 'store'])->middleware('auth:sanctum');
-    Route::post('dealer-files/{id}/sell', [DealerFilesController::class, 'sell'])->middleware('auth:sanctum');
-    Route::get('dealers/{dealerId}/sales-report', [DealerFilesController::class, 'salesReport'])->middleware('auth:sanctum');
-    Route::get('sales-report', [DealerFilesController::class, 'allSalesReport'])->middleware('auth:sanctum');
+    Route::get('dealer-files', [DealerFilesController::class, 'index']);
+    Route::post('dealer-files', [DealerFilesController::class, 'store']);
+    Route::post('dealer-files/{id}/sell', [DealerFilesController::class, 'sell']);
+    Route::get('dealers/{dealerId}/sales-report', [DealerFilesController::class, 'salesReport']);
+    Route::get('sales-report', [DealerFilesController::class, 'allSalesReport']);
 
     /* ---------- Video engagement (auth required — no impersonation) ---------- */
-    Route::post('videos', [AgencyVideoController::class, 'store'])->middleware('auth:sanctum', 'throttle:10,1');
-    Route::post('videos/{id}/like', [AgencyVideoController::class, 'like'])->middleware('auth:sanctum', 'throttle:30,1');
-    Route::post('videos/{id}/comments', [AgencyVideoController::class, 'comment'])->middleware('auth:sanctum', 'throttle:10,1');
+    Route::post('videos', [AgencyVideoController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('videos/{id}/like', [AgencyVideoController::class, 'like'])->middleware('throttle:30,1');
+    Route::post('videos/{id}/comments', [AgencyVideoController::class, 'comment'])->middleware('throttle:10,1');
 
     /* ---------- Legacy inquiries (auth required) ---------- */
-    Route::get('inquiries', [InquiryController::class, 'index'])->middleware('auth:sanctum');
-    Route::patch('inquiries/{id}/status', [InquiryController::class, 'updateStatus'])->middleware('auth:sanctum');
-    Route::patch('inquiries/{id}/notes', [InquiryController::class, 'updateNotes'])->middleware('auth:sanctum');
-    Route::delete('inquiries/{id}', [InquiryController::class, 'destroy'])->middleware('auth:sanctum');
+    Route::get('inquiries', [InquiryController::class, 'index']);
+    Route::patch('inquiries/{id}/status', [InquiryController::class, 'updateStatus']);
+    Route::patch('inquiries/{id}/notes', [InquiryController::class, 'updateNotes']);
+    Route::delete('inquiries/{id}', [InquiryController::class, 'destroy']);
 
     /* ---------- CRM pipeline (agency leads, auth required) ---------- */
-    Route::get('/agency/leads', [LeadController::class, 'index'])->middleware('auth:sanctum');
-    Route::get('/agency/leads/export', [LeadController::class, 'export'])->middleware('auth:sanctum');
-    Route::post('/agency/leads', [LeadController::class, 'store'])->middleware('auth:sanctum');
-    Route::get('/agency/leads/{id}', [LeadController::class, 'show'])->middleware('auth:sanctum');
-    Route::match(['put', 'patch'], '/agency/leads/{id}', [LeadController::class, 'update'])->middleware('auth:sanctum');
-    Route::post('/agency/leads/{id}/assign', [LeadController::class, 'assign'])->middleware('auth:sanctum');
-    Route::post('/agency/leads/{id}/activities', [LeadController::class, 'storeActivity'])->middleware('auth:sanctum');
-    Route::delete('/agency/leads/{id}', [LeadController::class, 'destroy'])->middleware('auth:sanctum');
+    Route::get('/agency/leads', [LeadController::class, 'index']);
+    Route::get('/agency/leads/export', [LeadController::class, 'export']);
+    Route::post('/agency/leads', [LeadController::class, 'store']);
+    Route::get('/agency/leads/{id}', [LeadController::class, 'show']);
+    Route::match(['put', 'patch'], '/agency/leads/{id}', [LeadController::class, 'update']);
+    Route::post('/agency/leads/{id}/assign', [LeadController::class, 'assign']);
+    Route::post('/agency/leads/{id}/activities', [LeadController::class, 'storeActivity']);
+    Route::delete('/agency/leads/{id}', [LeadController::class, 'destroy']);
 
     /* ---------- Document vault (private disk streaming, auth required) ---------- */
-    Route::get('/agency/documents', [DocumentController::class, 'index'])->middleware('auth:sanctum');
+    Route::get('/agency/documents', [DocumentController::class, 'index']);
     // Upload endpoints get their own limiter so bulk-abusive clients cannot
     // ride the general 60/min API budget (per-file limits still apply).
-    Route::post('/agency/documents', [DocumentController::class, 'store'])->middleware('auth:sanctum', 'throttle:20,1');
-    Route::match(['put', 'patch'], '/agency/documents/{id}', [DocumentController::class, 'update'])->middleware('auth:sanctum');
-    Route::delete('/agency/documents/{id}', [DocumentController::class, 'destroy'])->middleware('auth:sanctum');
-    Route::post('/agency/documents/{id}/versions', [DocumentController::class, 'storeVersion'])->middleware('auth:sanctum', 'throttle:20,1');
-    Route::get('/agency/documents/{id}/versions', [DocumentController::class, 'versions'])->middleware('auth:sanctum');
-    Route::get('/agency/documents/{id}/download', [DocumentController::class, 'download'])->middleware('auth:sanctum');
-    Route::get('/agency/documents/{id}/preview', [DocumentController::class, 'preview'])->middleware('auth:sanctum');
-    Route::get('/agency/documents/{id}/shares', [DocumentController::class, 'sharesIndex'])->middleware('auth:sanctum');
-    Route::post('/agency/documents/{id}/shares', [DocumentController::class, 'sharesStore'])->middleware('auth:sanctum');
-    Route::delete('/agency/documents/{id}/shares/{shareId}', [DocumentController::class, 'sharesRevoke'])->middleware('auth:sanctum');
-    Route::post('/agency/documents/{id}/restore', [DocumentController::class, 'restore'])->middleware('auth:sanctum');
-    Route::delete('/agency/documents/{id}/permanent', [DocumentController::class, 'forceDestroy'])->middleware('auth:sanctum');
-    Route::get('/agency/documents/{id}/access-logs', [DocumentController::class, 'accessLogs'])->middleware('auth:sanctum');
+    Route::post('/agency/documents', [DocumentController::class, 'store'])->middleware('throttle:20,1');
+    Route::match(['put', 'patch'], '/agency/documents/{id}', [DocumentController::class, 'update']);
+    Route::delete('/agency/documents/{id}', [DocumentController::class, 'destroy']);
+    Route::post('/agency/documents/{id}/versions', [DocumentController::class, 'storeVersion'])->middleware('throttle:20,1');
+    Route::get('/agency/documents/{id}/versions', [DocumentController::class, 'versions']);
+    Route::get('/agency/documents/{id}/download', [DocumentController::class, 'download']);
+    Route::get('/agency/documents/{id}/preview', [DocumentController::class, 'preview']);
+    Route::get('/agency/documents/{id}/shares', [DocumentController::class, 'sharesIndex']);
+    Route::post('/agency/documents/{id}/shares', [DocumentController::class, 'sharesStore']);
+    Route::delete('/agency/documents/{id}/shares/{shareId}', [DocumentController::class, 'sharesRevoke']);
+    Route::post('/agency/documents/{id}/restore', [DocumentController::class, 'restore']);
+    Route::delete('/agency/documents/{id}/permanent', [DocumentController::class, 'forceDestroy']);
+    Route::get('/agency/documents/{id}/access-logs', [DocumentController::class, 'accessLogs']);
     // Scan lifecycle: quarantine visibility + rescan + storage usage.
-    Route::get('/agency/documents-quarantine', [DocumentController::class, 'quarantineIndex'])->middleware('auth:sanctum');
-    Route::post('/agency/documents/{id}/rescan', [DocumentController::class, 'rescan'])->middleware('auth:sanctum');
-    Route::get('/agency/documents/storage-usage', [DocumentController::class, 'usage'])->middleware('auth:sanctum');
-    Route::get('/agency/documents-activity', [DocumentController::class, 'activity'])->middleware('auth:sanctum');
-    Route::get('/agency/document-folders', [DocumentController::class, 'folders'])->middleware('auth:sanctum');
-    Route::post('/agency/document-folders', [DocumentController::class, 'storeFolder'])->middleware('auth:sanctum');
-    Route::delete('/agency/document-folders/{id}', [DocumentController::class, 'destroyFolder'])->middleware('auth:sanctum');
+    Route::get('/agency/documents-quarantine', [DocumentController::class, 'quarantineIndex']);
+    Route::post('/agency/documents/{id}/rescan', [DocumentController::class, 'rescan']);
+    Route::get('/agency/documents/storage-usage', [DocumentController::class, 'usage']);
+    Route::get('/agency/documents-activity', [DocumentController::class, 'activity']);
+    Route::get('/agency/document-folders', [DocumentController::class, 'folders']);
+    Route::post('/agency/document-folders', [DocumentController::class, 'storeFolder']);
+    Route::delete('/agency/document-folders/{id}', [DocumentController::class, 'destroyFolder']);
 
     /* ---------- Media studio (auth required) ---------- */
-    Route::get('/agency/media', [MediaController::class, 'index'])->middleware('auth:sanctum');
-    Route::post('/agency/media', [MediaController::class, 'store'])->middleware('auth:sanctum', 'throttle:20,1');
-    Route::match(['put', 'patch'], '/agency/media/{id}', [MediaController::class, 'update'])->middleware('auth:sanctum');
-    Route::delete('/agency/media/{id}', [MediaController::class, 'destroy'])->middleware('auth:sanctum');
-    Route::post('/agency/media/{id}/sell', [MediaController::class, 'sell'])->middleware('auth:sanctum');
-    Route::get('/agency/media/{id}/file', [MediaController::class, 'file'])->middleware('auth:sanctum');
+    Route::get('/agency/media', [MediaController::class, 'index']);
+    Route::post('/agency/media', [MediaController::class, 'store'])->middleware('throttle:20,1');
+    Route::match(['put', 'patch'], '/agency/media/{id}', [MediaController::class, 'update']);
+    Route::delete('/agency/media/{id}', [MediaController::class, 'destroy']);
+    Route::post('/agency/media/{id}/sell', [MediaController::class, 'sell']);
+    Route::get('/agency/media/{id}/file', [MediaController::class, 'file']);
 
     /* ---------- Finance: deals, payments, schedules, commissions (auth required) ---------- */
-    Route::get('/agency/transactions', [FinanceController::class, 'index'])->middleware('auth:sanctum');
-    Route::post('/agency/transactions', [FinanceController::class, 'store'])->middleware('auth:sanctum');
-    Route::get('/agency/transactions/{id}', [FinanceController::class, 'show'])->middleware('auth:sanctum');
-    Route::match(['put', 'patch'], '/agency/transactions/{id}', [FinanceController::class, 'update'])->middleware('auth:sanctum');
-    Route::post('/agency/transactions/{id}/void', [FinanceController::class, 'void'])->middleware('auth:sanctum');
-    Route::post('/agency/transactions/{id}/approve', [FinanceController::class, 'approve'])->middleware('auth:sanctum');
-    Route::get('/agency/transactions/{id}/payments', [FinanceController::class, 'payments'])->middleware('auth:sanctum');
-    Route::post('/agency/transactions/{id}/payments', [FinanceController::class, 'storePayment'])->middleware('auth:sanctum');
-    Route::post('/agency/transactions/{id}/schedules', [FinanceController::class, 'storeSchedules'])->middleware('auth:sanctum');
-    Route::post('/agency/transactions/{id}/commissions', [FinanceController::class, 'storeCommission'])->middleware('auth:sanctum');
-    Route::delete('/agency/payments/{id}', [FinanceController::class, 'destroyPayment'])->middleware('auth:sanctum');
-    Route::get('/agency/commissions', [FinanceController::class, 'commissions'])->middleware('auth:sanctum');
-    Route::match(['put', 'patch'], '/agency/commissions/{id}', [FinanceController::class, 'updateCommission'])->middleware('auth:sanctum');
+    Route::get('/agency/transactions', [FinanceController::class, 'index']);
+    Route::post('/agency/transactions', [FinanceController::class, 'store']);
+    Route::get('/agency/transactions/{id}', [FinanceController::class, 'show']);
+    Route::match(['put', 'patch'], '/agency/transactions/{id}', [FinanceController::class, 'update']);
+    Route::post('/agency/transactions/{id}/void', [FinanceController::class, 'void']);
+    Route::post('/agency/transactions/{id}/approve', [FinanceController::class, 'approve']);
+    Route::get('/agency/transactions/{id}/payments', [FinanceController::class, 'payments']);
+    Route::post('/agency/transactions/{id}/payments', [FinanceController::class, 'storePayment']);
+    Route::post('/agency/transactions/{id}/schedules', [FinanceController::class, 'storeSchedules']);
+    Route::post('/agency/transactions/{id}/commissions', [FinanceController::class, 'storeCommission']);
+    Route::delete('/agency/payments/{id}', [FinanceController::class, 'destroyPayment']);
+    Route::get('/agency/commissions', [FinanceController::class, 'commissions']);
+    Route::match(['put', 'patch'], '/agency/commissions/{id}', [FinanceController::class, 'updateCommission']);
 
     /* ---------- Legacy transactions (auth required) ---------- */
-    Route::get('transactions', [TransactionController::class, 'index'])->middleware('auth:sanctum');
-    Route::post('transactions', [TransactionController::class, 'store'])->middleware('auth:sanctum');
+    Route::get('transactions', [TransactionController::class, 'index']);
+    Route::post('transactions', [TransactionController::class, 'store']);
 
     /* ---------- Notifications (auth required) ---------- */
-    Route::get('/notifications', [NotificationController::class, 'index'])->middleware('auth:sanctum');
-    Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount'])->middleware('auth:sanctum');
-    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->middleware('auth:sanctum');
-    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->middleware('auth:sanctum');
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead']);
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead']);
 
     /* ---------- Favorites (per-account, auth required) ---------- */
-    Route::get('/favorites', [FavoriteController::class, 'index'])->middleware('auth:sanctum');
-    Route::post('/favorites/{propertyId}', [FavoriteController::class, 'toggle'])->middleware('auth:sanctum');
-    Route::delete('/favorites/{propertyId}', [FavoriteController::class, 'destroy'])->middleware('auth:sanctum');
+    Route::get('/favorites', [FavoriteController::class, 'index']);
+    Route::post('/favorites/{propertyId}', [FavoriteController::class, 'toggle']);
+    Route::delete('/favorites/{propertyId}', [FavoriteController::class, 'destroy']);
 
     /* ---------- Saved searches + email alerts (per-account) ---------- */
-    Route::get('/saved-searches', [SavedSearchController::class, 'index'])->middleware('auth:sanctum');
-    Route::post('/saved-searches', [SavedSearchController::class, 'store'])->middleware('auth:sanctum', 'throttle:30,1');
-    Route::match(['put', 'patch'], '/saved-searches/{id}', [SavedSearchController::class, 'update'])->middleware('auth:sanctum', 'throttle:30,1');
-    Route::delete('/saved-searches/{id}', [SavedSearchController::class, 'destroy'])->middleware('auth:sanctum');
+    Route::get('/saved-searches', [SavedSearchController::class, 'index']);
+    Route::post('/saved-searches', [SavedSearchController::class, 'store'])->middleware('throttle:30,1');
+    Route::match(['put', 'patch'], '/saved-searches/{id}', [SavedSearchController::class, 'update'])->middleware('throttle:30,1');
+    Route::delete('/saved-searches/{id}', [SavedSearchController::class, 'destroy']);
 
     /* ---------- Locations & categories (reads public above) ---------- */
     Route::get('/locations/admin', [LocationController::class, 'adminIndex']);
@@ -284,89 +284,89 @@ Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureMfaVerified::class
     Route::post('/locations/categories', [LocationController::class, 'storeCategory']);
 
     /* ---------- Subscriptions (agency view, auth required) ---------- */
-    Route::get('/agency/subscription', [SubscriptionController::class, 'current'])->middleware('auth:sanctum');
-    Route::get('/agency/subscription/invoices', [SubscriptionController::class, 'invoices'])->middleware('auth:sanctum');
+    Route::get('/agency/subscription', [SubscriptionController::class, 'current']);
+    Route::get('/agency/subscription/invoices', [SubscriptionController::class, 'invoices']);
 
     /* ---------- Agency expenses (auth required) ---------- */
-    Route::get('/agency/expenses', [FinanceController::class, 'expensesIndex'])->middleware('auth:sanctum');
-    Route::post('/agency/expenses', [FinanceController::class, 'expensesStore'])->middleware('auth:sanctum');
-    Route::delete('/agency/expenses/{id}', [FinanceController::class, 'expensesDestroy'])->middleware('auth:sanctum');
+    Route::get('/agency/expenses', [FinanceController::class, 'expensesIndex']);
+    Route::post('/agency/expenses', [FinanceController::class, 'expensesStore']);
+    Route::delete('/agency/expenses/{id}', [FinanceController::class, 'expensesDestroy']);
 
     /* ---------- Agency financial report (date-filtered, auth required) ---------- */
-    Route::get('/agency/reports', [FinanceController::class, 'reports'])->middleware('auth:sanctum');
+    Route::get('/agency/reports', [FinanceController::class, 'reports']);
 
     /* ---------- Support desk (self-service, auth required) ---------- */
-    Route::get('/support/tickets', [SupportController::class, 'index'])->middleware('auth:sanctum');
-    Route::post('/support/tickets', [SupportController::class, 'store'])->middleware('auth:sanctum');
-    Route::get('/support/tickets/{id}', [SupportController::class, 'show'])->middleware('auth:sanctum');
-    Route::post('/support/tickets/{id}/messages', [SupportController::class, 'storeMessage'])->middleware('auth:sanctum');
-    Route::post('/support/tickets/{id}/status', [SupportController::class, 'updateStatus'])->middleware('auth:sanctum');
+    Route::get('/support/tickets', [SupportController::class, 'index']);
+    Route::post('/support/tickets', [SupportController::class, 'store']);
+    Route::get('/support/tickets/{id}', [SupportController::class, 'show']);
+    Route::post('/support/tickets/{id}/messages', [SupportController::class, 'storeMessage']);
+    Route::post('/support/tickets/{id}/status', [SupportController::class, 'updateStatus']);
 
     /* ---------- Payments (Stripe / Flutterwave) ---------- */
     // Webhooks are registered in the public section above (gateways have no token).
-    Route::post('/payments/subscription/checkout', [PaymentController::class, 'subscriptionCheckout'])->middleware('auth:sanctum', 'throttle:10,1');
-    Route::get('/payments/flutterwave/verify/{tx_ref}', [PaymentController::class, 'flutterwaveVerify'])->middleware('auth:sanctum', 'throttle:30,1');
+    Route::post('/payments/subscription/checkout', [PaymentController::class, 'subscriptionCheckout'])->middleware('throttle:10,1');
+    Route::get('/payments/flutterwave/verify/{tx_ref}', [PaymentController::class, 'flutterwaveVerify'])->middleware('throttle:30,1');
 
     /* ---------- Admin: dashboard analytics (auth required) ---------- */
-    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->middleware('auth:sanctum');
-    Route::get('/admin/reports', [AdminDashboardController::class, 'reports'])->middleware('auth:sanctum');
+    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index']);
+    Route::get('/admin/reports', [AdminDashboardController::class, 'reports']);
 
     /* ---------- Admin: agencies (auth required) ---------- */
-    Route::get('/admin/agencies', [AdminAgencyController::class, 'index'])->middleware('auth:sanctum');
-    Route::get('/admin/agencies/{id}', [AdminAgencyController::class, 'show'])->middleware('auth:sanctum');
-    Route::match(['put', 'patch'], '/admin/agencies/{id}/verify', [AdminAgencyController::class, 'verify'])->middleware('auth:sanctum');
-    Route::match(['put', 'patch'], '/admin/agencies/{id}/status', [AdminAgencyController::class, 'status'])->middleware('auth:sanctum');
-    Route::get('/admin/plans', [AdminAgencyController::class, 'plans'])->middleware('auth:sanctum');
-    Route::post('/admin/plans', [AdminAgencyController::class, 'storePlan'])->middleware('auth:sanctum');
-    Route::match(['put', 'patch'], '/admin/plans/{id}', [AdminAgencyController::class, 'updatePlan'])->middleware('auth:sanctum');
-    Route::put('/admin/agencies/{id}/subscription', [AdminAgencyController::class, 'assignSubscription'])->middleware('auth:sanctum');
+    Route::get('/admin/agencies', [AdminAgencyController::class, 'index']);
+    Route::get('/admin/agencies/{id}', [AdminAgencyController::class, 'show']);
+    Route::match(['put', 'patch'], '/admin/agencies/{id}/verify', [AdminAgencyController::class, 'verify']);
+    Route::match(['put', 'patch'], '/admin/agencies/{id}/status', [AdminAgencyController::class, 'status']);
+    Route::get('/admin/plans', [AdminAgencyController::class, 'plans']);
+    Route::post('/admin/plans', [AdminAgencyController::class, 'storePlan']);
+    Route::match(['put', 'patch'], '/admin/plans/{id}', [AdminAgencyController::class, 'updatePlan']);
+    Route::put('/admin/agencies/{id}/subscription', [AdminAgencyController::class, 'assignSubscription']);
 
     /* ---------- Admin: featured-agency placements (auth required) ---------- */
     // Static segments are registered before the `{id}` route.
-    Route::get('/admin/featured-agencies', [AdminFeaturedAgencyController::class, 'index'])->middleware('auth:sanctum');
-    Route::post('/admin/featured-agencies', [AdminFeaturedAgencyController::class, 'store'])->middleware('auth:sanctum');
-    Route::put('/admin/featured-agencies/order', [AdminFeaturedAgencyController::class, 'reorder'])->middleware('auth:sanctum');
-    Route::put('/admin/featured-agencies/settings', [AdminFeaturedAgencyController::class, 'updateSettings'])->middleware('auth:sanctum');
-    Route::post('/admin/featured-agencies/packages', [AdminFeaturedAgencyController::class, 'storePackage'])->middleware('auth:sanctum');
-    Route::put('/admin/featured-agencies/packages/{id}', [AdminFeaturedAgencyController::class, 'updatePackage'])->middleware('auth:sanctum');
-    Route::match(['put', 'patch'], '/admin/featured-agencies/{id}', [AdminFeaturedAgencyController::class, 'update'])->middleware('auth:sanctum');
-    Route::post('/admin/featured-agencies/{id}/cancel', [AdminFeaturedAgencyController::class, 'cancel'])->middleware('auth:sanctum');
+    Route::get('/admin/featured-agencies', [AdminFeaturedAgencyController::class, 'index']);
+    Route::post('/admin/featured-agencies', [AdminFeaturedAgencyController::class, 'store']);
+    Route::put('/admin/featured-agencies/order', [AdminFeaturedAgencyController::class, 'reorder']);
+    Route::put('/admin/featured-agencies/settings', [AdminFeaturedAgencyController::class, 'updateSettings']);
+    Route::post('/admin/featured-agencies/packages', [AdminFeaturedAgencyController::class, 'storePackage']);
+    Route::put('/admin/featured-agencies/packages/{id}', [AdminFeaturedAgencyController::class, 'updatePackage']);
+    Route::match(['put', 'patch'], '/admin/featured-agencies/{id}', [AdminFeaturedAgencyController::class, 'update']);
+    Route::post('/admin/featured-agencies/{id}/cancel', [AdminFeaturedAgencyController::class, 'cancel']);
 
   /* ---------- Admin: map management (super admin only) ---------- */
-  Route::get('/admin/maps', [MapController::class, 'adminIndex'])->middleware('auth:sanctum');
-  Route::post('/admin/maps', [MapController::class, 'store'])->middleware('auth:sanctum');
-  Route::post('/admin/maps/bulk', [MapController::class, 'bulk'])->middleware('auth:sanctum');
-  Route::put('/admin/maps/reorder', [MapController::class, 'reorder'])->middleware('auth:sanctum');
-  Route::post('/admin/maps/{id}/replace-image', [MapController::class, 'replaceImage'])->middleware('auth:sanctum');
-  Route::post('/admin/maps/{id}/toggle', [MapController::class, 'toggle'])->middleware('auth:sanctum');
-  Route::post('/admin/maps/{id}/feature', [MapController::class, 'feature'])->middleware('auth:sanctum');
-  Route::match(['put', 'patch'], '/admin/maps/{id}', [MapController::class, 'update'])->middleware('auth:sanctum');
-  Route::delete('/admin/maps/{id}', [MapController::class, 'destroy'])->middleware('auth:sanctum');
+  Route::get('/admin/maps', [MapController::class, 'adminIndex']);
+  Route::post('/admin/maps', [MapController::class, 'store']);
+  Route::post('/admin/maps/bulk', [MapController::class, 'bulk']);
+  Route::put('/admin/maps/reorder', [MapController::class, 'reorder']);
+  Route::post('/admin/maps/{id}/replace-image', [MapController::class, 'replaceImage']);
+  Route::post('/admin/maps/{id}/toggle', [MapController::class, 'toggle']);
+  Route::post('/admin/maps/{id}/feature', [MapController::class, 'feature']);
+  Route::match(['put', 'patch'], '/admin/maps/{id}', [MapController::class, 'update']);
+  Route::delete('/admin/maps/{id}', [MapController::class, 'destroy']);
 
     /* ---------- Admin: agency storage oversight (auth required) ---------- */
-    Route::get('/admin/agencies-oversight', [AdminAgencyOversightController::class, 'index'])->middleware('auth:sanctum');
-    Route::get('/admin/agencies-oversight/{id}', [AdminAgencyOversightController::class, 'show'])->middleware('auth:sanctum');
+    Route::get('/admin/agencies-oversight', [AdminAgencyOversightController::class, 'index']);
+    Route::get('/admin/agencies-oversight/{id}', [AdminAgencyOversightController::class, 'show']);
 
     /* ---------- Admin: subscription invoices (auth required) ---------- */
-    Route::get('/admin/subscription-invoices', [AdminAgencyController::class, 'invoicesIndex'])->middleware('auth:sanctum');
-    Route::post('/admin/subscription-invoices', [AdminAgencyController::class, 'invoicesStore'])->middleware('auth:sanctum');
-    Route::post('/admin/subscription-invoices/{id}/verify', [AdminAgencyController::class, 'invoiceVerify'])->middleware('auth:sanctum');
+    Route::get('/admin/subscription-invoices', [AdminAgencyController::class, 'invoicesIndex']);
+    Route::post('/admin/subscription-invoices', [AdminAgencyController::class, 'invoicesStore']);
+    Route::post('/admin/subscription-invoices/{id}/verify', [AdminAgencyController::class, 'invoiceVerify']);
 
     /* ---------- Admin: support desk (auth required) ---------- */
-    Route::get('/admin/support-tickets', [SupportController::class, 'adminIndex'])->middleware('auth:sanctum');
-    Route::get('/admin/support-tickets/assignable-staff', [SupportController::class, 'assignableStaff'])->middleware('auth:sanctum');
-    Route::post('/admin/support-tickets/{id}/assign', [SupportController::class, 'adminAssign'])->middleware('auth:sanctum');
+    Route::get('/admin/support-tickets', [SupportController::class, 'adminIndex']);
+    Route::get('/admin/support-tickets/assignable-staff', [SupportController::class, 'assignableStaff']);
+    Route::post('/admin/support-tickets/{id}/assign', [SupportController::class, 'adminAssign']);
 
     /* ---------- Admin: users & roles (auth required) ---------- */
-    Route::get('/admin/users', [AdminUserController::class, 'index'])->middleware('auth:sanctum');
-    Route::post('/admin/users', [AdminUserController::class, 'store'])->middleware('auth:sanctum');
-    Route::match(['put', 'patch'], '/admin/users/{id}', [AdminUserController::class, 'update'])->middleware('auth:sanctum');
-    Route::post('/admin/users/{id}/unlock', [AdminUserController::class, 'unlock'])->middleware('auth:sanctum');
-    Route::post('/admin/users/{id}/revoke-tokens', [AdminUserController::class, 'revokeTokens'])->middleware('auth:sanctum');
-    Route::get('/admin/roles', [AdminUserController::class, 'roles'])->middleware('auth:sanctum');
+    Route::get('/admin/users', [AdminUserController::class, 'index']);
+    Route::post('/admin/users', [AdminUserController::class, 'store']);
+    Route::match(['put', 'patch'], '/admin/users/{id}', [AdminUserController::class, 'update']);
+    Route::post('/admin/users/{id}/unlock', [AdminUserController::class, 'unlock']);
+    Route::post('/admin/users/{id}/revoke-tokens', [AdminUserController::class, 'revokeTokens']);
+    Route::get('/admin/roles', [AdminUserController::class, 'roles']);
 
     /* ---------- Admin: audit trail & system settings (auth required) ---------- */
-    Route::get('/admin/audit-logs', [AdminSystemController::class, 'auditLogs'])->middleware('auth:sanctum');
-    Route::get('/admin/settings', [AdminSystemController::class, 'settings'])->middleware('auth:sanctum');
-    Route::match(['put', 'patch'], '/admin/settings', [AdminSystemController::class, 'updateSetting'])->middleware('auth:sanctum');
+    Route::get('/admin/audit-logs', [AdminSystemController::class, 'auditLogs']);
+    Route::get('/admin/settings', [AdminSystemController::class, 'settings']);
+    Route::match(['put', 'patch'], '/admin/settings', [AdminSystemController::class, 'updateSetting']);
 });

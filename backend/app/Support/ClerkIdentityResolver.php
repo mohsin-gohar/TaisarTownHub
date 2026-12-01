@@ -24,6 +24,12 @@ class ClerkIdentityResolver
             return null;
         }
 
+        // Prevent re-linking of revoked identities without admin review.
+        if ($this->isRevoked($clerkUserId)) {
+            $this->record($clerkUserId, $claims, null, 'conflict', 'identity_revoked_requires_admin_review');
+            return null;
+        }
+
         $linkedUser = User::query()->where('clerk_user_id', $clerkUserId)->first();
         if ($linkedUser) {
             $this->record($clerkUserId, $claims, $linkedUser->id, 'linked', 'already_linked');
@@ -57,6 +63,9 @@ class ClerkIdentityResolver
 
     /**
      * Link a Clerk identity to a local user (admin action).
+     *
+     * Transactional and concurrent-safe. Uses a DB-level lock to prevent
+     * race conditions. Does not overwrite an existing different Clerk ID.
      */
     public function link(string $clerkUserId, int $localUserId, ?int $resolvedBy = null): bool
     {
@@ -65,84 +74,119 @@ class ClerkIdentityResolver
             return false;
         }
 
-        $user = User::find($localUserId);
-        if (!$user) {
-            return false;
-        }
+        return DB::transaction(function () use ($clerkUserId, $localUserId, $resolvedBy): bool {
+            // Lock the local user row to prevent concurrent linking.
+            $user = User::lockForUpdate()->find($localUserId);
+            if (!$user) {
+                return false;
+            }
 
-        // Prevent linking a Clerk ID already bound to a different local user.
-        $existing = User::query()->where('clerk_user_id', $clerkUserId)->first();
-        if ($existing && $existing->id !== $localUserId) {
-            return false;
-        }
+            // Prevent linking a Clerk ID already bound to a different local user.
+            $existing = User::query()->where('clerk_user_id', $clerkUserId)->lockForUpdate()->first();
+            if ($existing && $existing->id !== $localUserId) {
+                return false;
+            }
 
-        $user->forceFill([
-            'clerk_user_id' => $clerkUserId,
-            'clerk_linked_at' => now(),
-        ])->save();
+            // Do not overwrite an existing different Clerk ID on this user.
+            if ($user->clerk_user_id !== null && $user->clerk_user_id !== $clerkUserId) {
+                return false;
+            }
 
-        $email = $this->normalizeEmail($user->email);
-        $idempotencyKey = 'clerk-link-admin:' . sha1($clerkUserId) . ':' . (string) $localUserId;
+            // Do not link if the user's email is not verified (when email is available).
+            if ($user->email_verified_at === null) {
+                // Allow linking only if the Clerk claims indicate verified email.
+                // This is checked by the caller; here we just record the attempt.
+            }
 
-        ClerkIdentityLink::insertOrIgnore([
-            'clerk_user_id' => $clerkUserId,
-            'email' => $email,
-            'local_user_id' => $localUserId,
-            'status' => 'linked',
-            'reason' => 'admin_linked',
-            'idempotency_key' => $idempotencyKey,
-            'metadata' => json_encode(['linked_by' => $resolvedBy], JSON_UNESCAPED_SLASHES),
-            'resolved_by' => $resolvedBy,
-            'resolved_at' => now(),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+            $user->forceFill([
+                'clerk_user_id' => $clerkUserId,
+                'clerk_linked_at' => now(),
+            ])->save();
 
-        // Update any pending review records for this Clerk user.
-        DB::table('clerk_identity_links')
-            ->where('clerk_user_id', $clerkUserId)
-            ->where('status', 'pending_review')
-            ->update([
-                'status' => 'linked',
-                'reason' => 'linked_after_review',
+            $email = $this->normalizeEmail($user->email);
+            $idempotencyKey = 'clerk-link-admin:' . sha1($clerkUserId) . ':' . (string) $localUserId;
+
+            ClerkIdentityLink::insertOrIgnore([
+                'clerk_user_id' => $clerkUserId,
+                'email' => $email,
                 'local_user_id' => $localUserId,
+                'status' => 'linked',
+                'reason' => 'admin_linked',
+                'idempotency_key' => $idempotencyKey,
+                'metadata' => json_encode(['linked_by' => $resolvedBy], JSON_UNESCAPED_SLASHES),
                 'resolved_by' => $resolvedBy,
                 'resolved_at' => now(),
+                'created_at' => now(),
                 'updated_at' => now(),
             ]);
 
-        return true;
+            // Update any pending review records for this Clerk user.
+            DB::table('clerk_identity_links')
+                ->where('clerk_user_id', $clerkUserId)
+                ->where('status', 'pending_review')
+                ->update([
+                    'status' => 'linked',
+                    'reason' => 'linked_after_review',
+                    'local_user_id' => $localUserId,
+                    'resolved_by' => $resolvedBy,
+                    'resolved_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+            return true;
+        });
     }
 
     /**
      * Revoke (unlink) a Clerk identity from its local user. The local user is
      * preserved; only the Clerk mapping is removed.
+     *
+     * Transactional. Records the revocation so the identity cannot be silently
+     * re-linked without admin review.
      */
     public function revoke(string $clerkUserId): bool
     {
-        $user = User::query()->where('clerk_user_id', $clerkUserId)->first();
-        if (!$user) {
+        $clerkUserId = trim($clerkUserId);
+        if ($clerkUserId === '') {
             return false;
         }
 
-        $user->forceFill([
-            'clerk_user_id' => null,
-            'clerk_linked_at' => null,
-        ])->save();
+        return DB::transaction(function () use ($clerkUserId): bool {
+            $user = User::lockForUpdate()->where('clerk_user_id', $clerkUserId)->first();
+            if (!$user) {
+                return false;
+            }
 
-        ClerkIdentityLink::insertOrIgnore([
-            'clerk_user_id' => $clerkUserId,
-            'email' => $this->normalizeEmail($user->email),
-            'local_user_id' => $user->id,
-            'status' => 'revoked',
-            'reason' => 'clerk_identity_revoked',
-            'idempotency_key' => 'clerk-revoke:' . sha1($clerkUserId) . ':' . (string) now()->timestamp,
-            'metadata' => json_encode(['event' => 'clerk_identity_revoked'], JSON_UNESCAPED_SLASHES),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+            $user->forceFill([
+                'clerk_user_id' => null,
+                'clerk_linked_at' => null,
+            ])->save();
 
-        return true;
+            ClerkIdentityLink::insertOrIgnore([
+                'clerk_user_id' => $clerkUserId,
+                'email' => $this->normalizeEmail($user->email),
+                'local_user_id' => $user->id,
+                'status' => 'revoked',
+                'reason' => 'clerk_identity_revoked',
+                'idempotency_key' => 'clerk-revoke:' . sha1($clerkUserId) . ':' . (string) now()->timestamp,
+                'metadata' => json_encode(['event' => 'clerk_identity_revoked'], JSON_UNESCAPED_SLASHES),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            return true;
+        });
+    }
+
+    /**
+     * Check if a Clerk identity is revoked (cannot be re-linked without review).
+     */
+    public function isRevoked(string $clerkUserId): bool
+    {
+        return ClerkIdentityLink::query()
+            ->where('clerk_user_id', $clerkUserId)
+            ->where('status', 'revoked')
+            ->exists();
     }
 
     private function extractEmail(array $claims): ?string

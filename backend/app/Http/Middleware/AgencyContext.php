@@ -16,14 +16,24 @@ class AgencyContext
 {
     public function handle(Request $request, Closure $next)
     {
-        $user = Auth::guard('sanctum')->user();
+        // Resolve the authenticated user from whichever guard established
+        // authentication (Sanctum or Clerk). Route-level auth middleware runs
+        // before this global middleware in the execution chain, so the user
+        // should already be set on the request.
+        $user = $request->user() ?? Auth::user();
+
+        if (!$user && Auth::guard('sanctum')->check()) {
+            $user = Auth::guard('sanctum')->user();
+        }
 
         if ($user) {
             $requested = $request->header('X-Agency-Id');
             $access = $user->workspaceAccess($requested);
             $request->attributes->set('workspace_access', $access);
 
-            $protected = in_array('auth:sanctum', $request->route()?->gatherMiddleware() ?? [], true);
+            $routeMiddleware = $request->route()?->gatherMiddleware() ?? [];
+            $protected = in_array('auth:sanctum', $routeMiddleware, true)
+                || in_array(\App\Http\Middleware\AuthenticateClerkOrSanctum::class, $routeMiddleware, true);
             $statusOrLogout = $request->is(
                 'api/auth/me',
                 'api/auth/logout',

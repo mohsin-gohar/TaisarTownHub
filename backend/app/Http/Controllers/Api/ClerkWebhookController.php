@@ -47,8 +47,31 @@ class ClerkWebhookController extends Controller
         try {
             DB::table('clerk_webhook_events')->insert($eventRow);
         } catch (\Illuminate\Database\QueryException $e) {
-            // Unique svix_id means duplicate/retry delivery; idempotent success.
-            return response()->json(['success' => true, 'duplicate' => true]);
+            // Distinguish a genuine unique-key duplicate from other DB errors.
+            $errorCode = $e->errorInfo[1] ?? null;
+            $sqlState = $e->errorInfo[0] ?? null;
+            $isDuplicate = ($sqlState === '23000' || $errorCode === 1062)
+                && str_contains(strtolower($e->getMessage()), 'svix_id');
+            if ($isDuplicate) {
+                // Genuine duplicate: check if the original was already processed.
+                $existing = DB::table('clerk_webhook_events')
+                    ->where('svix_id', $svixId)
+                    ->first();
+                if ($existing && $existing->status === 'failed') {
+                    // Allow retry of failed events: delete the failed row and re-insert.
+                    DB::table('clerk_webhook_events')->where('svix_id', $svixId)->delete();
+                    DB::table('clerk_webhook_events')->insert($eventRow);
+                } else {
+                    return response()->json(['success' => true, 'duplicate' => true]);
+                }
+            } else {
+                // Real database error — do not pretend it's a duplicate.
+                Log::error('Clerk webhook DB insert failed.', [
+                    'svix_id' => $svixId,
+                    'error' => $e->getMessage(),
+                ]);
+                return response()->json(['success' => false, 'message' => 'Webhook storage failed.'], 500);
+            }
         }
 
         $lock = null;

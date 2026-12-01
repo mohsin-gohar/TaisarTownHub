@@ -7,22 +7,24 @@ export const ClerkSessionBridge: React.FC = () => {
   const { isLoaded, isSignedIn } = useAuth();
   const { refreshSession, isAdminAuthenticated } = useApp();
   const wasSignedInRef = useRef(false);
+  const refreshRef = useRef(refreshSession);
+  refreshRef.current = refreshSession;
 
   useEffect(() => {
     if (!CLERK_INTEGRATION_ACTIVE || !isLoaded) return;
 
     if (isSignedIn) {
       wasSignedInRef.current = true;
-      void refreshSession();
+      void refreshRef.current();
       return;
     }
 
     if (wasSignedInRef.current && !isSignedIn) {
       wasSignedInRef.current = false;
       // Clerk session ended; refresh will clear if no Sanctum token remains.
-      void refreshSession();
+      void refreshRef.current();
     }
-  }, [isLoaded, isSignedIn, refreshSession]);
+  }, [isLoaded, isSignedIn]);
 
   // Avoid unused warning in some TS configs; value is read by AppContext state.
   void isAdminAuthenticated;

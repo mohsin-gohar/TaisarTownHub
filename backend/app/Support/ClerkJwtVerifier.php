@@ -51,8 +51,27 @@ class ClerkJwtVerifier
         try {
             $decoded = JWT::decode($token, $keys);
         } catch (Throwable $e) {
-            Log::warning('Clerk JWT verification failed.', ['error' => $e->getMessage()]);
-            throw new RuntimeException('Invalid Clerk token.');
+            $message = $e->getMessage();
+            // Unknown kid recovery: invalidate cache and retry once.
+            if (str_contains(strtolower($message), 'key') || str_contains(strtolower($message), 'kid')) {
+                $cacheKey = 'clerk:jwks:' . sha1($jwksUrl);
+                Cache::forget($cacheKey);
+                $freshKeys = $this->keys($jwksUrl);
+                if ($freshKeys !== [] && $freshKeys !== $keys) {
+                    try {
+                        $decoded = JWT::decode($token, $freshKeys);
+                    } catch (Throwable $e2) {
+                        Log::warning('Clerk JWT verification failed after JWKS refresh.', ['error' => $e2->getMessage()]);
+                        throw new RuntimeException('Invalid Clerk token.');
+                    }
+                } else {
+                    Log::warning('Clerk JWT verification failed.', ['error' => $message]);
+                    throw new RuntimeException('Invalid Clerk token.');
+                }
+            } else {
+                Log::warning('Clerk JWT verification failed.', ['error' => $message]);
+                throw new RuntimeException('Invalid Clerk token.');
+            }
         } finally {
             JWT::$leeway = $previousLeeway;
         }
@@ -69,10 +88,39 @@ class ClerkJwtVerifier
         }
 
         $authorizedParties = config('clerk.authorized_parties', []);
-        if (is_array($authorizedParties) && $authorizedParties !== []) {
+        // In production, require a non-empty azp allowlist.
+        if (app()->environment('production')) {
+            if (!is_array($authorizedParties) || $authorizedParties === []) {
+                throw new RuntimeException('Clerk authorized parties must be configured in production.');
+            }
             $azp = trim((string) ($claims['azp'] ?? ''));
             if ($azp === '' || !in_array($azp, $authorizedParties, true)) {
                 throw new RuntimeException('Clerk token authorized party mismatch.');
+            }
+        } elseif (is_array($authorizedParties) && $authorizedParties !== []) {
+            $azp = trim((string) ($claims['azp'] ?? ''));
+            if ($azp === '' || !in_array($azp, $authorizedParties, true)) {
+                throw new RuntimeException('Clerk token authorized party mismatch.');
+            }
+        }
+
+        // Validate not-before claim.
+        $nbf = $claims['nbf'] ?? null;
+        if (is_numeric($nbf)) {
+            $now = time();
+            $leeway = max(0, (int) config('clerk.clock_skew_seconds', 60));
+            if ($now + $leeway < (int) $nbf) {
+                throw new RuntimeException('Clerk token not yet valid.');
+            }
+        }
+
+        // Validate audience if configured.
+        $audience = config('clerk.audience', null);
+        if (is_string($audience) && $audience !== '') {
+            $tokenAud = $claims['aud'] ?? null;
+            $auds = is_array($tokenAud) ? $tokenAud : [$tokenAud];
+            if (!in_array($audience, $auds, true)) {
+                throw new RuntimeException('Clerk token audience mismatch.');
             }
         }
 
