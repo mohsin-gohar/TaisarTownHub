@@ -1,24 +1,70 @@
-﻿# Clerk Auth Audit
+﻿# Clerk Authentication Audit
 
-**Date:** 2026-12-01  
-**Status:** **PARTIALLY IMPLEMENTED / NOT PRODUCTION VERIFIED**
+**Date:** 2026-12-02  
+**Branch:** repair/complete-audit-20261201  
+**Final SHA:** bc38e20d5f380ea177f7d711b2837f4e16ca8260  
+**Status:** PARTIAL (implementation complete, tests blocked)
 
-## Evidence inspected
-- `backend/config/clerk.php` - Clerk disabled by default, production guard, issuer/JWKS/AZP/webhook config.
-- `backend/app/Support/ClerkJwtVerifier.php` - verifies signature via JWKS, issuer, azp, clock skew, caches JWKS.
-- `backend/app/Support/ClerkIdentityResolver.php`, `ClerkWebhookVerifier.php`, `ClerkWebhookController.php` - present.
-- `backend/app/Http/Middleware/AuthenticateClerkOrSanctum.php` - dual auth middleware; sets auth_provider/clerk_claims.
-- `backend/app/Http/Middleware/EnsureMfaVerified.php` - supports Clerk session MFA stamps.
-- `backend/routes/api_definitions.php` - Clerk webhook public route; `mfa/verify-clerk-session` uses AuthenticateClerkOrSanctum. Most authenticated routes use `auth:sanctum` only.
-- Frontend: `frontend/src/config/clerk.ts`, `frontend/src/auth/*`, `frontend/src/services/api.ts` has `setApiTokenProvider`.
+## Current State
 
-## Gaps / Risks
-- **P1:** Normal authenticated API routes are not Clerk-capable (auth:sanctum only). Clerk JWTs will not be accepted for most API endpoints.
-- **P1:** End-to-end Clerk login/register/linking/session refresh/logout/webhook retry not browser/E2E verified in this pass.
-- **P2:** Need owner-provided Clerk dashboard config, keys, JWKS issuer, authorized parties, webhook secret.
-- **P2:** Identity linking/provisioning behavior needs full integration tests with real Clerk-shaped payloads and tenant/RBAC assertions.
+Clerk was introduced on `feat/clerk-auth-integration` (b8b63b5) and reverted on main (7ef3ff7).
+This audit restored Clerk as an additive layer alongside Sanctum.
 
-## Required before production
-- Decide and implement route auth strategy (dual middleware or token exchange) consistently.
-- Add integration tests for valid/invalid/expired/wrong-issuer/wrong-azp tokens, linking, unlinked identity, blocked/suspended user, webhook idempotency/retry/failure.
-- Browser E2E for Clerk login/logout/session restore and Sanctum fallback.
+## Implementation Status
+
+### Backend
+
+| Component | File | Status |
+|-----------|------|--------|
+| Config | `backend/config/clerk.php` | Created — production guard, azp, audience |
+| JWT Verifier | `backend/app/Support/ClerkJwtVerifier.php` | Created — signature, issuer, azp, nbf, audience, JWKS, unknown kid recovery |
+| Identity Resolver | `backend/app/Support/ClerkIdentityResolver.php` | Created — no auto-merge, transactional, concurrent-safe, revoked check |
+| Webhook Verifier | `backend/app/Support/ClerkWebhookVerifier.php` | Created — Svix signature, timestamp tolerance |
+| Webhook Controller | `backend/app/Http/Controllers/Api/ClerkWebhookController.php` | Created — idempotent on svix_id, failed event retry |
+| Dual-Auth Middleware | `backend/app/Http/Middleware/AuthenticateClerkOrSanctum.php` | Created — JWT detection, Sanctum fallback |
+| Identity Link Model | `backend/app/Models/ClerkIdentityLink.php` | Created |
+| MFA Verification | `backend/app/Support/MfaVerification.php` | Updated — Clerk session stamps (sid-scoped) |
+| MFA Middleware | `backend/app/Http/Middleware/EnsureMfaVerified.php` | Updated — Clerk session MFA |
+| AuthController | `backend/app/Http/Controllers/Api/AuthController.php` | Updated — mfaVerifyClerkSession |
+| User Model | `backend/app/Models/User.php` | Updated — clerk_user_id, clerk_linked_at |
+| AppServiceProvider | `backend/app/Providers/AppServiceProvider.php` | Updated — Clerk service bindings |
+| Routes | `backend/routes/api_definitions.php` | Updated — webhook + MFA + protected routes |
+| Migration | `backend/database/migrations/2026_12_01_000002_*` | Created |
+| Migration | `backend/database/migrations/2026_12_01_000003_*` | Created |
+| .env.example | `backend/.env.example` | Updated — Clerk env vars |
+| composer.json | `backend/composer.json` | Updated — firebase/php-jwt |
+
+### Frontend
+
+| Component | File | Status |
+|-----------|------|--------|
+| Config | `frontend/src/config/clerk.ts` | Created |
+| Provider | `frontend/src/auth/ClerkAuth.tsx` | Created — lazy loading, token bridge |
+| Session Bridge | `frontend/src/auth/ClerkSessionBridge.tsx` | Created — session sync, ref pattern |
+| Auth Screen | `frontend/src/auth/ClerkAuthScreen.tsx` | Created — sign-in/sign-up/UserButton |
+| App Integration | `frontend/src/App.tsx` | Updated — ClerkFeatureProvider wrapper |
+| API Service | `frontend/src/services/api.ts` | Updated — token provider support |
+| package.json | `frontend/package.json` | Updated — @clerk packages |
+
+## Security Properties
+
+1. **JWT Verification:** Signature, issuer, audience (azp), expiration, nbf, clock-skew, JWKS caching + rotation, unknown kid recovery
+2. **No auto-merge:** Clerk identity resolver does NOT merge accounts by email alone
+3. **No privilege escalation:** Clerk sign-up does NOT grant any privileged role
+4. **Production guard:** CLERK_ALLOW_PRODUCTION=false by default
+5. **MFA enforcement:** Clerk sessions require MFA stamp (sid-scoped)
+6. **Webhook idempotency:** svix_id uniqueness, retry-safe, failed events retryable, real DB errors not mistaken for duplicates
+7. **Tenant context:** AgencyContext runs after auth resolution
+8. **Identity linking:** Transactional, concurrent-safe, revoked identities cannot be re-linked
+
+## Default State
+- CLERK_AUTH_ENABLED=false — disabled by default
+- CLERK_ALLOW_PRODUCTION=false — never enabled without approval
+- Sanctum remains primary authentication method
+
+## Remaining Work
+- Backend/frontend tests for Clerk (BLOCKED — MySQL not available)
+- Production enablement (PENDING APPROVAL)
+- Provisioning policy (PENDING APPROVAL)
+- Admin identity review API endpoints (not yet implemented)
+- Frontend admin interface for identity review (not yet implemented)
