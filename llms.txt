@@ -1,0 +1,28 @@
+# TaisarTownHub
+
+> Agency-first property marketplace for verified residential plots, homes and commercial properties for sale in Taiser Town (MDA Scheme 45), Karachi, Pakistan.
+
+## Key pages
+
+- [Home](https://taisartownhub.com/): Taiser Town Scheme 45 properties for sale.
+- [Properties for sale](https://taisartownhub.com/properties): Agency-listed plots, villas and commercial units.
+- [Verified agencies](https://taisartownhub.com/agencies): Directory of verified real estate agencies.
+- [Scheme 45 guide](https://taisartownhub.com/guide): Master plan, sector maps and area guide.
+- [Media gallery](https://taisartownhub.com/gallery): Site photos and drone footage.
+- [Maps](https://taisartownhub.com/maps): Sector maps and phase plans.
+- [Services](https://taisartownhub.com/services): File verification and transfer services.
+- [About](https://taisartownhub.com/about): About the team and Taiser Town specialists.
+- [Contact](https://taisartownhub.com/contact): Office contact and inquiry form.
+- [Terms of service](https://taisartownhub.com/terms): Terms governing use of the marketplace.
+
+## Contact
+
+- [Email](mailto:contact@taisartownhub.com): contact@taisartownhub.com
+- [Telephone](tel:+923218292831): +92 321 8292831
+- Address: Executive Tower 4B, Main Northern Bypass Road, Scheme 45 Entrance, Karachi, Sindh, Pakistan.
+
+## Crawl policy
+
+- [Sitemap](https://taisartownhub.com/sitemap.xml): XML sitemap of public pages.
+- Search indexing: allowed (Content-Signal: search=yes, ai-train=no).
+- AI training use: not permitted.

@@ -1,0 +1,52 @@
+# Hostinger Premium (Apache) â€” ROOT React/Vite SPA in public_html.
+# Serves https://taisartownhub.com/ directly (NOT /staging/).
+Options -Indexes
+DirectoryIndex index.html index.php default.php
+AddType text/markdown .md
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Never send API traffic to the frontend SPA.
+    RewriteRule ^api(?:/|$) - [L]
+
+    # Content negotiation for agents: serve Markdown when explicitly asked.
+    RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+    RewriteCond %{REQUEST_URI} ^/$ [OR]
+    RewriteCond %{REQUEST_URI} ^/index\.html$
+    RewriteRule ^ /index.md [L]
+
+    # Serve existing files and directories.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Serve prerendered HTML routes.
+    RewriteCond %{REQUEST_FILENAME}.html -f
+    RewriteRule ^(.+?)/?$ /$1.html [L]
+
+    # Missing static assets must be real 404s, not the SPA HTML shell.
+    RewriteCond %{REQUEST_URI} \.(?:js|css|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|map|mp4|webmanifest|json|xml)$ [NC]
+    RewriteRule ^ - [R=404,L]
+
+    # Real 404 for unknown agent-facing routes (agents treat HTTP 200 as "exists").
+    RewriteCond %{REQUEST_URI} !^/?$
+    RewriteCond %{REQUEST_URI} !^(?:/home|/properties|/agencies|/guide|/scheme45-guide|/gallery|/media-gallery|/video-walkthroughs|/maps|/services|/about|/contact|/terms|/login|/register|/signin|/auth|/admin|/admin-login|/reset-password|/verify-email|/projects|/project-detail)(?:/|\?.*)?$|^/(?:agencies|admin)/[^/]+$ [NC]
+    RewriteRule ^ - [R=404,L]
+
+    # React SPA fallback.
+    RewriteRule ^ /index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set Link "<https://taisartownhub.com/llms.txt>; rel=\"alternate\"; type=\"text/plain\", <https://taisartownhub.com/index.md>; rel=\"alternate\"; type=\"text/markdown\""
+    <FilesMatch "\.(js|css)$">
+        Header set Cache-Control "public, max-age=0, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+# Never allow dotfiles (.env, .git, .htaccess, .htpasswd) to be served.
+<FilesMatch "^(\.env|\.git|\.htaccess|\.htpasswd)">
+    Require all denied
+</FilesMatch>
