@@ -10,6 +10,10 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // Hostinger serves the front controller from /api/index.php, so the
+        // web server path already carries the /api prefix. Registering the
+        // routes without a second prefix keeps /api/health working.
+        apiPrefix: '',
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->throttleApi();
