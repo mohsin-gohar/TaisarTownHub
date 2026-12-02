@@ -24,16 +24,18 @@ class ClerkIdentityResolver
             return null;
         }
 
-        // Prevent re-linking of revoked identities without admin review.
-        if ($this->isRevoked($clerkUserId)) {
-            $this->record($clerkUserId, $claims, null, 'conflict', 'identity_revoked_requires_admin_review');
-            return null;
-        }
-
+        // An active link always wins. A historical revocation row must not
+        // block a mapping an administrator has since restored.
         $linkedUser = User::query()->where('clerk_user_id', $clerkUserId)->first();
         if ($linkedUser) {
             $this->record($clerkUserId, $claims, $linkedUser->id, 'linked', 'already_linked');
             return $linkedUser;
+        }
+
+        // Prevent re-linking of revoked identities without admin review.
+        if ($this->isRevoked($clerkUserId)) {
+            $this->record($clerkUserId, $claims, null, 'conflict', 'identity_revoked_requires_admin_review');
+            return null;
         }
 
         $email = $this->extractEmail($claims);

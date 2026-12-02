@@ -1,14 +1,24 @@
 import React, { useEffect, useRef } from 'react';
-import { useAuth } from '@clerk/react';
+import { useAuth, useClerk } from '@clerk/react';
 import { CLERK_INTEGRATION_ACTIVE } from '../config/clerk';
 import { useApp } from '../context/AppContext';
+import { setClerkSignOutHandler } from './clerkSession';
 
 export const ClerkSessionBridge: React.FC = () => {
   const { isLoaded, isSignedIn } = useAuth();
+  const { signOut } = useClerk();
   const { refreshSession, isAdminAuthenticated } = useApp();
   const wasSignedInRef = useRef(false);
   const refreshRef = useRef(refreshSession);
   refreshRef.current = refreshSession;
+
+  // Expose Clerk sign-out to the shared AppContext logout action.
+  useEffect(() => {
+    if (!CLERK_INTEGRATION_ACTIVE) return;
+
+    setClerkSignOutHandler(() => signOut());
+    return () => setClerkSignOutHandler(null);
+  }, [signOut]);
 
   useEffect(() => {
     if (!CLERK_INTEGRATION_ACTIVE || !isLoaded) return;

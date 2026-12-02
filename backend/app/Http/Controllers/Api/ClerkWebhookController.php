@@ -16,6 +16,13 @@ class ClerkWebhookController extends Controller
 {
     public function handle(Request $request, ClerkWebhookVerifier $verifier, ClerkIdentityResolver $resolver)
     {
+        // Do not expose or persist Clerk events while the integration is
+        // disabled, or in production without explicit owner approval.
+        if (!config('clerk.enabled')
+            || (app()->environment('production') && !config('clerk.allow_production', false))) {
+            return response()->json(['success' => false, 'message' => 'Clerk integration is disabled.'], 404);
+        }
+
         try {
             $payload = $verifier->verify($request);
         } catch (\Throwable $e) {
@@ -158,9 +165,7 @@ class ClerkWebhookController extends Controller
                 'clerk_linked_at' => null,
             ])->save();
 
-            $email = is_string($data['email_addresses'][0]['email_address'] ?? null)
-                ? strtolower(trim($data['email_addresses'][0]['email_address']))
-                : null;
+            $email = $this->primaryEmail($data);
 
             \App\Models\ClerkIdentityLink::insertOrIgnore([
                 'clerk_user_id' => $clerkUserId,

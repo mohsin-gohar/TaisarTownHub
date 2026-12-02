@@ -13,7 +13,7 @@ import { DeviceFrame } from './components/presentation/DeviceFrame';
 import { PresentationBar } from './components/presentation/PresentationBar';
 import { ClerkFeatureProvider } from './auth/ClerkAuth';
 import { ClerkSessionBridge } from './auth/ClerkSessionBridge';
-import { ClerkUserButton } from './auth/ClerkAuthScreen';
+import { ClerkMfaGate } from './auth/ClerkMfaGate';
 import { CLERK_INTEGRATION_ACTIVE } from './config/clerk';
 import { APP_MODE } from './config/appMode';
 import { stripBase, withBase } from './config/basePath';
@@ -820,6 +820,7 @@ const AuthFlowGate: React.FC = () => {
       <ErrorBoundary>
         <AppProvider>
           {CLERK_INTEGRATION_ACTIVE && <ClerkSessionBridge />}
+          {CLERK_INTEGRATION_ACTIVE && <ClerkMfaGate />}
           <MainAppContent />
         </AppProvider>
       </ErrorBoundary>

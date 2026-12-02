@@ -45,7 +45,7 @@ return [
     *--------------------------------------------------------------------------
     *
     * The issuer is your Clerk Frontend API URL (e.g. https://clerk.yourdomain.com).
-    * JWKS URL defaults to <issayer>/.well-known/jwks.json if not set.
+    * JWKS URL defaults to <issuer>/.well-known/jwks.json if not set.
     */
     'issuer' => env('CLERK_JWT_ISSUER'),
     'jwks_url' => env('CLERK_JWKS_URL'),

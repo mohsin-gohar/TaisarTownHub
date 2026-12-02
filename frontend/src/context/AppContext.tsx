@@ -54,6 +54,7 @@ import {
   accrueCommission,
 } from '../domain/transactions';
 import { api, getAuthToken, setAuthToken, setApiAgencyId } from '../services/api';
+import { signOutClerkIfActive } from '../auth/clerkSession';
 import { decideMediaDeletion } from '../domain/mediaPolicy';
 import { anonymousUser, defaultAgencyId, userFromServer } from '../domain/authSession';
 
@@ -93,6 +94,9 @@ interface AppContextType {
   isAdminAuthenticated: boolean;
   isSessionLoading: boolean;
   refreshSession: () => Promise<void>;
+  /** True when an active Clerk session still needs its second factor. */
+  clerkMfaRequired: boolean;
+  submitClerkMfa: (code: string) => Promise<{ success: boolean; error?: string }>;
   currentUser: AuthUser;
   authUsers: AuthUser[];
   activeRole: UserRole;
@@ -416,6 +420,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
   const [isSessionLoading, setIsSessionLoading] = useState(() => Boolean(getAuthToken()));
+  const [clerkMfaRequired, setClerkMfaRequired] = useState(false);
   const [currentUser, setCurrentUser] = useState<AuthUser>(anonymousUser);
   const sessionVersionRef = useRef(0);
 
@@ -621,6 +626,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     sessionStorage.removeItem('tth_user');
     setCurrentUser(anonymousUser);
     setIsAdminAuthenticated(false);
+    setClerkMfaRequired(false);
   };
 
   useEffect(() => {
@@ -666,30 +672,49 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     staffPersistRef.current = false;
     setIsSessionLoading(true);
     try {
-      const payload = getAuthToken() ? await api.getMe() : null;
+      const result = await api.getMeResult();
       if (version !== sessionVersionRef.current) return;
-      if (payload) {
-        await loadAuthenticatedWorkspace(payload, version);
+      if (result.status === 'ok') {
+        setClerkMfaRequired(false);
+        await loadAuthenticatedWorkspace(result.user, version);
+      } else if (result.status === 'mfa_required') {
+        // The Clerk session is valid but its second factor is not stamped yet.
+        // Keep the session and let the MFA gate collect the code.
+        setClerkMfaRequired(true);
       } else {
+        const hadSanctumToken = getAuthToken() !== null;
         clearSession();
-        showToast('error', 'Your session could not be verified. Please sign in again.');
+        if (hadSanctumToken) {
+          showToast('error', 'Your session could not be verified. Please sign in again.');
+        }
       }
     } finally {
       if (version === sessionVersionRef.current) setIsSessionLoading(false);
     }
   };
 
+  /** Completes a Clerk session's second factor without issuing a Sanctum token. */
+  const submitClerkMfa = async (code: string): Promise<{ success: boolean; error?: string }> => {
+    const result = await api.verifyClerkMfa(code);
+    if (!result.success) return result;
+    await refreshSession();
+    return { success: true };
+  };
+
   useEffect(() => {
     const version = ++sessionVersionRef.current;
     const boot = async () => {
-      if (getAuthToken()) {
-        const payload = await api.getMe();
-        if (version !== sessionVersionRef.current) return;
-        if (payload) {
-          await loadAuthenticatedWorkspace(payload, version);
-          if (version === sessionVersionRef.current) setIsSessionLoading(false);
-          return;
-        }
+      const result = await api.getMeResult();
+      if (version !== sessionVersionRef.current) return;
+      if (result.status === 'ok') {
+        setClerkMfaRequired(false);
+        await loadAuthenticatedWorkspace(result.user, version);
+        if (version === sessionVersionRef.current) setIsSessionLoading(false);
+        return;
+      }
+      if (result.status === 'mfa_required') {
+        setClerkMfaRequired(true);
+      } else {
         clearSession();
       }
       const [catalog, publicProperties] = await Promise.all([
@@ -929,6 +954,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const logoutAdmin = () => {
     const version = ++sessionVersionRef.current;
     void api.logout();
+    void signOutClerkIfActive();
     clearSession();
     setIsSessionLoading(false);
     void Promise.all([api.getCatalog(), api.getPublicProperties()]).then(([catalog, publicProperties]) => {
@@ -2121,6 +2147,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isAdminAuthenticated,
         isSessionLoading,
         refreshSession,
+        clerkMfaRequired,
+        submitClerkMfa,
         currentUser,
         authUsers,
         activeRole: currentUser.role,

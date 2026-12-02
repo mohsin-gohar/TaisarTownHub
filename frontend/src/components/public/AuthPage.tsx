@@ -5,6 +5,8 @@ import { api } from '../../services/api';
 import { MfaChallengeForm } from '../common/MfaChallengeForm';
 import { useSectorOptions } from '../../hooks/useSectorOptions';
 import { PHASE_OPTIONS, sectorsForPhase } from '../../utils/sectorOptions';
+import { CLERK_INTEGRATION_ACTIVE } from '../../config/clerk';
+import { ClerkAuthScreen } from '../../auth/ClerkAuthScreen';
 import {
   Building2,
   ArrowRight,
@@ -329,8 +331,14 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialTab = 'signin' }) => 
 
         {formError && <p role="alert" className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-200">{formError}</p>}
 
+        {/* Clerk-hosted auth when configured: sign-in, sign-up, verification,
+            password recovery and MFA are all owned by Clerk. */}
+        {CLERK_INTEGRATION_ACTIVE && (
+          <ClerkAuthScreen mode={tab === 'signin' ? 'sign-in' : 'sign-up'} />
+        )}
+
         {/* TAB 1: SIGN IN */}
-        {tab === 'signin' && mfaChallenge && (
+        {!CLERK_INTEGRATION_ACTIVE && tab === 'signin' && mfaChallenge && (
           <MfaChallengeForm
             challenge={mfaChallenge.challenge}
             expiresIn={mfaChallenge.expiresIn}
@@ -342,7 +350,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialTab = 'signin' }) => 
           />
         )}
 
-        {tab === 'signin' && !mfaChallenge && (
+        {!CLERK_INTEGRATION_ACTIVE && tab === 'signin' && !mfaChallenge && (
           <form onSubmit={handleSignIn} className="space-y-4 animate-fadeIn">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
@@ -446,7 +454,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialTab = 'signin' }) => 
         )}
 
         {/* TAB 2: REGISTER AS DEALER */}
-        {tab === 'register' && (
+        {!CLERK_INTEGRATION_ACTIVE && tab === 'register' && (
           <form onSubmit={handleRegister} className="space-y-4 animate-fadeIn">
             <div className="bg-[#07141E] border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-300 space-y-1">
               <span className="font-bold text-[#E7C878] flex items-center gap-1.5">

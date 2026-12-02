@@ -60,10 +60,11 @@ class AuthenticateClerkOrSanctum
             return $next($request);
         }
 
-        // Sanctum fallback (existing behavior). Forget any user previously set by
-        // Clerk in the same process/test lifecycle so Sanctum resolves from token.
+        // Sanctum fallback (existing behavior). Resolve strictly from the
+        // request's bearer token/session; do not clear a user the guard already
+        // holds (Sanctum::actingAs in tests, and Octane-scoped guards, rely on
+        // it). Clerk never reaches this branch with a user set.
         Auth::shouldUse('sanctum');
-        Auth::guard('sanctum')->forgetUser();
         $user = Auth::guard('sanctum')->user();
         if (!$user) {
             throw new AuthenticationException('Unauthenticated.');

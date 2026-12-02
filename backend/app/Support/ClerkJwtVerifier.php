@@ -52,8 +52,12 @@ class ClerkJwtVerifier
             $decoded = JWT::decode($token, $keys);
         } catch (Throwable $e) {
             $message = $e->getMessage();
-            // Unknown kid recovery: invalidate cache and retry once.
-            if (str_contains(strtolower($message), 'key') || str_contains(strtolower($message), 'kid')) {
+            // Unknown/rotated kid recovery: invalidate cache and retry once.
+            // firebase/php-jwt reports this as "Key ID \"...\" not found in the
+            // key set" (or "kid"), so match both spellings rather than only
+            // "key" — the old check missed "Key ID" forms on some versions.
+            $messageLower = strtolower($message);
+            if (str_contains($messageLower, 'key id') || str_contains($messageLower, 'kid') || str_contains($messageLower, 'key')) {
                 $cacheKey = 'clerk:jwks:' . sha1($jwksUrl);
                 Cache::forget($cacheKey);
                 $freshKeys = $this->keys($jwksUrl);
@@ -80,6 +84,17 @@ class ClerkJwtVerifier
         $sub = trim((string) ($claims['sub'] ?? ''));
         if ($sub === '') {
             throw new RuntimeException('Clerk token missing subject claim.');
+        }
+        // users.clerk_user_id is varchar(191); reject oversized identifiers
+        // instead of letting a DB write fail later.
+        if (mb_strlen($sub) > 191) {
+            throw new RuntimeException('Clerk token subject is too long.');
+        }
+
+        // Clerk tokens are always time-limited. Require exp explicitly so a
+        // token without an expiry can never be accepted indefinitely.
+        if (!isset($claims['exp']) || !is_numeric($claims['exp'])) {
+            throw new RuntimeException('Clerk token missing expiry claim.');
         }
 
         $tokenIssuer = trim((string) ($claims['iss'] ?? ''));
@@ -134,22 +149,63 @@ class ClerkJwtVerifier
     {
         $cacheTtl = max(60, (int) config('clerk.jwks_cache_ttl', 3600));
         $cacheKey = 'clerk:jwks:' . sha1($jwksUrl);
+        $staleKey = $cacheKey . ':stale';
 
-        $jwks = Cache::remember($cacheKey, $cacheTtl, function () use ($jwksUrl): array {
-            $response = Http::acceptJson()->timeout(10)->get($jwksUrl);
-            if (!$response->ok()) {
-                throw new RuntimeException('Unable to fetch Clerk JWKS.');
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached)) {
+            return $this->parseKeySet($cached, $cacheKey);
+        }
+
+        try {
+            $jwks = $this->fetchJwks($jwksUrl);
+        } catch (Throwable $e) {
+            // Stale-while-error: a transient Clerk JWKS outage must not lock
+            // every Clerk user out while a previously fetched key set exists.
+            $stale = Cache::get($staleKey);
+            if (is_array($stale)) {
+                Log::warning('Clerk JWKS fetch failed; using stale cached key set.', [
+                    'error' => $e->getMessage(),
+                ]);
+
+                return $this->parseKeySet($stale, $cacheKey);
             }
 
-            $data = $response->json();
-            return is_array($data) ? $data : [];
-        });
+            throw $e instanceof RuntimeException
+                ? $e
+                : new RuntimeException('Unable to fetch Clerk JWKS.', 0, $e);
+        }
 
-        if (!is_array($jwks) || !isset($jwks['keys']) || !is_array($jwks['keys'])) {
-            Cache::forget($cacheKey);
+        Cache::put($cacheKey, $jwks, $cacheTtl);
+        // Keep a longer-lived copy solely for transient-outage fallback.
+        Cache::put($staleKey, $jwks, max($cacheTtl, 86400));
+
+        return $this->parseKeySet($jwks, $cacheKey);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function fetchJwks(string $jwksUrl): array
+    {
+        $response = Http::acceptJson()->timeout(10)->get($jwksUrl);
+        if (!$response->ok()) {
+            throw new RuntimeException('Unable to fetch Clerk JWKS.');
+        }
+
+        $data = $response->json();
+        if (!is_array($data) || !isset($data['keys']) || !is_array($data['keys']) || $data['keys'] === []) {
             throw new RuntimeException('Invalid Clerk JWKS response.');
         }
 
+        return $data;
+    }
+
+    /**
+     * @param array<string, mixed> $jwks
+     * @return array<string, Key>
+     */
+    private function parseKeySet(array $jwks, string $cacheKey): array
+    {
         try {
             $keys = JWK::parseKeySet($jwks);
         } catch (Throwable $e) {

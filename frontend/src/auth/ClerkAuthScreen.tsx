@@ -1,30 +1,34 @@
 import React from 'react';
 import { SignIn, SignUp, UserButton } from '@clerk/react';
-import { CLERK_INTEGRATION_ACTIVE, CLERK_SIGN_IN_URL, CLERK_SIGN_UP_URL } from '../config/clerk';
+import { CLERK_AFTER_SIGN_IN_URL, CLERK_INTEGRATION_ACTIVE } from '../config/clerk';
 
 /**
  * Clerk authentication screen wrapper.
  *
  * Renders Clerk's pre-built <SignIn /> and <SignUp /> components when Clerk
- * is active. Falls back to rendering nothing (the existing Sanctum AuthPage
- * remains in use when Clerk is inactive).
+ * is active. Those components own the full flow: sign-up, email verification,
+ * password recovery, MFA and session handling. The existing Sanctum AuthPage
+ * remains the fallback whenever Clerk is inactive.
+ *
+ * `routing="hash"` keeps Clerk inside the SPA instead of requiring the server
+ * to serve /login and /register sub-routes (the app has no such routes).
  */
 export const ClerkAuthScreen: React.FC<{ mode: 'sign-in' | 'sign-up' }> = ({ mode }) => {
   if (!CLERK_INTEGRATION_ACTIVE) return null;
 
   return (
-    <div className="clerk-auth-screen">
+    <div className="clerk-auth-screen flex justify-center">
       {mode === 'sign-in' ? (
         <SignIn
-          path={CLERK_SIGN_IN_URL}
-          fallbackRedirectUrl={CLERK_SIGN_IN_URL === '/login' ? '/' : CLERK_SIGN_IN_URL}
-          routing="path"
+          routing="hash"
+          fallbackRedirectUrl={CLERK_AFTER_SIGN_IN_URL}
+          signUpFallbackRedirectUrl={CLERK_AFTER_SIGN_IN_URL}
         />
       ) : (
         <SignUp
-          path={CLERK_SIGN_UP_URL}
-          fallbackRedirectUrl={CLERK_SIGN_UP_URL === '/register' ? '/' : CLERK_SIGN_UP_URL}
-          routing="path"
+          routing="hash"
+          fallbackRedirectUrl={CLERK_AFTER_SIGN_IN_URL}
+          signInFallbackRedirectUrl={CLERK_AFTER_SIGN_IN_URL}
         />
       )}
     </div>

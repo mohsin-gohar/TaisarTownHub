@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\AgencyController;
 use App\Http\Controllers\Api\AgencyStaffController;
 use App\Http\Controllers\Api\AgencyVideoController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ClerkIdentityController;
 use App\Http\Controllers\Api\ClerkWebhookController;
 use App\Http\Controllers\Api\DealerController;
 use App\Http\Controllers\Api\DealerFilesController;
@@ -366,6 +367,12 @@ Route::middleware([\App\Http\Middleware\AuthenticateClerkOrSanctum::class, \App\
     Route::post('/admin/users/{id}/unlock', [AdminUserController::class, 'unlock']);
     Route::post('/admin/users/{id}/revoke-tokens', [AdminUserController::class, 'revokeTokens']);
     Route::get('/admin/roles', [AdminUserController::class, 'roles']);
+
+    /* ---------- Admin: Clerk identity review queue (auth required) ---------- */
+    Route::get('/admin/clerk-identities', [ClerkIdentityController::class, 'index']);
+    Route::get('/admin/clerk-identities/candidates', [ClerkIdentityController::class, 'candidates']);
+    Route::post('/admin/clerk-identities/link', [ClerkIdentityController::class, 'link']);
+    Route::post('/admin/clerk-identities/revoke', [ClerkIdentityController::class, 'revoke']);
 
     /* ---------- Admin: audit trail & system settings (auth required) ---------- */
     Route::get('/admin/audit-logs', [AdminSystemController::class, 'auditLogs']);

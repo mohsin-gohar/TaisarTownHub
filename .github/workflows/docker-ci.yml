@@ -421,17 +421,28 @@ jobs:
         # the nginx gateway must continue serving API traffic after scaling.
         run: |
           set -euo pipefail
-          docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d --no-build --scale backend=2 backend
+          compose=(docker compose -f docker-compose.yml -f docker-compose.ci.yml)
+          diag() {
+            echo "::group::two-replica diagnostics"
+            "${compose[@]}" ps || true
+            "${compose[@]}" logs --tail=120 --no-color backend nginx || true
+            echo "::endgroup::"
+          }
+          trap diag ERR
+
+          "${compose[@]}" up -d --no-build --scale backend=2 backend
           deadline=$((SECONDS + 180))
           healthy=0
           replicas=()
           while [ "$SECONDS" -lt "$deadline" ]; do
-            mapfile -t replicas < <(docker compose -f docker-compose.yml -f docker-compose.ci.yml ps -q backend)
+            mapfile -t replicas < <("${compose[@]}" ps -q backend)
             if [ "${#replicas[@]}" -eq 2 ]; then
               healthy=0
               for id in "${replicas[@]}"; do
-                if docker exec "$id" php scripts/healthcheck.php >/dev/null 2>&1; then
+                if out=$(docker exec "$id" php scripts/healthcheck.php 2>&1); then
                   healthy=$((healthy + 1))
+                else
+                  echo "::warning::backend replica $id unhealthy: $out"
                 fi
               done
               if [ "$healthy" -eq 2 ]; then
@@ -441,23 +452,40 @@ jobs:
             fi
             sleep 5
           done
-          test "${#replicas[@]}" -eq 2
-          test "$healthy" -eq 2
+          if [ "${#replicas[@]}" -ne 2 ]; then
+            echo "::error::expected 2 backend replicas, found ${#replicas[@]}"
+            exit 1
+          fi
+          if [ "$healthy" -ne 2 ]; then
+            echo "::error::expected 2 healthy backend replicas, found $healthy"
+            for id in "${replicas[@]}"; do
+              echo "--- replica $id healthcheck ---"
+              docker exec "$id" php scripts/healthcheck.php 2>&1 || true
+            done
+            exit 1
+          fi
+
           # nginx re-resolves Docker DNS on a 10s TTL, so the gateway can
           # legitimately return 502/503 for a few seconds while a replica is
           # recreated during scaling. Retry, and never let `set -e` abort the
           # loop on the first failed probe (that made the old loop useless).
           gateway_ok=0
+          last_body=""
+          last_code=""
           for attempt in $(seq 1 24); do
-            if BODY=$(curl -fsS --retry 2 --retry-delay 1 --retry-connrefused --max-time 10 http://localhost/api/health); then
-              if grep -q "healthy" <<<"$BODY"; then
-                gateway_ok=1
-                break
-              fi
+            last_code=$(curl -sS -o /tmp/gateway-health.json -w '%{http_code}' --max-time 10 http://localhost/api/health || true)
+            last_body=$(cat /tmp/gateway-health.json 2>/dev/null || true)
+            if [ "$last_code" = "200" ] && grep -q "healthy" <<<"$last_body"; then
+              gateway_ok=1
+              break
             fi
+            echo "gateway probe attempt $attempt: code=$last_code body=${last_body:0:200}"
             sleep 2
           done
-          test "$gateway_ok" -eq 1
+          if [ "$gateway_ok" -ne 1 ]; then
+            echo "::error::gateway health probe failed after retries; last code=$last_code body=$last_body"
+            exit 1
+          fi
           echo "two-replica gateway health requests passed"
       - name: Seed enterprise catalog (production-safe)
         # APP_ENV=production makes DatabaseSeeder run EnterpriseSeeder only:

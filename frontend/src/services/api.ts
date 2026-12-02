@@ -139,6 +139,22 @@ export function setApiTokenProvider(provider: (() => Promise<string | null>) | n
 }
 
 /**
+ * Resolve the bearer token for an API call: the runtime (Clerk) provider
+ * first, then the Sanctum sessionStorage token.
+ */
+async function resolveApiToken(): Promise<string | null> {
+  if (apiTokenProvider) {
+    try {
+      const provided = await apiTokenProvider();
+      if (provided) return provided;
+    } catch {
+      // Fall back to the Sanctum token below.
+    }
+  }
+  return getAuthToken();
+}
+
+/**
  * Pending second-factor challenge (Phase 6).
  *
  * The sign-in screen asks the API first; when the account has MFA enabled the
@@ -182,17 +198,7 @@ async function apiFetch(path: string, options: RequestInit = {}): Promise<Respon
     headers.set('Content-Type', 'application/json');
   }
   // Resolve token: Clerk provider first, then Sanctum sessionStorage fallback.
-  let token: string | null = null;
-  if (apiTokenProvider) {
-    try {
-      token = await apiTokenProvider();
-    } catch {
-      token = null;
-    }
-  }
-  if (!token) {
-    token = getAuthToken();
-  }
+  const token = await resolveApiToken();
   if (token) headers.set('Authorization', `Bearer ${token}`);
   if (currentAgencyId) headers.set('X-Agency-Id', currentAgencyId);
   const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
@@ -1979,6 +1985,62 @@ export const api = {
       return body?.user ?? body;
     } catch {
       return null;
+    }
+  },
+
+  /**
+   * Session probe with an explicit outcome.
+   *
+   * Clerk-authenticated accounts with an enrolled second factor receive
+   * `403 { mfa_required: true }` from protected routes until the Clerk session
+   * is verified. That is not a signed-out state, so callers must be able to
+   * distinguish it from an expired/invalid session.
+   */
+  async getMeResult(): Promise<
+    | { status: 'ok'; user: any }
+    | { status: 'mfa_required' }
+    | { status: 'unauthorized' }
+    | { status: 'error' }
+  > {
+    try {
+      // No token at all is an anonymous visitor, not a broken session; avoid a
+      // network round trip (and the 401) for every public page load.
+      if (!(await resolveApiToken())) return { status: 'unauthorized' };
+      const res = await apiFetch('/auth/me');
+      if (res.status === 403) {
+        const body = await res.clone().json().catch(() => null);
+        return body?.mfa_required ? { status: 'mfa_required' } : { status: 'unauthorized' };
+      }
+      if (!res.ok) {
+        return { status: res.status === 401 ? 'unauthorized' : 'error' };
+      }
+      const body = await res.json().catch(() => ({}));
+      return { status: 'ok', user: body?.user ?? body };
+    } catch {
+      return { status: 'error' };
+    }
+  },
+
+  /**
+   * Verifies the second factor for an active Clerk session.
+   *
+   * The bearer token is the Clerk JWT supplied by the runtime token provider;
+   * the endpoint stamps the Clerk session id server-side and never issues a
+   * Sanctum token.
+   */
+  async verifyClerkMfa(code: string): Promise<{ success: boolean; error?: string }> {
+    try {
+      const res = await apiFetch('/auth/mfa/verify-clerk-session', {
+        method: 'POST',
+        body: JSON.stringify({ code }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return { success: false, error: body?.message || 'That verification code is not valid.' };
+      }
+      return { success: true };
+    } catch {
+      return { success: false, error: 'Cannot reach the API. Please try again.' };
     }
   },
 
