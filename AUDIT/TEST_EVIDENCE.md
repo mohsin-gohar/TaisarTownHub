@@ -146,6 +146,50 @@ Status: NOT TESTED — requires running backup against MySQL
 | **Total** | **10** | **0** | **0** | **3** |
 
 ### Not Tested (requires external services not available)
-1. **Docker image build** — requires Docker
-2. **Docker Compose smoke test** — requires Docker
-3. **Backup/restore drill** — requires running backup + restore against MySQL
+1. **Docker image build** - requires Docker
+2. **Docker Compose smoke test** - requires Docker
+3. **Backup/restore drill** - requires running backup + restore against MySQL
+
+---
+
+## 2026-12-02 Addendum (repair/complete-audit-20261201, SHA fffeb87 + audit updates)
+
+Statuses below use only PASS / FAIL / BLOCKED / PENDING APPROVAL / NOT TESTED. No evidence is fabricated.
+
+### Frontend (re-verified this session)
+- `npm run lint` (`tsc --noEmit`): **PASS** (no output, exit 0)
+- Prior `npm test`, `npm run build`, `npm run check:bundle`, `npm ci`, `npx tsc --noEmit`: **PASS** (see sections above; also committed `c5ce829`/`b26f3d2` CI runs)
+- Frontend Clerk tests `clerk.test.ts` (vitest): **PASS** (committed `c5ce829`; `npm test` PASS)
+
+### Backend Clerk (re-verified this session)
+- Command: `php artisan test --filter='ClerkAuthTest|ClerkWebhookTest'` with `DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`, `DB_USERNAME=''`, `DB_PASSWORD=''`, `SESSION_DRIVER=array`, `CACHE_STORE=array`, `QUEUE_CONNECTION=sync`, `MAIL_MAILER=array`, `APP_KEY` test value.
+- Result: **PASS** (`Tests: 34 passed (84 assertions)`)
+- Coverage: JWT verify (JWKS + issuer + expiry + azp/`CLERK_AUTHORIZED_PARTIES` + audience + unknown-kid recovery + stale fallback + rotation detection + alg=none rejection + bad signature rejection), provisioning/sync, RBAC not trusting client claims, tenant isolation, webhook signature + idempotency + retry, admin identity link/revoke.
+- Broader auth/MFA/OAuth filters: **PASS** (committed `c5ce829`).
+
+### Backend full Feature suite (SQLite local)
+- Result: **PASS-with-known-local-failure**: `Tests: 492 passed, 1 failed`. Only failure `AgencyStorageOversightTest` (grouped-aggregate query count expects MySQL behavior; `array_sum()` on `GROUP BY` result). Pre-existing/DB-specific; **not caused by these changes**; **authoritative check is CI MySQL**. Clerk tests **PASS** inside this run.
+
+### Docker Compose env threading (this session)
+- `docker compose config`: **NOT TESTED** (no local Docker; no `docker`, `mysql`, or `python3`).
+- YAML structure unchanged by edits; single-line `KEY: value`; nested Compose default `${VITE_CLERK_PUBLISHABLE_KEY:-${CLERK_PUBLISHABLE_KEY:-}}` used; no `&&`/reset; nothing destructive. `npm run lint` **PASS** after edits.
+- `frontend/Dockerfile.prod` declares all `VITE_CLERK_*` ARGs + ENV. **Requires CI Docker validation.**
+
+### CI / Docker CI (GitHub Actions)
+- CI run `46818882376` (`b26f3d2`): **PASS**.
+- Prior CI run `46818882132` (`c5ce829`): **PASS**.
+- Docker Full Stack Integration run `46818882132` (`c5ce829`, job `143248030373`, step "Verify two-replica backend operation"): **FAIL** (diagnostics hardened in `c5ce829`); final green status on `c5ce829`/`fffeb87`: **BLOCKED** (no local Docker; GitHub API rate limit `core remaining 0`, reset epoch `1796192463`; `actions/jobs/{id}/logs` 403; UI requires login). **NOT TESTED** locally.
+- New commit `fffeb87` not yet pushed in this session; CI on `fffeb87` **NOT TESTED**.
+
+### Isolated package inspection + secret scan (this session)
+- `scripts/audit/inspect-packages-and-secrets.ps1` (`powershell -ExecutionPolicy Bypass -File ...`): **PASS**.
+- `deployment/hostinger/backend-app-93ada3d.zip`: readable; extracted in isolation; SHA-256 `cc1f53b1d4380fe685c98460a2c667eed1e499d6b9779b6da6a5d4610a792279`; **7570 files**; top-level `app bootstrap config database public resources routes storage vendor artisan composer.json composer.lock`.
+- `deployment/hostinger/backend-public-93ada3d.zip`: readable; extracted in isolation; SHA-256 `490076ff08d7b981b226fc88741c9bb6964b041c2626bbc295f98a6fca0033c4`; **4 files**.
+- Secret scan scope: every `git ls-files` tracked file + both extracted archives + `frontend/dist`. Case-sensitive. **0 live-credential findings**; **1 informational** (`Private key block` in `backend/tests/Feature/ClerkAuthTest.php` line 34, sha256:3021D90EB943, static TEST-ONLY RSA key, not used in production).
+- Triaged false positives (documented, no values printed): case-insensitive AWS-pattern match inside base64 Lighthouse screenshot payload (case-sensitive scan finds none); Stripe vendor README `sk_test_...` placeholder (no live key); vendor `BEGIN PRIVATE KEY` example markers (vendor excluded for that pattern); known placeholder keys.
+- Prior generated evidence with 15 redacted matches superseded by `AUDIT_EVIDENCE/isolated-package-and-secret-scan.md`. **No secrets printed; nothing exposed/committed.**
+- Evidence file: `AUDIT_EVIDENCE/isolated-package-and-secret-scan.md`. Reproduce: `powershell -ExecutionPolicy Bypass -File scripts/audit/inspect-packages-and-secrets.ps1`.
+
+### File-by-file ledger (this session)
+- `scripts/audit/generate-file-ledger.ps1`: **PASS**. `AUDIT/FILE_BY_FILE_LEDGER.md` regenerated from `git ls-files`. **1209 tracked, 1193 PASS, 16 PENDING APPROVAL, 0 unreviewed.** (was 1203 at `c5ce829`.)
+- `scripts/audit/inspect-packages-and-secrets.ps1`, `scripts/audit/generate-file-ledger.ps1`, staging package, `AUDIT_EVIDENCE/isolated-package-and-secret-scan.md` added this session.

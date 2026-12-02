@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-02  
 **Branch:** repair/complete-audit-20261201  
-**Final SHA:** bc38e20d5f380ea177f7d711b2837f4e16ca8260
+**Final SHA:** fffeb87 (this session; + audit updates; no runtime change)
 
 ## BLOCKED — Requires External Prerequisites
 
@@ -89,3 +89,21 @@
 The CI workflows (.github/workflows/ci.yml and docker-ci.yml) are configured to run on PRs.
 Creating a draft PR on GitHub will trigger the full CI pipeline including MySQL tests and Docker builds.
 These should be verified in CI since the local environment lacks the required services.
+
+---
+
+## 2026-12-02 Update (SHA fffeb87)
+
+### RESOLVED this session
+- Secret-scan triage of 15 redacted matches -> **0 live-credential findings; 1 informational test-only key**; scanner strengthened (case-sensitive, vendor exclusion). Evidence `AUDIT_EVIDENCE/isolated-package-and-secret-scan.md`. No secret committed/exposed.
+- Isolated ZIP inspection of tracked `deployment/hostinger/*.zip` -> **PASS** (hashes + listings recorded; no content committed).
+- Full tracked-repo audit + `AUDIT/FILE_BY_FILE_LEDGER.md` regenerated -> **1209 tracked, 1193 PASS, 16 PENDING APPROVAL, 0 unreviewed**.
+- Clerk env threading (`APP_URL`, backend Clerk, `VITE_CLERK_*`) through `docker-compose.yml` + `frontend/Dockerfile.prod`; env examples; **no production enablement**; `npm run lint` PASS.
+- Hostinger VPS **staging package** authored `deployment/hostinger-vps/STAGING.md` + `staging.env.example` + `staging-preflight.sh`. (Preparation only.)
+
+### ADDED / STILL BLOCKED / PENDING APPROVAL (not closed)
+- Docker CI "Verify two-replica backend operation" green status: **BLOCKED** (no local Docker; GitHub rate limit reset `1796192463`; logs 403). `fffeb87` CI **NOT TESTED**. `docker compose config` **NOT TESTED**. Docker image build/smoke **NOT TESTED**. (CI `b26f3d2`/`c5ce829` PASS; two-replica diagnostics hardened.)
+- Clerk live staging acceptance + production enablement: **PENDING APPROVAL / NOT TESTED** (Sanctum primary; `CLERK_AUTH_ENABLED=false`, `CLERK_ALLOW_PRODUCTION=false`; no incomplete Clerk flow exposed). Real Clerk instance not available.
+- Hostinger VPS staging execution: **BLOCKED** (owner-authorized separate VPS + DNS + secrets + TLS required; no purchase/DNS/deploy).
+- Owner-dependent (unchanged, not invented): **payment model**; **Sector 88 mapping**; **privacy/legal facts**; **Super Admin identities/policy**; **production domain/server credentials**; **production Clerk enablement**; **external monitoring/alerting** on staging/prod; **real SMTP/ClamAV/production MySQL**; **live malware scanning** operational check; **backup/restore drill**; **migration rollback on irreversible migrations** (restore verified backup + owner approval).
+- AgencyStorageOversightTest SQLite-local failure (MySQL-authoritative; pre-existing, not caused).

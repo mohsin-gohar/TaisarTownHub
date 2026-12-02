@@ -83,4 +83,39 @@
 - `AUDIT/ALL_MISSING_AND_PENDING_TASKS.md` — updated
 - `AUDIT/TENANT_ISOLATION_AUDIT.md` — updated
 - `AUDIT/CLERK_AUTH_AUDIT.md` — updated
-- `AUDIT/REPAIR_CHANGELOG.md` — updated
+- `AUDIT/REPAIR_CHANGELOG.md` - updated
+
+---
+
+## Commit fffeb87 - chore(audit+deploy): triage secret scan, thread Clerk env, add Hostinger VPS staging package
+
+**Branch:** repair/complete-audit-20261201 (not merged; no deploy; no DNS change)
+
+### Infrastructure
+- `docker-compose.yml` (MODIFIED)
+  - `APP_URL` now `${APP_URL:-https://api.taisartownhub.com}` on backend/worker/scheduler (staging-aware).
+  - Clerk backend env passed to `backend` + `worker` (`CLERK_AUTH_ENABLED`, `CLERK_ALLOW_PRODUCTION`, `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, `CLERK_JWT_ISSUER`, `CLERK_JWKS_URL`, `CLERK_AUTHORIZED_PARTIES`, `CLERK_JWT_AUDIENCE`, `CLERK_WEBHOOK_SIGNING_SECRET`, `CLERK_JWKS_CACHE_TTL`, `CLERK_CLOCK_SKEW_SECONDS`); defaults preserve Sanctum-only behavior; Clerk disabled unless explicitly enabled.
+  - `VITE_CLERK_*` build args passed to `frontend`; `VITE_CLERK_PUBLISHABLE_KEY: ${VITE_CLERK_PUBLISHABLE_KEY:-${CLERK_PUBLISHABLE_KEY:-}}` (either env name works; empty key keeps SPA on Sanctum).
+  - No fixed-container/port change; still separate-host staging.
+- `frontend/Dockerfile.prod` (MODIFIED): declares `VITE_CLERK_PUBLISHABLE_KEY`, `VITE_CLERK_SIGN_IN_URL`, `VITE_CLERK_SIGN_UP_URL`, `VITE_CLERK_AFTER_SIGN_IN_URL`, `VITE_CLERK_JWT_TEMPLATE` ARG + ENV.
+- `.env.example` + `deployment/hostinger-vps/.env.example` + `deployment/hostinger/backend.env.example` (MODIFIED): document staging + Clerk vars; **no secrets**; Clerk default-off.
+- `docker compose config`: NOT TESTED locally (no Docker); `npm run lint` PASS.
+
+### Audit tooling + evidence (NEW)
+- `scripts/audit/generate-file-ledger.ps1` - regenerate exact `git ls-files` inventory + counts.
+- `scripts/audit/inspect-packages-and-secrets.ps1` - isolated ZIP extraction (fresh temp dir outside repo) + case-sensitive redacted secret scan; prints fingerprints only, never values; triage notes.
+- `AUDIT_EVIDENCE/isolated-package-and-secret-scan.md` (NEW) - evidence: ZIP SHA-256 + listings + scan results. **0 live findings; 1 informational test-only key.** Supersedes earlier 15-match evidence.
+- `AUDIT/FILE_BY_FILE_LEDGER.md` (regenerated): **1209 tracked, 1193 PASS, 16 PENDING APPROVAL, 0 unreviewed** (was 1203 @ c5ce829).
+
+### Hostinger VPS staging package (NEW) `deployment/hostinger-vps/`
+- `STAGING.md` - production-mode-parity staging runbook: separate Docker host requirement (fixed container_name + host 80/443 + volumes), DB/Redis/APP_KEY/backup/TLS separation, sizing rationale (not fabricated capacity; validate `docker stats`), placeholder staging hostnames, env checklist, secrets, DNS/TLS, migrations, backup/restore/rollback, preflight+smoke, monitoring (no fabricated alerting; existing timer; external monitoring owner decision), Clerk PENDING APPROVAL, no production/payment/legal invention.
+- `staging.env.example` - staging `.env` template; `APP_ENV=production`/`APP_DEBUG=false` parity; separate staging DB; Clerk default-off; no secrets; no production domains.
+- `staging-preflight.sh` (NEW, POSIX bash) - staging preflight; production `preflight.sh` hard-requires production domains and cannot be reused; checks parity, `.env` 600, strong distinct secrets, staging hostname (rejects production domains + non-https/localhost), staging CORS, separate DB/Redis + non-production DB name, Clerk default-off, staging TLS, rendered `docker compose config` (fail-closed malware, `RUN_MIGRATIONS=false`, `APP_DEBUG=false`). NOT TESTED here (no Docker; no staging host).
+- Reuses existing `INSTALL.md`, `ENVIRONMENT.md`, `preflight.sh`, `deploy.sh`, `backup.sh`, `restore.sh`, `rollback.sh`, `smoke-test.sh`, `tls-bootstrap.sh`, `tls-renew.sh`, `tls-lib.sh`, `generate-app-key.sh`, `systemd/`.
+
+### Explicitly NOT done (unchanged hard rules)
+- No merge of PR #42; no production deploy; no DNS change; no infra purchase; no production Clerk enablement (`CLERK_AUTH_ENABLED=false`, `CLERK_ALLOW_PRODUCTION=false`); Sanctum remains primary; no payment model / Sector 88 / legal / Super Admin invention; no secret committed; no `git reset --hard`/`git clean`/force-push/branch deletion.
+
+### Evidence status
+- Frontend `npm run lint`: PASS. Backend `ClerkAuthTest|ClerkWebhookTest`: PASS (34/84). Full Feature SQLite: 492 pass / 1 pre-existing DB-specific `AgencyStorageOversightTest` fail (CI MySQL authoritative).
+- CI `b26f3d2` PASS; CI `c5ce829` PASS; Docker CI two-replica: prior FAIL + hardened diagnostics; green on `fffeb87` BLOCKED (no local Docker; GitHub rate limit). `fffeb87` CI NOT TESTED.

@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-02  
 **Branch:** repair/complete-audit-20261201  
-**Final SHA:** bc38e20d5f380ea177f7d711b2837f4e16ca8260
+**Final SHA:** fffeb87 (this session; + audit updates; no runtime change)
 
 ## Code/CI Readiness: PARTIALLY READY
 
@@ -101,3 +101,28 @@
 The code is verified and functional for frontend and basic API operations.
 Infrastructure blockers (MySQL, Docker, SMTP, ClamAV, VPS) prevent full production deployment.
 Business blockers (Clerk approval, Sector 88, provisioning policy) require owner decisions.
+
+---
+
+## 2026-12-02 Update (SHA fffeb87)
+
+**Release decision unchanged: NOT READY for production.** No merge, no deploy, no DNS change, no infra purchase. Sanctum remains primary; Clerk `CLERK_AUTH_ENABLED=false`, `CLERK_ALLOW_PRODUCTION=false`. Clerk production readiness **PENDING APPROVAL / BLOCKED**. Payment code preserved; payment model **PENDING APPROVAL**; Sector 88 mapping, privacy/legal facts, Super Admin identities/policy **BLOCKED/PENDING APPROVAL** (not invented).
+
+### Staging (Hostinger VPS) - PACKAGE PREPARED, EXECUTION BLOCKED
+- New `deployment/hostinger-vps/STAGING.md` + `staging.env.example` + `staging-preflight.sh`.
+- Staging runs **production-mode parity** (`APP_ENV=production`, `APP_DEBUG=false`) on a **separate Docker host/VPS** (fixed `container_name` + host 80/443 + volumes in `docker-compose.yml` prevent same-host staging+production).
+- Separate DB (`taisartownhub_staging`), separate Redis, separate `APP_KEY`, separate backup root, separate TLS + staging hostname; no production domain reuse; no secret reuse.
+- Sizing rationale documented (no fabricated capacity; >=4GB recommendation; validate `docker stats`); staging may be sized down only if marked smoke-only. **Actual staging host NOT provisioned; execution BLOCKED.**
+- Preflight/smoke/backup/restore/rollback reuse existing `preflight.sh`(prod-only)/`staging-preflight.sh`/`deploy.sh`/`smoke-test.sh`/`backup.sh`/`restore.sh`/`rollback.sh`/`tls-*.sh`. **No destructive DB reset; no migration auto-reverse; no `git reset --hard`/`git clean`.**
+- Clerk on staging: default-off; PENDING APPROVAL; no live Clerk acceptance NOT-tested claims upgraded.
+
+### Env threading - PASS (code) / NOT TESTED (Docker)
+- `APP_URL`, Clerk backend, `VITE_CLERK_*` now threaded through `docker-compose.yml` + `frontend/Dockerfile.prod`; `.env.example`s documented; no secrets. `npm run lint` PASS. `docker compose config` NOT TESTED (no Docker). CI Docker re-validation **BLOCKED** (rate limit).
+
+### Secret scan + packages - PASS
+- 0 live findings; 1 informational test-only key; isolated ZIPs readable (hashes in `AUDIT_EVIDENCE/isolated-package-and-secret-scan.md`); no secret committed; scan covers tracked + packages + `frontend/dist`.
+
+### CI - BLOCKED
+- CI `b26f3d2` PASS; CI `c5ce829` PASS; Docker CI two-replica prior FAIL + hardened; `fffeb87` CI NOT TESTED; Docker CI green BLOCKED (no local Docker; GitHub `core remaining 0`, reset `1796192463`; logs 403).
+
+**Staging Readiness:** PACKAGE PREPARED / EXECUTION BLOCKED (owner-authorized infra + DNS + secrets required). **Production Readiness:** NOT READY.
