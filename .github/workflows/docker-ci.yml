@@ -423,6 +423,8 @@ jobs:
           set -euo pipefail
           docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d --no-build --scale backend=2 backend
           deadline=$((SECONDS + 180))
+          healthy=0
+          replicas=()
           while [ "$SECONDS" -lt "$deadline" ]; do
             mapfile -t replicas < <(docker compose -f docker-compose.yml -f docker-compose.ci.yml ps -q backend)
             if [ "${#replicas[@]}" -eq 2 ]; then
@@ -441,10 +443,21 @@ jobs:
           done
           test "${#replicas[@]}" -eq 2
           test "$healthy" -eq 2
-          for attempt in $(seq 1 12); do
-            BODY=$(curl -fsS --retry 3 --retry-delay 1 --retry-connrefused http://localhost/api/health)
-            grep -q "healthy" <<<"$BODY"
+          # nginx re-resolves Docker DNS on a 10s TTL, so the gateway can
+          # legitimately return 502/503 for a few seconds while a replica is
+          # recreated during scaling. Retry, and never let `set -e` abort the
+          # loop on the first failed probe (that made the old loop useless).
+          gateway_ok=0
+          for attempt in $(seq 1 24); do
+            if BODY=$(curl -fsS --retry 2 --retry-delay 1 --retry-connrefused --max-time 10 http://localhost/api/health); then
+              if grep -q "healthy" <<<"$BODY"; then
+                gateway_ok=1
+                break
+              fi
+            fi
+            sleep 2
           done
+          test "$gateway_ok" -eq 1
           echo "two-replica gateway health requests passed"
       - name: Seed enterprise catalog (production-safe)
         # APP_ENV=production makes DatabaseSeeder run EnterpriseSeeder only:
