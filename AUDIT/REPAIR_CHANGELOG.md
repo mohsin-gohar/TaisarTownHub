@@ -1,15 +1,15 @@
-ï»¿# Repair Changelog
+# Repair Changelog
 
 **Branch:** repair/complete-audit-20261201  
-**Final SHA:** 6b4487cf598e464f68da971aebf951fc61d92031  
+**Final SHA:** 4b1cf5676d6623400f7fef5e9ef5e354d6195a00  
 **Date:** 2026-12-02
 
-> **Reconciliation @ 6b4487c:** PR #42 Open/Draft/not-merged, base `main`, mergeable=clean. Independently verified **CI 5/5 PASS** + **Docker CI 4/4 PASS** incl. two-replica + backup/restore + full-stack; MySQL PASS; Firefox+WebKit PASS. `6b4487c` = `c723a99`+`6b4487c` (`APP_API_PREFIX=api`) on top of `ddfe6ca`. Earlier changelog entries record historical commits/states; final audited SHA is `6b4487c`. No merge; no production; no Clerk enablement; no Sector 88.
+> **Reconciliation @ 4b1cf56 (2026-12-02):** PR #42 Open/Draft/not-merged, base `main`, HEAD `4b1cf56`. Independently verified on GitHub: **CI 5/5 PASS** (run 46872216902) + **Docker CI 4/4 PASS** (run 46872216912), incl. Full Stack Integration Test success (job 143430229110). Commits on top of prior 6b4487c: `9b6fcf3` (dockerignore + Clerk lazy-load), `4a6f04c` (audit reconciliation), `4b1cf56` (fix backend/.dockerignore to keep `scripts/healthcheck.php`). Earlier changelog entries preserve historical context. No merge; no production; no Clerk enablement; no Sector 88.
 
-## Commit 1: f5336e5 â€” feat: complete repository audit, repair, and Clerk authentication (Stage 1)
+## Commit 1: f5336e5 — feat: complete repository audit, repair, and Clerk authentication (Stage 1)
 
 ### Backend
-- `backend/config/clerk.php` (NEW) â€” Clerk configuration
+- `backend/config/clerk.php` (NEW) — Clerk configuration
 - `backend/database/migrations/2026_12_01_000002_add_clerk_identity_foundation.php` (NEW)
 - `backend/database/migrations/2026_12_01_000003_create_clerk_webhook_events_table.php` (NEW)
 - `backend/app/Models/ClerkIdentityLink.php` (NEW)
@@ -43,27 +43,27 @@
 - `.github/workflows/docker-ci.yml` (MODIFIED)
 - `AUDIT/*` (9 files NEW)
 
-## Commit 2: d926aea â€” fix: complete outstanding repairs
+## Commit 2: d926aea — fix: complete outstanding repairs
 
 ### Backend
-- `backend/bootstrap/app.php` (MODIFIED â€” middleware priority)
-- `backend/app/Http/Middleware/AgencyContext.php` (MODIFIED â€” request user resolution)
-- `backend/app/Support/ClerkJwtVerifier.php` (MODIFIED â€” azp, audience, nbf, kid recovery)
-- `backend/app/Support/ClerkIdentityResolver.php` (MODIFIED â€” transactional, revoked check)
-- `backend/app/Http/Controllers/Api/ClerkWebhookController.php` (MODIFIED â€” DB error distinction, retry)
-- `backend/routes/api_definitions.php` (MODIFIED â€” Clerk on protected routes)
-- `backend/.env.example` (MODIFIED â€” CLERK_JWT_AUDIENCE)
-- `backend/config/clerk.php` (MODIFIED â€” audience config)
+- `backend/bootstrap/app.php` (MODIFIED — middleware priority)
+- `backend/app/Http/Middleware/AgencyContext.php` (MODIFIED — request user resolution)
+- `backend/app/Support/ClerkJwtVerifier.php` (MODIFIED — azp, audience, nbf, kid recovery)
+- `backend/app/Support/ClerkIdentityResolver.php` (MODIFIED — transactional, revoked check)
+- `backend/app/Http/Controllers/Api/ClerkWebhookController.php` (MODIFIED — DB error distinction, retry)
+- `backend/routes/api_definitions.php` (MODIFIED — Clerk on protected routes)
+- `backend/.env.example` (MODIFIED — CLERK_JWT_AUDIENCE)
+- `backend/config/clerk.php` (MODIFIED — audience config)
 
 ### Frontend
-- `frontend/src/App.tsx` (MODIFIED â€” provider hierarchy, Sector 88 text)
-- `frontend/src/auth/ClerkAuth.tsx` (MODIFIED â€” effect fix)
-- `frontend/src/auth/ClerkSessionBridge.tsx` (MODIFIED â€” ref pattern)
+- `frontend/src/App.tsx` (MODIFIED — provider hierarchy, Sector 88 text)
+- `frontend/src/auth/ClerkAuth.tsx` (MODIFIED — effect fix)
+- `frontend/src/auth/ClerkSessionBridge.tsx` (MODIFIED — ref pattern)
 
 ### Audit
 - `AUDIT/*` (4 new files, 5 updated)
 
-## Commit 3: bc38e20 â€” merge: integrate origin/main
+## Commit 3: bc38e20 — merge: integrate origin/main
 
 ### Merged from origin/main
 - Stripe invoicing gateway and tests
@@ -78,13 +78,13 @@
 - `backend/routes/api_definitions.php`: merged Stripe invoice routes, applied Clerk dual-auth, removed redundant auth:sanctum
 
 ### Post-merge fixes
-- `frontend/public/sitemap.xml` â€” added privacy-policy URL
-- `AUDIT/TEST_EVIDENCE.md` â€” updated with actual results
-- `AUDIT/MASTER_AUDIT_REPORT.md` â€” updated with final state
-- `AUDIT/DEPLOYMENT_READINESS.md` â€” updated
-- `AUDIT/ALL_MISSING_AND_PENDING_TASKS.md` â€” updated
-- `AUDIT/TENANT_ISOLATION_AUDIT.md` â€” updated
-- `AUDIT/CLERK_AUTH_AUDIT.md` â€” updated
+- `frontend/public/sitemap.xml` — added privacy-policy URL
+- `AUDIT/TEST_EVIDENCE.md` — updated with actual results
+- `AUDIT/MASTER_AUDIT_REPORT.md` — updated with final state
+- `AUDIT/DEPLOYMENT_READINESS.md` — updated
+- `AUDIT/ALL_MISSING_AND_PENDING_TASKS.md` — updated
+- `AUDIT/TENANT_ISOLATION_AUDIT.md` — updated
+- `AUDIT/CLERK_AUTH_AUDIT.md` — updated
 - `AUDIT/REPAIR_CHANGELOG.md` - updated
 
 ---

@@ -2,9 +2,9 @@
 
 **Date:** 2026-12-02  
 **Branch:** repair/complete-audit-20261201  
-**Final SHA:** 6b4487cf598e464f68da971aebf951fc61d92031
+**Final SHA:** 4b1cf5676d6623400f7fef5e9ef5e354d6195a00
 
-> **Reconciliation @ 6b4487c:** PR #42 Open/Draft/not-merged, base `main`, mergeable=clean. Code + automated CI **PASS** (5/5), Docker **PASS** (4/4 incl. two-replica + backup/restore + full-stack), MySQL **PASS**, Firefox+WebKit **PASS**, backup/restore CI **PASS**. **File audit synced** to `6b4487c`. But **Hostinger VPS staging NOT verified** and **production NOT ready**. Before production on a real VPS: **SMTP delivery, ClamAV scanning, Redis/queues/scheduler, HTTPS/TLS, private storage, monitoring, scheduled backups + restore drill, production domain/server secrets, production MySQL** must be verified. **Clerk production approval PENDING; business/legal (Sector 88, payment model, privacy, Super Admin) decisions pending.** No merge; no deploy; no DNS; no Clerk enablement; no Sector 88 assignment. Local unpushed `9b6fcf3` separate, not in `6b4487c`.
+> **Reconciliation @ 4b1cf56:** PR #42 Open/Draft/not-merged, base `main`, mergeable=clean. Code + automated CI **PASS** (5/5), Docker **PASS** (4/4 incl. two-replica + backup/restore + full-stack), MySQL **PASS**, Firefox+WebKit **PASS**, backup/restore CI **PASS**. **File audit synced** to `4b1cf56`. But **Hostinger VPS staging NOT verified** and **production NOT ready**. Before production on a real VPS: **SMTP delivery, ClamAV scanning, Redis/queues/scheduler, HTTPS/TLS, private storage, monitoring, scheduled backups + restore drill, production domain/server secrets, production MySQL** must be verified. **Clerk production approval PENDING; business/legal (Sector 88, payment model, privacy, Super Admin) decisions pending.** No merge; no deploy; no DNS; no Clerk enablement; no Sector 88 assignment. Local unpushed `9b6fcf3` separate, not in `6b4487c`.
 
 ## Code/CI Readiness: PARTIALLY READY
 
@@ -124,7 +124,7 @@ Business blockers (Clerk approval, Sector 88, provisioning policy) require owner
 ### Secret scan + packages - PASS
 - 0 live findings; 1 informational test-only key; isolated ZIPs readable (hashes in `AUDIT_EVIDENCE/isolated-package-and-secret-scan.md`); no secret committed; scan covers tracked + packages + `frontend/dist`.
 
-### CI - PASS (remote `6b4487c`)
+### CI - PASS (remote `4b1cf56`)
 - CI `6b4487c` **5/5 PASS**; Docker CI `6b4487c` **4/4 PASS** (two-replica, backup/restore, full-stack; Nginx; private vault; readiness; smoke); ancestors `b26f3d2`/`c5ce829`/`fffeb87` PASS; historical local `c5ce829` two-replica FAIL superseded; `docker compose config` **NOT TESTED** locally; no local Docker.
 
 **Staging Readiness:** PACKAGE PREPARED / EXECUTION BLOCKED (owner-authorized infra + DNS + secrets required). **Production Readiness:** NOT READY.

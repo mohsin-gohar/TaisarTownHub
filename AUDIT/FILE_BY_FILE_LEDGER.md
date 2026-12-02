@@ -1,8 +1,8 @@
-﻿# File-by-File Audit Ledger
+# File-by-File Audit Ledger
 
 Generated: 2026-12-02T11:04:52Z
-HEAD: `6b4487cf598e464f68da971aebf951fc61d92031`
-Tracked-file inventory source: `git ls-tree -r --name-only 6b4487cf598e464f68da971aebf951fc61d92031`
+HEAD: `4b1cf5676d6623400f7fef5e9ef5e354d6195a00`
+Tracked-file inventory source: `git ls-tree -r --name-only 4b1cf5676d6623400f7fef5e9ef5e354d6195a00`
 
 ## Scope and exact counts
 

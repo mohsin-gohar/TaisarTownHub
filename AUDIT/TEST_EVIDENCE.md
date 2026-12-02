@@ -1,11 +1,11 @@
-ï»¿# Test Evidence
+# Test Evidence
 
 **Date:** 2026-12-02  
 **Branch:** repair/complete-audit-20261201  
-**Final SHA:** 6b4487cf598e464f68da971aebf951fc61d92031  
+**Final SHA:** 4b1cf5676d6623400f7fef5e9ef5e354d6195a00  
 **Environment:** Windows 11, PHP 8.2.12, Node 26.6.0, MySQL 8.4.9 (standalone), Git Bash
 
-> **Reconciliation @ 6b4487c (2026-12-02):** independent GitHub verification of PR #42 (Open, Draft, not merged, base `main`, HEAD `6b4487c`, mergeable=clean) reports **CI 5/5 PASS** (backend, frontend, Chromium, Firefox/WebKit, OpenAPI) and **Docker CI 4/4 PASS** (backend/frontend images, backup restore, full-stack integration incl. Nginx validation, private vault persistence/isolation, full-stack startup/readiness, two-replica backend operation, integration smoke, backup/restore CI drill). **MySQL tests PASS (CI MySQL 8.4); Firefox + WebKit PASS; Docker integration PASS; backup/restore CI drill PASS.** Local-only notes in sections below (e.g. "Docker NOT TESTED", "no local Docker", "NOT TESTED" for ShellCheck/SMTP, and my local-only addendum claims) record the state at the time on THIS machine; they are superseded for remote `6b4487c`. Local SQLite `AgencyStorageOversightTest` failure remains pre-existing/DB-specific (CI MySQL authoritative; not caused). See `AUDIT/FILE_BY_FILE_LEDGER.md`. **Not merged; production not ready; Clerk PENDING APPROVAL; staging not verified.**
+> **Reconciliation @ 4b1cf56 (2026-12-02):** independent GitHub verification of PR #42 (Open, Draft, not merged, base `main`, HEAD `4b1cf56`, mergeable=clean) reports **CI 5/5 PASS** (backend, frontend, Chromium, Firefox/WebKit, OpenAPI) and **Docker CI 4/4 PASS** (backend/frontend images, backup restore, full-stack integration incl. Nginx validation, private vault persistence/isolation, full-stack startup/readiness, two-replica backend operation, integration smoke, backup/restore CI drill). **MySQL tests PASS (CI MySQL 8.4); Firefox + WebKit PASS; Docker integration PASS; backup/restore CI drill PASS.** Local-only notes in sections below (e.g. "Docker NOT TESTED", "no local Docker", "NOT TESTED" for ShellCheck/SMTP, and my local-only addendum claims) record the state at the time on THIS machine; they are superseded for remote `4b1cf56`. Local SQLite `AgencyStorageOversightTest` failure remains pre-existing/DB-specific (CI MySQL authoritative; not caused). See `AUDIT/FILE_BY_FILE_LEDGER.md`. **Not merged; production not ready; Clerk PENDING APPROVAL; staging not verified.**
 
 ## Frontend Verification
 
@@ -42,7 +42,7 @@ Result: Build successful, 11 sitemap URLs, prerender complete
 ```
 Command: npm run check:bundle
 Exit code: 0
-Result: OK â€” no private ERP data or demo credentials in public chunks
+Result: OK — no private ERP data or demo credentials in public chunks
 ```
 
 ### Playwright E2E (Chromium)
@@ -113,27 +113,27 @@ Result: No syntax errors
 ### ShellCheck
 ```
 Command: shellcheck scripts/backup.sh
-Status: NOT TESTED â€” ShellCheck not installed
+Status: NOT TESTED — ShellCheck not installed
 ```
 
-## Infrastructure (NOT TESTED â€” requires Docker)
+## Infrastructure (NOT TESTED — requires Docker)
 
 ### Docker Build
 ```
 Command: docker compose build
-Status: NOT TESTED â€” Docker not available
+Status: NOT TESTED — Docker not available
 ```
 
 ### Docker Compose Smoke Test
 ```
 Command: docker compose up -d
-Status: NOT TESTED â€” Docker not available
+Status: NOT TESTED — Docker not available
 ```
 
 ### Backup/Restore Drill
 ```
 Command: bash scripts/backup.sh + restore-drill
-Status: NOT TESTED â€” requires running backup against MySQL
+Status: NOT TESTED — requires running backup against MySQL
 ```
 
 ## Summary
@@ -154,7 +154,7 @@ Status: NOT TESTED â€” requires running backup against MySQL
 
 ---
 
-## 2026-12-02 Addendum (repair/complete-audit-20261201, reconciled @ 6b4487c + audit updates)
+## 2026-12-02 Addendum (repair/complete-audit-20261201, reconciled @ 4b1cf56 + audit updates)
 
 Statuses below use only PASS / FAIL / BLOCKED / PENDING APPROVAL / NOT TESTED. No evidence is fabricated.
 
@@ -180,7 +180,7 @@ Statuses below use only PASS / FAIL / BLOCKED / PENDING APPROVAL / NOT TESTED. N
 ### CI / Docker CI (GitHub Actions)
 - CI run `46818882376` (`b26f3d2`): **PASS**.
 - Prior CI run `46818882132` (`c5ce829`): **PASS**.
-- Docker Full Stack Integration on remote `6b4487c`: **PASS** (independently verified 4/4; two-replica backend operation, Nginx validation, private vault persistence/isolation, full-stack readiness, integration smoke; hardened diagnostics in `c5ce829` retained). Historical local `c5ce829` run `46818882132` job `143248030373` step "Verify two-replica backend operation" was **FAIL** before hardening; subsequent remote `6b4487c` **PASS**. **`docker compose config` locally NOT TESTED** (no local Docker on this machine; unchanged). **Backup/restore CI drill PASS** on `6b4487c`.
+- Docker Full Stack Integration on remote `4b1cf56`: **PASS** (independently verified 4/4; two-replica backend operation, Nginx validation, private vault persistence/isolation, full-stack readiness, integration smoke; hardened diagnostics in `c5ce829` retained). Historical local `c5ce829` run `46818882132` job `143248030373` step "Verify two-replica backend operation" was **FAIL** before hardening; subsequent remote `4b1cf56` **PASS**. **`docker compose config` locally NOT TESTED** (no local Docker on this machine; unchanged). **Backup/restore CI drill PASS** on `4b1cf56`.
 - `fffeb87`/`ddfe6ca` are ancestors of `6b4487c`; `6b4487c` adds `APP_API_PREFIX=api` to Laravel services (`c723a99`,`6b4487c`). Local-only unpushed lightweight commit `9b6fcf3` exists separately and is **not** part of `6b4487c`.
 
 ### Isolated package inspection + secret scan (this session)

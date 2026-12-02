@@ -2,9 +2,9 @@
 
 **Date:** 2026-12-02  
 **Branch:** repair/complete-audit-20261201  
-**Final SHA:** 6b4487cf598e464f68da971aebf951fc61d92031
+**Final SHA:** 4b1cf5676d6623400f7fef5e9ef5e354d6195a00
 
-> **Reconciliation @ 6b4487c:** PR #42 Open/Draft/not-merged, base `main`, mergeable=clean. **CI 5/5 PASS; Docker CI 4/4 PASS; MySQL PASS; Firefox+WebKit PASS; Docker integration PASS; backup/restore CI PASS.** Older "NOT TESTED/BLOCKED" rows below are historical local-only notes superseded for remote `6b4487c` where explicitly corrected; **production-only items remain blocked** (real VPS SMTP/ClamAV/HTTPS/private storage/monitoring/scheduled backups/production MySQL; production domain/server secrets; Clerk production approval; business/legal decisions incl. payment model, Sector 88, privacy, Super Admin). **Staging NOT verified; production NOT ready; no merge/deploy/DNS/Clerk-enable/Sector-88.**
+> **Reconciliation @ 4b1cf56:** PR #42 Open/Draft/not-merged, base `main`, mergeable=clean. **CI 5/5 PASS; Docker CI 4/4 PASS; MySQL PASS; Firefox+WebKit PASS; Docker integration PASS; backup/restore CI PASS.** Older "NOT TESTED/BLOCKED" rows below are historical local-only notes superseded for remote `4b1cf56` where explicitly corrected; **production-only items remain blocked** (real VPS SMTP/ClamAV/HTTPS/private storage/monitoring/scheduled backups/production MySQL; production domain/server secrets; Clerk production approval; business/legal decisions incl. payment model, Sector 88, privacy, Super Admin). **Staging NOT verified; production NOT ready; no merge/deploy/DNS/Clerk-enable/Sector-88.**
 
 ## BLOCKED — Requires External Prerequisites
 
@@ -94,7 +94,7 @@ These should be verified in CI since the local environment lacks the required se
 
 ---
 
-## 2026-12-02 Update (reconciled @ 6b4487c)
+## 2026-12-02 Update (reconciled @ 4b1cf56)
 
 ### RESOLVED this session
 - Secret-scan triage of 15 redacted matches -> **0 live-credential findings; 1 informational test-only key**; scanner strengthened (case-sensitive, vendor exclusion). Evidence `AUDIT_EVIDENCE/isolated-package-and-secret-scan.md`. No secret committed/exposed.
@@ -104,7 +104,7 @@ These should be verified in CI since the local environment lacks the required se
 - Hostinger VPS **staging package** authored `deployment/hostinger-vps/STAGING.md` + `staging.env.example` + `staging-preflight.sh`. (Preparation only.)
 
 ### ADDED / STILL BLOCKED / PENDING APPROVAL (not closed)
-- Docker CI two-replica + full-stack on `6b4487c`: **PASS** (independently verified 4/4 incl. Nginx, private vault, readiness, smoke, backup/restore; two-replica diagnostics hardened). Historical local `c5ce829` two-replica FAIL superseded. **`docker compose config` NOT TESTED** locally (no local Docker). CI `6b4487c` **5/5 PASS**. (GitHub rate limit noted earlier does not negate user-reported independent verification.)
+- Docker CI two-replica + full-stack on `4b1cf56`: **PASS** (independently verified 4/4 incl. Nginx, private vault, readiness, smoke, backup/restore; two-replica diagnostics hardened). Historical local `c5ce829` two-replica FAIL superseded. **`docker compose config` NOT TESTED** locally (no local Docker). CI `6b4487c` **5/5 PASS**. (GitHub rate limit noted earlier does not negate user-reported independent verification.)
 - Clerk live staging acceptance + production enablement: **PENDING APPROVAL / NOT TESTED** (Sanctum primary; `CLERK_AUTH_ENABLED=false`, `CLERK_ALLOW_PRODUCTION=false`; no incomplete Clerk flow exposed). Real Clerk instance not available.
 - Hostinger VPS staging execution: **BLOCKED** (owner-authorized separate VPS + DNS + secrets + TLS required; no purchase/DNS/deploy).
 - Owner-dependent (unchanged, not invented): **payment model**; **Sector 88 mapping**; **privacy/legal facts**; **Super Admin identities/policy**; **production domain/server credentials**; **production Clerk enablement**; **external monitoring/alerting** on staging/prod; **real SMTP/ClamAV/production MySQL**; **live malware scanning** operational check; **backup/restore drill**; **migration rollback on irreversible migrations** (restore verified backup + owner approval).
