@@ -151,6 +151,7 @@ services:
       APP_DEBUG: "false"
       APP_KEY: ${APP_KEY:?Set APP_KEY in the deployment environment (php artisan key:generate)}
       APP_URL: ${APP_URL:-https://api.taisartownhub.com}
+      APP_API_PREFIX: api
       FRONTEND_URL: ${FRONTEND_URL:-https://taisartownhub.com}
       DB_CONNECTION: mysql
       DB_HOST: mysql
@@ -406,6 +407,7 @@ services:
       APP_DEBUG: "false"
       APP_KEY: ${APP_KEY:?Set APP_KEY in the deployment environment (php artisan key:generate)}
       APP_URL: ${APP_URL:-https://api.taisartownhub.com}
+      APP_API_PREFIX: api
       FRONTEND_URL: ${FRONTEND_URL:-https://taisartownhub.com}
       DB_CONNECTION: mysql
       DB_HOST: mysql
