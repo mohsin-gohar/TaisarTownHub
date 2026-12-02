@@ -4,3 +4,15 @@ dist
 .env.*
 !.env.example
 *.test.ts
+
+# Extra non-runtime exclusions (lightweight image; safe, non-destructive)
+.git
+.gitignore
+*.md
+e2e
+playwright.config.*
+*.spec.*
+*.test.tsx
+*.test.mts
+tests
+.eslintcache

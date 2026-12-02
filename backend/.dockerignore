@@ -13,3 +13,23 @@ tests
 .php-cs-fixer.cache
 # Never bake developer-generated framework caches into a production image.
 bootstrap/cache/*.php
+
+# Extra non-runtime exclusions (lightweight image; safe, non-destructive)
+.git
+.github
+.gitignore
+*.md
+docs
+AUDIT
+AUDIT_EVIDENCE
+deployment
+scripts
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/private/quarantine/*
+*.log
+.phpunit.result.cache
+.php-cs-fixer.cache
+node_modules

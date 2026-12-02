@@ -12,7 +12,10 @@ import { ConfirmDialogHost } from './components/common/ConfirmDialog';
 import { DeviceFrame } from './components/presentation/DeviceFrame';
 import { PresentationBar } from './components/presentation/PresentationBar';
 import { ClerkFeatureProvider } from './auth/ClerkAuth';
-import { ClerkSessionBridge } from './auth/ClerkSessionBridge';
+// Lazy-load Clerk bridge so @clerk/* is not in the base bundle when disabled.
+const ClerkSessionBridge = lazy(() =>
+  import('./auth/ClerkSessionBridge').then((m) => ({ default: m.ClerkSessionBridge }))
+);
 import { ClerkMfaGate } from './auth/ClerkMfaGate';
 import { CLERK_INTEGRATION_ACTIVE } from './config/clerk';
 import { APP_MODE } from './config/appMode';
@@ -819,7 +822,11 @@ const AuthFlowGate: React.FC = () => {
     return (
       <ErrorBoundary>
         <AppProvider>
-          {CLERK_INTEGRATION_ACTIVE && <ClerkSessionBridge />}
+          {CLERK_INTEGRATION_ACTIVE && (
+            <Suspense fallback={null}>
+              <ClerkSessionBridge />
+            </Suspense>
+          )}
           {CLERK_INTEGRATION_ACTIVE && <ClerkMfaGate />}
           <MainAppContent />
         </AppProvider>

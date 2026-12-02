@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { useApp } from '../../context/AppContext';
 import { getPendingMfaChallenge, clearPendingMfaChallenge, setAuthToken } from '../../services/api';
 import { api } from '../../services/api';
@@ -6,7 +6,10 @@ import { MfaChallengeForm } from '../common/MfaChallengeForm';
 import { useSectorOptions } from '../../hooks/useSectorOptions';
 import { PHASE_OPTIONS, sectorsForPhase } from '../../utils/sectorOptions';
 import { CLERK_INTEGRATION_ACTIVE } from '../../config/clerk';
-import { ClerkAuthScreen } from '../../auth/ClerkAuthScreen';
+// Lazy-load Clerk so @clerk/* is not in the base bundle when Clerk is disabled.
+const ClerkAuthScreen = lazy(() =>
+  import('../../auth/ClerkAuthScreen').then((m) => ({ default: m.ClerkAuthScreen }))
+);
 import {
   Building2,
   ArrowRight,
@@ -334,7 +337,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialTab = 'signin' }) => 
         {/* Clerk-hosted auth when configured: sign-in, sign-up, verification,
             password recovery and MFA are all owned by Clerk. */}
         {CLERK_INTEGRATION_ACTIVE && (
-          <ClerkAuthScreen mode={tab === 'signin' ? 'sign-in' : 'sign-up'} />
+          <Suspense fallback={null}>
+            <ClerkAuthScreen mode={tab === 'signin' ? 'sign-in' : 'sign-up'} />
+          </Suspense>
         )}
 
         {/* TAB 1: SIGN IN */}

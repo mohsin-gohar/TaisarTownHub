@@ -1,0 +1,65 @@
+# Root Docker build context (used when building from repo root).
+# Safe exclusions; nothing tracked for runtime is removed. Non-destructive.
+
+# VCS / IDE
+.git
+.gitignore
+.github
+.gitlab
+.vscode
+.idea
+.editorconfig
+
+# Environment / secrets (never bake; also not needed as build inputs)
+.env
+.env.*
+!.env.example
+*.env.local
+*.env.*.local
+
+# Dependencies / build output (rebuilt inside image)
+node_modules
+frontend/node_modules
+backend/vendor
+frontend/dist
+dist
+backend/bootstrap/cache/*.php
+
+# Tests / audit / docs / packaging (not runtime)
+backend/tests
+frontend/e2e
+frontend/node_modules
+**/*.test.*
+**/*.spec.*
+AUDIT
+AUDIT_EVIDENCE
+audit
+scripts/audit
+docs
+*.md
+!README.md
+!.env.example
+
+# Local DB / caches / logs / temp
+backend/storage/logs
+backend/storage/framework/cache
+backend/storage/framework/sessions
+backend/storage/framework/views
+backend/storage/app/private/documents
+backend/storage/app/private/quarantine
+backend/storage/*.key
+*.sqlite
+*.sqlite3
+*.log
+.phpunit.result.cache
+.php-cs-fixer.cache
+
+# Hostinger packaging artifacts (tracked, but not Docker build inputs)
+deployment
+deployment/hostinger
+deployment/hostinger-vps
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
