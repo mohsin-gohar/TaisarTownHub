@@ -26,3 +26,11 @@ Route::prefix('v1')->group(function (): void {
     require __DIR__ . '/api_definitions.php';
 });
 
+// /api/* prefix for Hostinger api.taisartownhub.com subdomain compatibility.
+// The frontend defaults to https://api.taisartownhub.com/api; these routes
+// make /api/health, /api/agencies, etc. resolve through the same controllers
+// already registered at / and /v1/.
+Route::prefix('api')->group(function (): void {
+    require __DIR__ . '/api_definitions.php';
+});
+
