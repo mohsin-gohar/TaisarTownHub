@@ -1,8 +1,10 @@
-﻿# Deployment Readiness
+# Deployment Readiness
 
 **Date:** 2026-12-02  
 **Branch:** repair/complete-audit-20261201  
-**Final SHA:** fffeb87 (this session; + audit updates; no runtime change)
+**Final SHA:** 6b4487cf598e464f68da971aebf951fc61d92031
+
+> **Reconciliation @ 6b4487c:** PR #42 Open/Draft/not-merged, base `main`, mergeable=clean. Code + automated CI **PASS** (5/5), Docker **PASS** (4/4 incl. two-replica + backup/restore + full-stack), MySQL **PASS**, Firefox+WebKit **PASS**, backup/restore CI **PASS**. **File audit synced** to `6b4487c`. But **Hostinger VPS staging NOT verified** and **production NOT ready**. Before production on a real VPS: **SMTP delivery, ClamAV scanning, Redis/queues/scheduler, HTTPS/TLS, private storage, monitoring, scheduled backups + restore drill, production domain/server secrets, production MySQL** must be verified. **Clerk production approval PENDING; business/legal (Sector 88, payment model, privacy, Super Admin) decisions pending.** No merge; no deploy; no DNS; no Clerk enablement; no Sector 88 assignment. Local unpushed `9b6fcf3` separate, not in `6b4487c`.
 
 ## Code/CI Readiness: PARTIALLY READY
 
@@ -18,11 +20,11 @@
 - Git integration (merge origin/main): PASS
 
 ### Not Verified (BLOCKED)
-- Backend MySQL tests: BLOCKED (MySQL not available)
-- Docker image build: BLOCKED (Docker not available)
-- Docker Compose smoke test: BLOCKED (Docker not available)
+- Backend MySQL tests: PASS on remote CI MySQL 8.4 (`6b4487c`); local MySQL not available
+- Docker image build: PASS (remote Docker CI `6b4487c`; local Docker not available)
+- Docker Compose smoke test: PASS (remote Docker CI full-stack `6b4487c`; local `docker compose config` not tested)
 - Bash syntax check: BLOCKED (Bash not available)
-- Backup/restore drill: BLOCKED (Bash + MySQL not available)
+- Backup/restore drill: PASS (remote Docker CI backup/restore `6b4487c`; local drill not run)
 - ShellCheck: BLOCKED (ShellCheck not available)
 
 ## Staging Readiness: NOT READY
@@ -122,7 +124,7 @@ Business blockers (Clerk approval, Sector 88, provisioning policy) require owner
 ### Secret scan + packages - PASS
 - 0 live findings; 1 informational test-only key; isolated ZIPs readable (hashes in `AUDIT_EVIDENCE/isolated-package-and-secret-scan.md`); no secret committed; scan covers tracked + packages + `frontend/dist`.
 
-### CI - BLOCKED
-- CI `b26f3d2` PASS; CI `c5ce829` PASS; Docker CI two-replica prior FAIL + hardened; `fffeb87` CI NOT TESTED; Docker CI green BLOCKED (no local Docker; GitHub `core remaining 0`, reset `1796192463`; logs 403).
+### CI - PASS (remote `6b4487c`)
+- CI `6b4487c` **5/5 PASS**; Docker CI `6b4487c` **4/4 PASS** (two-replica, backup/restore, full-stack; Nginx; private vault; readiness; smoke); ancestors `b26f3d2`/`c5ce829`/`fffeb87` PASS; historical local `c5ce829` two-replica FAIL superseded; `docker compose config` **NOT TESTED** locally; no local Docker.
 
 **Staging Readiness:** PACKAGE PREPARED / EXECUTION BLOCKED (owner-authorized infra + DNS + secrets required). **Production Readiness:** NOT READY.

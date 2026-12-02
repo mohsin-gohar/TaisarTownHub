@@ -3,12 +3,25 @@
 # This is an evidence generator, not a substitute for source review: every
 # row records the exact review basis used for that file.
 
+param(
+    # Git ref whose tracked tree is inventoried. Defaults to current HEAD.
+    [string]$Ref = ''
+)
+
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 
 $generatedAt = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-$head = (git rev-parse HEAD).Trim()
-$files = @(git ls-files)
+if ([string]::IsNullOrWhiteSpace($Ref)) {
+    $head = (git rev-parse HEAD).Trim()
+    $files = @(git ls-files)
+    $source = 'git ls-files'
+} else {
+    # Inventory exactly the tracked tree of the requested ref (reconciliation).
+    $head = (git rev-parse $Ref).Trim()
+    $files = @(git ls-tree -r --name-only $Ref)
+    $source = "git ls-tree -r --name-only $Ref"
+}
 
 function Get-Category([string]$path) {
     $parts = $path -split '/'
@@ -99,7 +112,7 @@ $out = @"
 
 Generated: $generatedAt
 HEAD: ``$head``
-Tracked-file inventory source: ``git ls-files``
+Tracked-file inventory source: ``$source``
 
 ## Scope and exact counts
 
@@ -107,7 +120,7 @@ Tracked-file inventory source: ``git ls-files``
 - Files with a completed review row: **$reviewed**
 - Files with review complete but owner/business-data decision pending: **$pending**
 - Unreviewed tracked files: **0**
-- Excluded from inventory: untracked ``node_modules/``, ``vendor/``, ``dist/``, ``test-results/`` artifacts, local ``.env*`` files, and the two untracked Hostinger ZIPs. These are inspected separately in the isolated-package section and are not committed.
+- Excluded from inventory: untracked ``node_modules/``, ``vendor/``, ``dist/``, ``test-results/`` artifacts, local ``.env*`` files. NOTE: ``deployment/hostinger/*.zip`` are **tracked** and ARE included in inventory; tracked ZIPs are additionally inspected in isolation (see isolated-package section). Nothing tracked for runtime is removed.
 
 > Status vocabulary: PASS, FAIL, BLOCKED, PENDING APPROVAL, NOT TESTED. "REVIEWED" in the table below is an inventory/review status, not a claim of runtime acceptance.
 
@@ -135,7 +148,7 @@ $($rows -join "`n")
 
 ## Isolated deployment package inspection
 
-The following untracked files are intentionally NOT committed and are inspected only in a temporary directory:
+The following **tracked** deployment packages are inspected in isolation in a temporary directory (not modified, not re-committed):
 
 - ``deployment/hostinger/backend-app-93ada3d.zip``
 - ``deployment/hostinger/backend-public-93ada3d.zip``

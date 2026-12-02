@@ -1,8 +1,10 @@
 ﻿# Repair Changelog
 
 **Branch:** repair/complete-audit-20261201  
-**Final SHA:** bc38e20d5f380ea177f7d711b2837f4e16ca8260  
+**Final SHA:** 6b4487cf598e464f68da971aebf951fc61d92031  
 **Date:** 2026-12-02
+
+> **Reconciliation @ 6b4487c:** PR #42 Open/Draft/not-merged, base `main`, mergeable=clean. Independently verified **CI 5/5 PASS** + **Docker CI 4/4 PASS** incl. two-replica + backup/restore + full-stack; MySQL PASS; Firefox+WebKit PASS. `6b4487c` = `c723a99`+`6b4487c` (`APP_API_PREFIX=api`) on top of `ddfe6ca`. Earlier changelog entries record historical commits/states; final audited SHA is `6b4487c`. No merge; no production; no Clerk enablement; no Sector 88.
 
 ## Commit 1: f5336e5 — feat: complete repository audit, repair, and Clerk authentication (Stage 1)
 

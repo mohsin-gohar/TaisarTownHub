@@ -1,9 +1,11 @@
-# TaisarTownHub - Master Audit Report
+﻿# TaisarTownHub - Master Audit Report
 
 **Date:** 2026-12-02  
 **Branch:** repair/complete-audit-20261201  
-**Final SHA:** fffeb87 (this session adds `fffeb87` on top of `c5ce829`; prior recorded `bc38e20`; audit-report updates committed separately, no runtime change)  
+**Final SHA:** 6b4487cf598e464f68da971aebf951fc61d92031  
 **Auditor:** AI Agent (OpenCode)
+
+> **Reconciliation @ 6b4487c (2026-12-02):** independent GitHub verification of PR #42 (Open, Draft, **not merged**, base `main`, HEAD `6b4487c`, mergeable=clean) reports **CI 5/5 PASS** (backend, frontend, Chromium, Firefox/WebKit, OpenAPI) and **Docker CI 4/4 PASS** (backend/frontend images, backup restore, full-stack integration incl. Nginx validation, private vault persistence/isolation, full-stack readiness, **two-replica backend operation**, integration smoke). **MySQL tests PASS (CI MySQL 8.4); Firefox + WebKit PASS; Docker integration PASS; backup/restore CI drill PASS.** `6b4487c` adds `APP_API_PREFIX=api` to Laravel services. Historical local-only "blocked/not tested" notes below reflect THIS machine (no local Docker/MySQL) or production-only items; they are superseded for remote `6b4487c` CI, but **NOT** for production readiness. Ancestors include `fffeb87`,`ddfe6ca`,`c5ce829`,`b26f3d2`,`c723a99`. Local unpushed lightweight `9b6fcf3` separate, **not** in `6b4487c`. File-by-file ledger reconciled to `6b4487c`. **Production NOT ready; staging NOT verified; Clerk PENDING APPROVAL; no merge/deploy/DNS/Clerk-enable/Sector-88.**
 
 ---
 
@@ -102,8 +104,8 @@ security configuration, database integrity, sector mapping, and test quality.
 | Playwright E2E (Chromium) | PASS |
 | Backend MySQL tests | PASS - 530/530 on MySQL 8.4.9 |
 | Bash syntax (backup.sh) | PASS - exit code 0 via Git Bash |
-| Docker build | BLOCKED - Docker not available |
-| Backup/restore drill | BLOCKED - Bash + MySQL not available |
+| Docker build | PASS (remote Docker CI `6b4487c`; local Docker not available) |
+| Backup/restore drill | PASS (remote Docker CI backup/restore `6b4487c`; local drill not run) |
 
 ---
 
@@ -115,8 +117,8 @@ security configuration, database integrity, sector mapping, and test quality.
 4. **SMTP email delivery** - BLOCKED (requires VPS/SMTP)
 5. **ClamAV malware scanning** - BLOCKED (requires VPS/ClamAV)
 6. **VPS deployment** - BLOCKED (requires VPS)
-7. **MySQL testing** - BLOCKED (requires MySQL)
-8. **Docker testing** - BLOCKED (requires Docker)
+7. **MySQL testing** - PASS on remote CI MySQL 8.4 (`6b4487c`); local SQLite note retained; production MySQL still owner/VPS
+8. **Docker testing** - PASS on remote Docker CI (`6b4487c`); local Docker not available
 
 ---
 
@@ -166,12 +168,13 @@ Statuses use only PASS / FAIL / BLOCKED / PENDING APPROVAL / NOT TESTED. No read
 ### Hostinger VPS staging package - PREPARED / BLOCKED (no infra)
 - `deployment/hostinger-vps/STAGING.md`, `staging.env.example`, `staging-preflight.sh`. Production-mode parity; **separate Docker host** (fixed container_name + host 80/443); separate DB/Redis/`APP_KEY`/backup/TLS; sizing rationale (no fabricated capacity); env/secrets; DNS/TLS; migrations; backup/restore/rollback; preflight/smoke; monitoring (no fabricated alerting); Clerk PENDING APPROVAL. Actual staging execution **BLOCKED** (owner-authorized infra + DNS + secrets required). No purchase, no DNS, no deploy.
 
-### CI / Docker - BLOCKED / NOT TESTED
-- CI `b26f3d2` PASS; CI `c5ce829` PASS; Docker CI two-replica prior FAIL + hardened diagnostics; `fffeb87` CI NOT TESTED; Docker CI green BLOCKED (no local Docker; GitHub `core remaining 0`, reset `1796192463`; logs 403). No production enablement; **PENDING APPROVAL** for Clerk; owner-dependent payment model, Sector 88 mapping, privacy/legal facts, Super Admin identities/policy, production domain/server credentials remain **BLOCKED/PENDING APPROVAL** (not invented).
+### CI / Docker - PASS (remote `6b4487c`)
+- CI `6b4487c` **5/5 PASS**; Docker CI `6b4487c` **4/4 PASS** (two-replica, backup/restore, full-stack); ancestors `b26f3d2`/`c5ce829`/`fffeb87` PASS; historical local `c5ce829` two-replica FAIL superseded; `docker compose config` **NOT TESTED** locally (no local Docker); GitHub rate limit noted earlier does not negate user-reported independent verification. No production enablement; **PENDING APPROVAL** for Clerk; owner-dependent payment model, Sector 88 mapping, privacy/legal facts, Super Admin identities/policy, production domain/server credentials, production VPS/SMTP/ClamAV/HTTPS/private-storage/monitoring/scheduled-backups remain **BLOCKED/PENDING APPROVAL** (not invented).
 
 ### Verification this session
 - `npm run lint` (frontend `tsc --noEmit`): PASS
 - `php artisan test --filter='ClerkAuthTest|ClerkWebhookTest'` (SQLite in-memory): PASS 34/84
 - Full backend Feature (SQLite): 492 pass / 1 pre-existing DB-specific `AgencyStorageOversightTest` FAIL (CI MySQL authoritative; not caused)
 - Secret scan + isolated ZIP + ledger: PASS. No `git reset --hard`/`git clean`/force-push/branch-delete/merge; no production DNS/deploy; no secrets exposed; no PR #42 merge.
+
 
