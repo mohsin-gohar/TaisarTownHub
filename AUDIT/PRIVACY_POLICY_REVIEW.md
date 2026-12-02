@@ -1,4 +1,4 @@
-ï»¿# Privacy Policy Review
+# Privacy Policy Review
 
 **Date:** 2026-12-01  
 **Branch inspected:** `repair/complete-audit-20261201`  
@@ -61,6 +61,6 @@
 ## Verification
 
 - `frontend/npm run lint` (`tsc --noEmit`): **PASS**
-- `frontend/npm run test` (node test runner via tsx): **PASS** â€” 177 tests, 10 suites, 0 failed (includes new `src/config/privacyPolicy.test.ts`)
-- `frontend/npm run build` (`vite build && npm run prerender:seo`): **PASS** â€” prerender wrote `privacy-policy.html` and `privacy-policy/index.html`; `sitemap.xml` contains 11 URL(s)
+- `frontend/npm run test` (node test runner via tsx): **PASS** — 177 tests, 10 suites, 0 failed (includes new `src/config/privacyPolicy.test.ts`)
+- `frontend/npm run build` (`vite build && npm run prerender:seo`): **PASS** — prerender wrote `privacy-policy.html` and `privacy-policy/index.html`; `sitemap.xml` contains 11 URL(s)
 - Browser/screenshot evidence: **NOT CAPTURED** in this CLI pass (no browser automation/session used). Responsive layout uses existing Tailwind patterns and should be visually checked on desktop/mobile before production publish.

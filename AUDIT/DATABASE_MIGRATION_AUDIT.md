@@ -1,4 +1,4 @@
-﻿# Database Migration Audit
+# Database Migration Audit
 
 **Date:** 2026-12-01  
 **Status:** **PARTIAL / NOT FULLY VERIFIED**

@@ -1,4 +1,4 @@
-﻿# Tenant Isolation Audit
+# Tenant Isolation Audit
 
 **Date:** 2026-12-02  
 **Branch:** repair/complete-audit-20261201  

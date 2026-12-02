@@ -1,4 +1,4 @@
-﻿# Blockers and Owner Decisions
+# Blockers and Owner Decisions
 
 **Date:** 2026-12-01
 
@@ -14,7 +14,7 @@
 ## Business / Legal / Data
 - **Payment model discrepancy:** Stripe/Flutterwave subscription billing code exists in repo; older notes mention cash-only. Confirm current approved business rule: cash-only property transactions vs active agency subscription billing. Do not remove features without approval.
 - **Privacy policy owner confirmations:** legal entity/controller, retention periods, hosting/processing regions, active third-party processors, account deletion/privacy request workflow, children/legal wording, DPO/privacy contact.
-- **Authoritative phase→sector mappings:** do not invent mappings; owner/data-source confirmation required before seeding.
+- **Authoritative phase?sector mappings:** do not invent mappings; owner/data-source confirmation required before seeding.
 
 ## Verification gaps
 - Full backend suite not completed in this pass (background run).

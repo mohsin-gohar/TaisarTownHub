@@ -1,4 +1,4 @@
-﻿# Security Audit
+# Security Audit
 
 **Date:** 2026-12-01  
 **Status:** **PARTIAL - NOT PENETRATION TESTED**
