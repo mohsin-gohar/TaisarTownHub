@@ -150,7 +150,7 @@ services:
       APP_ENV: production
       APP_DEBUG: "false"
       APP_KEY: ${APP_KEY:?Set APP_KEY in the deployment environment (php artisan key:generate)}
-      APP_URL: https://api.taisartownhub.com
+      APP_URL: ${APP_URL:-https://api.taisartownhub.com}
       FRONTEND_URL: ${FRONTEND_URL:-https://taisartownhub.com}
       DB_CONNECTION: mysql
       DB_HOST: mysql
@@ -190,6 +190,20 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-https://api.taisartownhub.com/api/auth/google/callback}
+      # Clerk is additive to Sanctum and disabled unless explicitly enabled.
+      # Production enablement additionally requires CLERK_ALLOW_PRODUCTION=true
+      # and owner approval.
+      CLERK_AUTH_ENABLED: ${CLERK_AUTH_ENABLED:-false}
+      CLERK_ALLOW_PRODUCTION: ${CLERK_ALLOW_PRODUCTION:-false}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
+      CLERK_PUBLISHABLE_KEY: ${CLERK_PUBLISHABLE_KEY:-}
+      CLERK_JWT_ISSUER: ${CLERK_JWT_ISSUER:-}
+      CLERK_JWKS_URL: ${CLERK_JWKS_URL:-}
+      CLERK_AUTHORIZED_PARTIES: ${CLERK_AUTHORIZED_PARTIES:-}
+      CLERK_JWT_AUDIENCE: ${CLERK_JWT_AUDIENCE:-}
+      CLERK_WEBHOOK_SIGNING_SECRET: ${CLERK_WEBHOOK_SIGNING_SECRET:-}
+      CLERK_JWKS_CACHE_TTL: ${CLERK_JWKS_CACHE_TTL:-3600}
+      CLERK_CLOCK_SKEW_SECONDS: ${CLERK_CLOCK_SKEW_SECONDS:-60}
       # Malware scanning — real ClamAV daemon (see the `clamav` service).
       # Fail closed: an upload is rejected when no scan could be performed.
       MALWARE_SCAN_ENABLED: "true"
@@ -242,6 +256,12 @@ services:
         VITE_SENTRY_DSN: ${SENTRY_DSN:-}
         VITE_GA_MEASUREMENT_ID: ${GA_MEASUREMENT_ID:-}
         VITE_LOGROCKET_APP_ID: ${LOGROCKET_APP_ID:-}
+        # Clerk is baked at build time; an empty key keeps the SPA on Sanctum.
+        VITE_CLERK_PUBLISHABLE_KEY: ${VITE_CLERK_PUBLISHABLE_KEY:-${CLERK_PUBLISHABLE_KEY:-}}
+        VITE_CLERK_SIGN_IN_URL: ${VITE_CLERK_SIGN_IN_URL:-/login}
+        VITE_CLERK_SIGN_UP_URL: ${VITE_CLERK_SIGN_UP_URL:-/register}
+        VITE_CLERK_AFTER_SIGN_IN_URL: ${VITE_CLERK_AFTER_SIGN_IN_URL:-/}
+        VITE_CLERK_JWT_TEMPLATE: ${VITE_CLERK_JWT_TEMPLATE:-}
     container_name: taisartownhub-frontend
     restart: unless-stopped
     # No host port: the only public entrypoint is the `nginx` service (TLS +
@@ -306,7 +326,7 @@ services:
       APP_ENV: production
       APP_DEBUG: "false"
       APP_KEY: ${APP_KEY:?Set APP_KEY in the deployment environment (php artisan key:generate)}
-      APP_URL: https://api.taisartownhub.com
+      APP_URL: ${APP_URL:-https://api.taisartownhub.com}
       FRONTEND_URL: ${FRONTEND_URL:-https://taisartownhub.com}
       DB_CONNECTION: mysql
       DB_HOST: mysql
@@ -327,6 +347,19 @@ services:
       MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@taisartownhub.com}
       # Queue jobs must honour the same real client IP policy as HTTP.
       TRUSTED_PROXIES: "${TRUSTED_PROXIES:-172.16.0.0/12,192.168.0.0/16}"
+      # Clerk jobs (identity sync) must verify tokens with the same settings as
+      # the web tier; the integration stays disabled by default.
+      CLERK_AUTH_ENABLED: ${CLERK_AUTH_ENABLED:-false}
+      CLERK_ALLOW_PRODUCTION: ${CLERK_ALLOW_PRODUCTION:-false}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
+      CLERK_PUBLISHABLE_KEY: ${CLERK_PUBLISHABLE_KEY:-}
+      CLERK_JWT_ISSUER: ${CLERK_JWT_ISSUER:-}
+      CLERK_JWKS_URL: ${CLERK_JWKS_URL:-}
+      CLERK_AUTHORIZED_PARTIES: ${CLERK_AUTHORIZED_PARTIES:-}
+      CLERK_JWT_AUDIENCE: ${CLERK_JWT_AUDIENCE:-}
+      CLERK_WEBHOOK_SIGNING_SECRET: ${CLERK_WEBHOOK_SIGNING_SECRET:-}
+      CLERK_JWKS_CACHE_TTL: ${CLERK_JWKS_CACHE_TTL:-3600}
+      CLERK_CLOCK_SKEW_SECONDS: ${CLERK_CLOCK_SKEW_SECONDS:-60}
       RUN_MIGRATIONS: "false"
       MALWARE_SCAN_ENABLED: "true"
       MALWARE_SCANNER: clamav
@@ -372,7 +405,7 @@ services:
       APP_ENV: production
       APP_DEBUG: "false"
       APP_KEY: ${APP_KEY:?Set APP_KEY in the deployment environment (php artisan key:generate)}
-      APP_URL: https://api.taisartownhub.com
+      APP_URL: ${APP_URL:-https://api.taisartownhub.com}
       FRONTEND_URL: ${FRONTEND_URL:-https://taisartownhub.com}
       DB_CONNECTION: mysql
       DB_HOST: mysql
