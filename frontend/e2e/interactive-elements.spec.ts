@@ -16,8 +16,8 @@ test.describe('Navbar Interactive Elements', () => {
   test('Register action navigates to register page', async ({ page }) => {
     await page.goto('/register');
     await expect(page).toHaveURL(/\/register/, { timeout: 10000 });
-    const count = await page.locator('input, button, select, textarea').count();
-    expect(count).toBeGreaterThan(0);
+    await expect(page.getByRole('button', { name: /register an agency/i })).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('input, select, textarea').first()).toBeVisible({ timeout: 10000 });
   });
 });
 
@@ -44,8 +44,11 @@ test.describe('Auth Forms', () => {
 
   test('Register form has required fields', async ({ page }) => {
     await page.goto('/register');
-    const count = await page.locator('input, select, textarea').count();
-    expect(count).toBeGreaterThan(0);
+    await expect(page).toHaveURL(/\/register/, { timeout: 10000 });
+    await expect(page.getByRole('button', { name: /register an agency/i })).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('input[type="email"], input[name="email"]').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('input[type="password"]').first()).toBeVisible({ timeout: 10000 });
+    expect(await page.locator('input, select, textarea').count()).toBeGreaterThan(0);
   });
 });
 

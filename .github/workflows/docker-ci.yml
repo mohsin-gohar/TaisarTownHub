@@ -338,43 +338,68 @@ jobs:
 
       - name: Verify private vault persistence and isolation
         run: |
-          docker compose -f docker-compose.yml config --format json | python3 -c '
-          import json, sys
-          config = json.load(sys.stdin)
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, subprocess, sys
+
+          def load(*files):
+              cmd = ["docker", "compose"]
+              for f in files:
+                  cmd += ["-f", f]
+              cmd += ["config", "--format", "json"]
+              out = subprocess.check_output(cmd, text=True)
+              return json.loads(out)
+
+          def env_of(cfg, service):
+              return cfg["services"][service].get("environment", {})
+
+          def mounts_of(cfg, service):
+              return cfg["services"][service].get("volumes", [])
+
+          base = load("docker-compose.yml")
+          ci = load("docker-compose.yml", "docker-compose.ci.yml")
           expected_target = "/var/www/html/storage/app/private"
+
+          # Base compose: production defaults and vault wiring.
           for service in ("backend", "worker", "scheduler"):
-              mounts = config["services"][service].get("volumes", [])
+              mounts = mounts_of(base, service)
               assert any(
-                  mount.get("type") == "volume"
-                  and mount.get("source", "").endswith("private_vault")
-                  and mount.get("target") == expected_target
-                  for mount in mounts
+                  m.get("type") == "volume"
+                  and str(m.get("source", "")).endswith("private_vault")
+                  and m.get("target") == expected_target
+                  for m in mounts
               ), f"{service} must mount private_vault at {expected_target}"
+              env = env_of(base, service)
+              assert env.get("MAIL_SCHEME") == "tls", f"{service} must default MAIL_SCHEME=tls"
           for service in ("frontend", "nginx"):
-              mounts = config["services"][service].get("volumes", [])
+              mounts = mounts_of(base, service)
               assert not any(
-                  mount.get("target", "").startswith("/var/www/html/storage/app/private")
-                  or mount.get("source", "").endswith("private_vault")
-                  for mount in mounts
+                  str(m.get("target", "")).startswith(expected_target)
+                  or str(m.get("source", "")).endswith("private_vault")
+                  for m in mounts
               ), f"{service} must not access the private vault"
-          for service in ("backend", "worker", "scheduler"):
-              env = config["services"][service].get("environment", {})
-              assert env.get("FRONTEND_URL") == "http://localhost", f"{service} must use the configured SPA origin"
-          backend_env = config["services"]["backend"].get("environment", {})
+          backend_base = env_of(base, "backend")
           for key in ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI"):
-              assert key in backend_env, f"backend must receive {key}"
-          assert backend_env["GOOGLE_REDIRECT_URI"] == "https://api.taisartownhub.com/api/auth/google/callback"
-          assert "http://localhost" in backend_env["CORS_ALLOWED_ORIGINS"]
-          worker_env = config["services"]["worker"].get("environment", {})
+              assert key in backend_base, f"backend must receive {key}"
+          assert backend_base["GOOGLE_REDIRECT_URI"] == "https://api.taisartownhub.com/api/auth/google/callback"
+          worker_base = env_of(base, "worker")
           for key in ("MAIL_MAILER", "MAIL_HOST", "MAIL_PORT", "MAIL_USERNAME", "MAIL_FROM_ADDRESS", "FRONTEND_URL"):
-              assert key in worker_env, f"worker must receive {key}"
-          assert worker_env["MAIL_MAILER"] == "smtp", "worker must use SMTP by default"
-          assert worker_env["MAIL_SCHEME"] == "tls", "worker must use the configured TLS mail scheme"
+              assert key in worker_base, f"worker must receive {key}"
+          assert worker_base["MAIL_MAILER"] == "smtp", "worker must use SMTP by default"
+          assert worker_base["MAIL_SCHEME"] == "tls", "worker must use the configured TLS mail scheme"
+
+          # CI merged compose: runtime overrides used by the integration job.
           for service in ("backend", "worker", "scheduler"):
-              env = config["services"][service].get("environment", {})
-              assert env.get("MAIL_SCHEME") == "tls", f"{service} must receive the configured TLS mail scheme"
+              env = env_of(ci, service)
+              assert env.get("FRONTEND_URL") == "http://localhost", f"{service} must use the configured SPA origin in CI"
+              assert env.get("MAIL_SCHEME") == "tls", f"{service} must receive MAIL_SCHEME=tls in CI"
+          backend_ci = env_of(ci, "backend")
+          assert "http://localhost" in backend_ci.get("CORS_ALLOWED_ORIGINS", ""), "backend CORS must allow localhost in CI"
+          worker_ci = env_of(ci, "worker")
+          for key in ("MAIL_MAILER", "MAIL_HOST", "MAIL_PORT", "MAIL_USERNAME", "MAIL_FROM_ADDRESS", "FRONTEND_URL"):
+              assert key in worker_ci, f"worker must receive {key} in CI"
           print("private vault persistence, web-tier isolation, and auth origins: OK")
-          '
+          PY
       
       - name: Start full stack
         run: docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d --no-build
