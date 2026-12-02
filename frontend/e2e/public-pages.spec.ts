@@ -12,7 +12,7 @@ test.describe('Public Pages', () => {
     await expect(page).toHaveTitle(/Taiser Town|TaisarTownHub/i);
     await expect(page.locator('main')).toBeVisible();
     await expect(page.locator('h1, h2').first()).toBeVisible();
-    await expect(page.getByRole('navigation')).toBeVisible();
+    await expect(page.getByRole('navigation').first()).toBeVisible();
     await expect(page.locator('footer')).toBeVisible();
   });
 
