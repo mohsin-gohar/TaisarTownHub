@@ -1,0 +1,24 @@
+# Example systemd unit for the scanning service (NOT the website).
+[Unit]
+Description=TaisarTownHub private ClamAV scanning service
+After=network-online.target clamav-daemon.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tthscanner
+Group=tthscanner
+EnvironmentFile=/etc/tth-scanner/env
+ExecStart=/usr/bin/python3 /opt/tth-scanner/app.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/tth-scanner
+ReadOnlyPaths=/etc/tth-scanner
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -9,6 +9,7 @@ use App\Support\ClerkWebhookVerifier;
 use App\Services\ClamAVScanner;
 use App\Services\DisabledMalwareScanner;
 use App\Services\MalwareScanner;
+use App\Services\RemoteClamAVScanner;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -26,6 +27,25 @@ class AppServiceProvider extends ServiceProvider
             // nothing is ever reported as "clean" (DisabledMalwareScanner).
             if (!config('malware.enabled', false)) {
                 return new DisabledMalwareScanner();
+            }
+
+            // Opt-in remote private ClamAV HTTPS service. The default
+            // ('clamav') path below is unchanged; unknown drivers also fall
+            // back to it so enabling a driver is always an explicit action.
+            if (config('malware.scanner', 'clamav') === 'remote') {
+                $remote = config('malware.remote', []);
+
+                return new RemoteClamAVScanner(
+                    (string) ($remote['url'] ?? ''),
+                    (string) ($remote['token'] ?? ''),
+                    (string) ($remote['signing_key'] ?? ''),
+                    (bool) config('malware.fail_closed', false),
+                    (int) ($remote['timeout'] ?? 30),
+                    (int) ($remote['retry'] ?? 1),
+                    (int) ($remote['retry_delay_ms'] ?? 200),
+                    (int) ($remote['max_bytes'] ?? 26214400),
+                    (bool) ($remote['verify_tls'] ?? true),
+                );
             }
 
             $config = config('malware.clamav', []);
