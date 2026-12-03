@@ -13,6 +13,20 @@
 |
 | Both use the same controllers, middleware and throttle rules, so behaviour
 | is identical and v1 can be adopted incrementally.
+|
+| Prefix handling (two supported Hostinger layouts):
+|
+|   1. Front controller served from /api/index.php (main domain).
+|      The webserver path already carries /api, so bootstrap's `apiPrefix`
+|      is empty (`APP_API_PREFIX` unset/""), and the routes below register
+|      at /health and /v1/health; the web server maps /api/health to
+|      /health. The conditional block also registers the documented
+|      /api/* and /api/v1/* aliases so a root-served deployment works too.
+|
+|   2. Front controller served from the domain root (api.* subdomain).
+|      Set `APP_API_PREFIX=api`; the routes register at /api/* and
+|      /api/v1/* directly and the conditional alias block is skipped, so no
+|      /api/api/* duplicates are ever created.
 */
 
 use Illuminate\Support\Facades\Route;
@@ -26,11 +40,16 @@ Route::prefix('v1')->group(function (): void {
     require __DIR__ . '/api_definitions.php';
 });
 
-// /api/* prefix for Hostinger api.taisartownhub.com subdomain compatibility.
-// The frontend defaults to https://api.taisartownhub.com/api; these routes
-// make /api/health, /api/agencies, etc. resolve through the same controllers
-// already registered at / and /v1/.
-Route::prefix('api')->group(function (): void {
-    require __DIR__ . '/api_definitions.php';
-});
+// Root-served deployments (apiPrefix empty) additionally expose the explicit
+// /api and /api/v1 contract. When APP_API_PREFIX=api the routes above already
+// carry /api, so registering this block would produce /api/api/* duplicates —
+// never do that.
+if (trim((string) env('APP_API_PREFIX', ''), '/') === '') {
+    Route::prefix('api')->group(function (): void {
+        require __DIR__ . '/api_definitions.php';
 
+        Route::prefix('v1')->group(function (): void {
+            require __DIR__ . '/api_definitions.php';
+        });
+    });
+}
