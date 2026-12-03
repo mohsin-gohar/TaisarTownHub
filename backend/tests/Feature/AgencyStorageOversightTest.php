@@ -6,6 +6,8 @@ use App\Models\AgencySubscription;
 use App\Models\Document;
 use App\Models\SubscriptionPlan;
 use App\Services\AgencyOnboarding;
+use App\Services\MalwareScanner;
+use App\Support\MalwareScanResult;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
@@ -13,13 +15,23 @@ use Illuminate\Support\Facades\Storage;
 use Tests\Feature\EnterpriseTestCase;
 
 /**
- * Storage is monitored for oversight in this release; it is not quota-enforced.
+ * Storage oversight + backend-enforced agency storage quota.
  *
- * These tests lock in both halves: usage is still measured accurately, and no
- * configured storage value can block an upload or suspend an agency.
+ * Usage remains accurately measured; configured quota can block uploads but
+ * never suspends an agency or deletes files. Default agency quota is 2GB.
  */
 class AgencyStorageOversightTest extends EnterpriseTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // non-malware oversight tests; explicit clean verdict, not scanner bypass
+        $this->mock(MalwareScanner::class, function ($mock) {
+            $mock->shouldReceive('scan')->andReturn(MalwareScanResult::clean('test-clean-scanner'));
+            $mock->shouldReceive('isAvailable')->andReturn(true);
+        });
+    }
+
     private function platformAdmin(): array
     {
         $this->seedPlatformRole('super_admin');
@@ -73,7 +85,7 @@ class AgencyStorageOversightTest extends EnterpriseTestCase
         $this->assertSame(1, AgencySubscription::where('agency_id', $agency->id)->count());
     }
 
-    public function test_storage_usage_endpoint_reports_monitoring_bytes_without_a_quota(): void
+    public function test_storage_usage_endpoint_reports_quota(): void
     {
         $agency = $this->makeAgency('Quota Agency');
         $this->activeDocument($agency->id, 2048);
@@ -83,11 +95,14 @@ class AgencyStorageOversightTest extends EnterpriseTestCase
             ->assertStatus(200)
             ->assertJsonPath('success', true)
             ->assertJsonPath('storage_bytes', 2048)
-            ->assertJsonPath('unlimited', true)
-            ->assertJsonPath('monitoring_only', true)
+            ->assertJsonPath('unlimited', false)
+            ->assertJsonPath('monitoring_only', false)
+            ->assertJsonPath('storage_mode', 'quota_enforced')
             ->json();
 
-        $this->assertArrayNotHasKey('storage_mb_limit', $body);
+        $this->assertSame(2147483648, $body['limit_bytes']);
+        $this->assertSame(2048, $body['used_bytes']);
+        $this->assertSame(2147483648 - 2048, $body['remaining_bytes']);
     }
 
     public function test_uploads_are_not_rejected_by_removed_storage_quota(): void
@@ -97,8 +112,7 @@ class AgencyStorageOversightTest extends EnterpriseTestCase
         [$user] = $this->agencyUser(['documents.view', 'documents.upload'], 'document_manager', $agency);
         $headers = $this->authHeaders($this->tokenFor($user));
 
-        // The temporary storage quota is removed; a file that would previously
-        // have exceeded a tiny quota is still subject to normal validation only.
+        // 2GB default; ordinary small file remains allowed (not "no quota").
         $file = UploadedFile::fake()->create('allowed.pdf', 1536, 'application/pdf');
         $this->post('/api/agency/documents', ['file' => $file, 'title' => 'Allowed'], $headers)
             ->assertStatus(201)
@@ -107,7 +121,7 @@ class AgencyStorageOversightTest extends EnterpriseTestCase
         $this->assertSame(1, Document::where('agency_id', $agency->id)->count());
     }
 
-    public function test_admin_can_inspect_metadata_without_quota_extension(): void
+    public function test_admin_can_inspect_metadata_with_quota_extension(): void
     {
         [$admin, $headers] = $this->platformAdmin();
         $agency = $this->makeAgency('Oversight Agency');
@@ -123,7 +137,7 @@ class AgencyStorageOversightTest extends EnterpriseTestCase
         $this->assertSame(4096, $row['storage_used_bytes']);
         $this->assertArrayNotHasKey('storage_limit_mb', $row);
         $this->assertArrayNotHasKey('over_quota', $row);
-        $this->assertSame('monitor_only', $list['summary']['storage_mode']);
+        $this->assertSame('quota_enforced', $list['summary']['storage_mode']);
 
         $detail = $this->getJson("/api/admin/agencies-oversight/{$agency->id}", $headers)
             ->assertStatus(200)
@@ -137,10 +151,10 @@ class AgencyStorageOversightTest extends EnterpriseTestCase
         $this->assertArrayNotHasKey('storage_limit_mb', $detail['storage']);
 
         $this->assertDatabaseHas('documents', ['id' => $document->id]);
-        // Quota extension is intentionally unavailable in this release.
+        // Quota adjustment is PATCH /admin/agencies/{id}/storage-quota (super-admin).
     }
 
-    public function test_legacy_plan_storage_value_never_blocks_uploads_or_suspends_the_agency(): void
+    public function test_plan_storage_value_blocks_uploads_but_does_not_suspend_the_agency(): void
     {
         Storage::fake('documents');
         $agency = $this->makeAgency('Over Quota Agency');
@@ -161,11 +175,11 @@ class AgencyStorageOversightTest extends EnterpriseTestCase
         $headers = $this->authHeaders($this->tokenFor($user));
 
         $file = UploadedFile::fake()->create('over-legacy-limit.pdf', 1536, 'application/pdf');
-        $this->post('/api/agency/documents', ['file' => $file, 'title' => 'Still allowed'], $headers)
-            ->assertStatus(201)
-            ->assertJsonPath('success', true);
+        $this->post('/api/agency/documents', ['file' => $file, 'title' => 'Blocked'], $headers)
+            ->assertStatus(402)
+            ->assertJsonPath('storage_full', true);
 
-        $this->assertSame(2, Document::where('agency_id', $agency->id)->count());
+        $this->assertSame(1, Document::where('agency_id', $agency->id)->count());
         $this->assertSame('active', $agency->fresh()->status, 'storage state never suspends the agency automatically');
         $this->assertDatabaseHas('documents', ['agency_id' => $agency->id]);
     }

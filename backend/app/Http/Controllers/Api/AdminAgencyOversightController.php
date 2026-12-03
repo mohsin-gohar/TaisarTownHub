@@ -12,12 +12,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Platform oversight of agency storage — read-only monitoring.
+ * Platform oversight of agency storage.
  *
- * Super admins can see the same byte counters the upload pipeline records and
- * review file metadata (never file contents). This release has no storage
- * quota, trial or quota-extension control: files are never deleted or blocked
- * by the numbers on this screen.
+ * Super admins can see byte counters and file metadata (never file contents).
+ * Quota enforcement lives in `AgencyStorageQuotaService`; quota adjustment is
+ * `PATCH /admin/agencies/{id}/storage-quota` (super-admin; no payment). This
+ * read-only oversight screen does not delete files.
  */
 class AdminAgencyOversightController extends Controller
 {
@@ -66,6 +66,13 @@ class AdminAgencyOversightController extends Controller
             $versionBytesByAgency = DB::table('document_versions')
                 ->join('documents', 'documents.id', '=', 'document_versions.document_id')
                 ->whereIn('documents.agency_id', $agencyIds)
+                // exclude current-version duplicate referencing same object as documents
+                ->whereNotExists(function ($q) {
+                    $q->selectRaw('1')
+                        ->from('documents as current_doc')
+                        ->whereColumn('current_doc.id', 'document_versions.document_id')
+                        ->whereColumn('current_doc.version', 'document_versions.version');
+                })
                 ->selectRaw('documents.agency_id as agency_id, COALESCE(SUM(document_versions.size_bytes), 0) as total_bytes')
                 ->groupBy('documents.agency_id')
                 ->pluck('total_bytes', 'agency_id');
@@ -121,7 +128,7 @@ class AdminAgencyOversightController extends Controller
             'summary' => [
                 'agencies_on_page' => $agencies->count(),
                 'storage_used_bytes_on_page' => $storageOnPage,
-                'storage_mode' => 'monitor_only',
+                'storage_mode' => 'quota_enforced',
             ],
         ]);
     }
@@ -151,7 +158,13 @@ class AdminAgencyOversightController extends Controller
         $documentBytes = (int) Document::withTrashed()->where('agency_id', $agency->id)->sum('size_bytes');
         $versionTotals = DocumentVersion::query()
             ->whereIn('document_id', Document::withTrashed()->where('agency_id', $agency->id)->select('id'))
-            ->selectRaw('COALESCE(SUM(size_bytes), 0) as total_bytes, COUNT(*) as version_count')
+            // `version_count` counts all version rows; `total_bytes` excludes
+            // current-version duplicate referencing same object as `documents`.
+            ->selectRaw('COALESCE(SUM(CASE WHEN NOT EXISTS (
+                SELECT 1 FROM documents as current_doc
+                WHERE current_doc.id = document_versions.document_id
+                  AND current_doc.version = document_versions.version
+            ) THEN size_bytes ELSE 0 END), 0) as total_bytes, COUNT(*) as version_count')
             ->first();
         $versionBytes = (int) ($versionTotals->total_bytes ?? 0);
         $mediaBytes = (int) MediaFile::withTrashed()->where('agency_id', $agency->id)->sum('size_bytes');
@@ -168,7 +181,7 @@ class AdminAgencyOversightController extends Controller
             ],
             'documents' => $documents,
             'media' => $media,
-            'storage_mode' => 'monitor_only',
+            'storage_mode' => 'quota_enforced',
         ]);
     }
 

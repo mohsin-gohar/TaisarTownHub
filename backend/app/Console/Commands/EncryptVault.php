@@ -7,8 +7,8 @@ use App\Models\DocumentQuarantine;
 use App\Models\DocumentVersion;
 use App\Models\MediaFile;
 use App\Services\FileVaultCrypto;
+use App\Services\SecureFileStore;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * One-shot (idempotent) migration command: re-writes every vault file that is
@@ -54,12 +54,12 @@ class EncryptVault extends Command
     {
         foreach ($rows as $row) {
             $path = $pathOf($row);
-            if (!$path || !Storage::disk($disk)->exists($path)) {
+            if (!$path || !SecureFileStore::exists($disk, $path)) {
                 continue;
             }
 
             try {
-                $blob = (string) Storage::disk($disk)->get($path);
+                $blob = (string) SecureFileStore::disk($disk)->get($path);
             } catch (\Throwable $e) {
                 $counts['errors']++;
                 $this->error("READ FAILED [{$disk}] id={$row->id}: {$e->getMessage()}");
@@ -88,7 +88,7 @@ class EncryptVault extends Command
             }
 
             try {
-                Storage::disk($disk)->put($path, FileVaultCrypto::encrypt($blob));
+                SecureFileStore::disk($disk)->put($path, FileVaultCrypto::encrypt($blob));
                 $counts['encrypted']++;
             } catch (\Throwable $e) {
                 $counts['errors']++;

@@ -17,6 +17,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Agency document/media disk
+    |--------------------------------------------------------------------------
+    |
+    | `documents` local remains the default. Set to `r2` ONLY after private
+    | R2 credentials + connectivity are verified. Existing rows keep their
+    | `storage_disk`; SecureFileStore maps logical `documents` to this disk.
+    |
+    */
+    'agency_documents_disk' => env('AGENCY_DOCUMENTS_DISK', 'documents'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |
@@ -84,6 +96,37 @@ return [
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'throw' => false,
+            'report' => false,
+        ],
+
+        /*
+        |--------------------------------------------------------------------------
+        | Cloudflare R2 (S3-compatible, PRIVATE)
+        |--------------------------------------------------------------------------
+        |
+        | Private agency file storage in Cloudflare R2. One private bucket;
+        | tenant isolation via `agency/{agency_id}/...` object prefixes.
+        | NEVER published; downloads go through authenticated Laravel endpoints.
+        | NOT default; optional via `AGENCY_DOCUMENTS_DISK=r2`, preserving local
+        | `documents` when not configured. Production uploads are NOT switched
+        | to R2 until R2 credentials + connectivity are verified. SecureFileStore
+        | remains required. Requires `league/flysystem-aws-s3-v3`.
+        | Secrets are server-side only, never in frontend / repo / logs.
+        |
+        */
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => env('R2_REGION', 'auto'),
+            'bucket' => env('R2_BUCKET'),
+            // R2_ACCOUNT_ID can derive endpoint; explicit R2_ENDPOINT wins. Never invent.
+            'endpoint' => env('R2_ENDPOINT', env('R2_ACCOUNT_ID') ? 'https://' . env('R2_ACCOUNT_ID') . '.r2.cloudflarestorage.com' : null),
+            'url' => env('R2_URL'), // optional; keep bucket PRIVATE; not a permanent public URL
+            'root' => env('R2_ROOT', ''),
+            'use_path_style_endpoint' => env('R2_USE_PATH_STYLE_ENDPOINT', true),
+            'visibility' => 'private',
             'throw' => false,
             'report' => false,
         ],

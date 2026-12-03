@@ -8,6 +8,7 @@ use App\Models\AgencySubscription;
 use App\Models\SubscriptionInvoice;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
+use App\Services\AgencyStorageQuotaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -164,6 +165,49 @@ class AdminAgencyController extends Controller
             'success' => true,
             'message' => 'Agency status updated.',
             'agency' => $agency,
+        ]);
+    }
+
+    /**
+     * Super-admin: adjust an agency's storage quota. No payment/billing.
+     * `limit_bytes` null + not unlimited = default; 0 = no storage; 0 is NOT
+     * unlimited; `is_unlimited` requires explicit super-admin true.
+     */
+    public function updateStorageQuota(Request $request, string $id, AgencyStorageQuotaService $storageQuota)
+    {
+        $this->requirePermission($request, 'admin.manage_subscriptions');
+        if ($request->user()?->role !== 'super_admin') {
+            abort(403, 'Super-admin permission required.');
+        }
+
+        $data = $request->validate([
+            'limit_bytes' => 'nullable|integer|min:0|max:9999999999999999',
+            'is_unlimited' => 'sometimes|boolean',
+        ]);
+
+        $agency = Agency::findOrFail($id);
+        $quota = $storageQuota->updateAdminQuota(
+            $agency->id,
+            array_key_exists('limit_bytes', $data) ? ($data['limit_bytes'] !== null ? (int) $data['limit_bytes'] : null) : null,
+            (bool) ($data['is_unlimited'] ?? false),
+            $request->user()?->id,
+        );
+
+        $this->writeAudit($request, 'agency.storage_quota.update', $agency->id, "Storage quota updated for {$agency->name}", [
+            'agency_id' => $agency->id,
+            'entity_type' => 'agency_storage_quota',
+            'entity_id' => $agency->id,
+            'cross_agency' => true,
+            'metadata' => ['limit_bytes' => $quota->limit_bytes, 'is_unlimited' => $quota->is_unlimited],
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Storage quota updated.',
+            'agency_id' => $agency->id,
+            'quota' => $quota,
+            'usage' => $storageQuota->usage($agency->fresh() ?? $agency),
+            'reconciliation' => $storageQuota->reconcile($agency->fresh() ?? $agency),
         ]);
     }
 

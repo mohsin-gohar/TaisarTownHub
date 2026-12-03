@@ -184,9 +184,12 @@ class Agency extends Model
     /** Effective limits: subscription plan limits merged with per-agency overrides. */
     public function limits(): array
     {
-        // Every agency starts with an unlimited workspace in this release.
-        // Platform administrators may still assign a plan/override for other
-        // limits (listings, staff, leads); storage bytes are monitored only.
+        // Every agency starts with 2GB free storage; see
+        // App\Services\AgencyStorageQuotaService. `storage_mb=0` legacy key is
+        // NOT treated as unlimited for agency storage quota. Platform admins
+        // can assign plan/override `storage_mb`/`storage_limit_bytes` or a
+        // `agency_storage_quotas` row. Existing listing/staff/lead behavior
+        // (incl. zero=unlimited for count limits) is preserved.
         $defaults = [
             'listings' => 10, 'staff' => 2, 'storage_mb' => 0,
             'dealer_files' => 100, 'featured_credits' => 0, 'listing_days' => 30,

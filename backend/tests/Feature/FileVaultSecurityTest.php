@@ -261,6 +261,11 @@ class FileVaultSecurityTest extends EnterpriseTestCase
         [$user, $agency] = $this->uploader();
         $headers = $this->authHeaders($this->tokenFor($user));
 
+        // Fail-OPEN hold semantics: scanner unavailable => bytes stored but
+        // held quarantined (never clean, never downloadable) until an admin
+        // rescan clears it. Production keeps fail_closed = true; this test
+        // explicitly opts into the fail-open hold path.
+        config(['malware.fail_closed' => false, 'malware.enabled' => true]);
         $this->bindVerdict(MalwareScanResult::skipped('clamav', 'clamav_not_available'));
         $response = $this->upload($user)->assertStatus(201)
             ->assertJsonPath('document.status', 'quarantined')
@@ -409,12 +414,11 @@ class FileVaultSecurityTest extends EnterpriseTestCase
         $this->get("/api/media/{$media['id']}/file")->assertStatus(200);
     }
 
-    /* ============ Storage monitoring (no quota) ============ */
+    /* ============ Storage quota + monitoring ============ */
 
-    public function test_storage_quota_is_not_enforced_for_this_release(): void
+    public function test_storage_quota_is_enforced(): void
     {
-        // Trashed bytes are retained for monitoring/audit — trashing does NOT
-        // reduce the reported workspace total, but it never blocks an upload.
+        // Trashed bytes are retained for audit and DO count until permanent deletion.
         [$agency] = $this->agencyWithLimits(['storage_mb' => 1]);
         [$user] = $this->agencyUser([
             'documents.view', 'documents.upload', 'documents.download', 'documents.delete',
@@ -424,12 +428,13 @@ class FileVaultSecurityTest extends EnterpriseTestCase
         $documentId = $this->upload($user, [], 'first.pdf', 600)->assertStatus(201)->json('document.id');
         $this->deleteJson("/api/agency/documents/{$documentId}", [], $headers)->assertStatus(200);
 
+        // trashed retained + second would exceed 1MB; 402 not 201.
         $this->post('/api/agency/documents', [
             'file' => UploadedFile::fake()->createWithContent('second.pdf', $this->pdfBytes(600)),
             'title' => 'Second',
-        ], $headers)->assertStatus(201);
+        ], $headers)->assertStatus(402)->assertJsonPath('code', 'storage_quota_exceeded');
 
-        // Media bytes share the same monitored total as vault documents.
+        // Media bytes share the same agency quota as vault documents.
         [$agency2] = $this->agencyWithLimits(['storage_mb' => 1]);
         [$user2] = $this->agencyUser([
             'documents.view', 'documents.upload', 'manage_media', 'upload_media',
@@ -446,12 +451,11 @@ class FileVaultSecurityTest extends EnterpriseTestCase
             'title' => 'Doc fits',
         ], $headers2)->assertStatus(201);
 
-        // 500 KB media + 500 KB doc + 100 KB doc = 1100 KB, over the legacy
-        // 1 MB value — the upload must still succeed.
+        // 500 KB media + 500 KB doc + 100 KB doc = 1100 KB, over 1 MB.
         $this->post('/api/agency/documents', [
             'file' => UploadedFile::fake()->createWithContent('doc2.pdf', $this->pdfBytes(100)),
-            'title' => 'Doc over legacy limit',
-        ], $headers2)->assertStatus(201);
+            'title' => 'Doc over limit',
+        ], $headers2)->assertStatus(402);
     }
 
     /* ============ Audit of denied attempts ============ */
@@ -584,9 +588,10 @@ class FileVaultSecurityTest extends EnterpriseTestCase
         ]);
 
         $disk = \Mockery::mock(\Illuminate\Contracts\Filesystem\Filesystem::class);
+        // SecureFileStore::delete checks exists before; delete=false short-circuits after
         $disk->shouldReceive('exists')->once()->with($path)->andReturn(true);
         $disk->shouldReceive('delete')->once()->with($path)->andReturn(false);
-        Storage::shouldReceive('disk')->twice()->with('quarantine')->andReturn($disk);
+        Storage::shouldReceive('disk')->once()->with('quarantine')->andReturn($disk);
 
         $exitCode = Artisan::call('vault:purge-quarantine');
 
@@ -616,9 +621,10 @@ class FileVaultSecurityTest extends EnterpriseTestCase
         $document->save();
 
         $disk = \Mockery::mock(\Illuminate\Contracts\Filesystem\Filesystem::class);
+        // verify before; delete=false short-circuits after; no metadata removal
         $disk->shouldReceive('exists')->once()->with($documentPath)->andReturn(true);
         $disk->shouldReceive('delete')->once()->with($documentPath)->andReturn(false);
-        Storage::shouldReceive('disk')->twice()->with('documents')->andReturn($disk);
+        Storage::shouldReceive('disk')->once()->with('documents')->andReturn($disk);
 
         $exitCode = Artisan::call('vault:purge-quarantine');
 
@@ -659,11 +665,11 @@ class FileVaultSecurityTest extends EnterpriseTestCase
         ]);
 
         $disk = \Mockery::mock(\Illuminate\Contracts\Filesystem\Filesystem::class);
-        $disk->shouldReceive('exists')->once()->with($documentPath)->andReturn(true);
+        $disk->shouldReceive('exists')->twice()->with($documentPath)->andReturn(true, false);
         $disk->shouldReceive('delete')->once()->with($documentPath)->andReturn(true);
         $disk->shouldReceive('exists')->once()->with($versionPath)->andReturn(true);
         $disk->shouldReceive('delete')->once()->with($versionPath)->andReturn(false);
-        Storage::shouldReceive('disk')->times(4)->with('documents')->andReturn($disk);
+        Storage::shouldReceive('disk')->twice()->with('documents')->andReturn($disk);
 
         $exitCode = Artisan::call('vault:purge-quarantine');
 
@@ -755,7 +761,7 @@ class FileVaultSecurityTest extends EnterpriseTestCase
         $this->assertStringNotContainsString('<', $row->original_name);
         $this->assertStringNotContainsString("\r", $row->original_name);
         $this->assertMatchesRegularExpression(
-            '/^' . preg_quote($agency->id, '/') . '\/20\d{2}\/\d{2}\/doc_[0-9a-f]{16}\.pdf$/',
+            '/^agency\/' . preg_quote($agency->id, '/') . '\/documents\/20\d{2}\/\d{2}\/doc_[0-9a-f]{16}\.pdf$/',
             $row->disk_path
         );
 

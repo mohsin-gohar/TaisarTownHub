@@ -13,6 +13,9 @@ use App\Models\DocumentVersion;
 use App\Models\Property;
 use App\Models\SystemSetting;
 use App\Support\PlanLimits;
+use App\Exceptions\DuplicateStorageReservationException;
+use App\Exceptions\StorageQuotaExceededException;
+use App\Services\AgencyStorageQuotaService;
 use App\Services\MalwareScanner;
 use App\Services\SecureFileStore;
 use App\Support\UploadSecurity;
@@ -218,7 +221,7 @@ class DocumentController extends Controller
      *                 fail-open: stored but QUARANTINED — never downloadable
      *                 until an administrator rescan clears it.
      */
-    public function store(Request $request, MalwareScanner $scanner)
+    public function store(Request $request, MalwareScanner $scanner, AgencyStorageQuotaService $storageQuota)
     {
         $agencyId = $this->requireAgency($request);
         $this->requirePermission($request, 'documents.upload');
@@ -305,9 +308,10 @@ class DocumentController extends Controller
             $this->requirePermission($request, 'documents.view_sensitive');
         }
 
-        // Storage quota/trial enforcement is not part of this release.
-        // Individual file size, type, malware and authorization checks above
-        // and below still apply.
+        // Backend-enforced agency storage quota (2GB default). Reserve before
+        // writing bytes; commit only after file bytes + metadata are persisted;
+        // release on any failure. Quarantine-only rejected malware isn't stored.
+        // Keep individual file size, type, malware and authorization checks.
 
         if ($request->folder_id) {
             DocumentFolder::where('agency_id', $agencyId)->where('id', $request->folder_id)->firstOrFail();
@@ -318,40 +322,77 @@ class DocumentController extends Controller
 
         $documentId = 'doc_' . bin2hex(random_bytes(8));
         $storedName = $documentId . '.' . $check['ext'];
-        $relativePath = $agencyId . '/' . now()->format('Y/m') . '/' . $storedName;
+        $relativePath = 'agency/' . $agencyId . '/documents/' . now()->format('Y/m') . '/' . $storedName;
         $originalName = UploadSecurity::sanitizeOriginalName($file->getClientOriginalName());
+        $sizeBytes = max(0, (int) $file->getSize());
 
-        // Bytes are written through the SecureFileStore — encrypted at rest,
-        // unpredictable path, never web-served. A fail-open hold stays on the
-        // vault disk but the row is quarantined so downloads stay blocked.
-        SecureFileStore::storeUpload('documents', $relativePath, $file);
+        $reservation = null;
+        $written = false;
+        try {
+            $reservation = $storageQuota->reserve(
+                $agencyId,
+                $sizeBytes,
+                $category === 'video' ? AgencyStorageQuotaService::CATEGORY_VIDEO
+                    : ($category === 'image' ? AgencyStorageQuotaService::CATEGORY_IMAGE : AgencyStorageQuotaService::CATEGORY_DOCUMENT),
+                (string) ($request->header('Idempotency-Key') ?: $documentId),
+                'document.store',
+                300,
+                ['document_id' => $documentId, 'size_bytes' => $sizeBytes],
+            );
 
-        $document = Document::create([
-            'id' => $documentId,
-            'agency_id' => $agencyId,
-            'folder_id' => $request->folder_id,
-            'property_id' => $request->property_id,
-            'category' => $category,
-            'title' => $request->get('title') ?: $originalName,
-            'original_name' => $originalName,
-            'stored_name' => $storedName,
-            'disk_path' => $relativePath,
-            'storage_disk' => 'documents',
-            'mime_type' => $check['mime'] ?: 'application/octet-stream',
-            'size_bytes' => (int) $file->getSize(),
-            'checksum' => hash_file('sha256', $file->getRealPath()) ?: null,
-            'is_sensitive' => $isSensitive,
-            'version' => 1,
-            'status' => $scanClean ? 'active' : 'quarantined',
-            'scan_status' => $scanClean ? 'scanned_clean' : 'skipped',
-            'scan_threats' => $scanClean ? null : [$scan->skipReason ?? 'scan_unavailable'],
-            'scan_completed_at' => $scanClean ? now() : null,
-            'scanner' => $scanClean ? $scan->scanner : null,
-            'tags' => $request->get('tags'),
-            'uploaded_by' => $request->user()->id,
-        ]);
+            // Bytes are written through SecureFileStore — encrypted at rest,
+            // unpredictable path, never web-served. NOT inside a long DB txn.
+            SecureFileStore::storeUpload('documents', $relativePath, $file);
+            $written = true;
 
+            // One DB transaction: persist metadata + commit reservation.
+            $document = DB::transaction(function () use (
+                $documentId, $agencyId, $request, $category, $originalName, $storedName, $relativePath,
+                $check, $sizeBytes, $isSensitive, $scanClean, $scan, $file, $storageQuota, $reservation
+            ): Document {
+                $doc = Document::create([
+                    'id' => $documentId,
+                    'agency_id' => $agencyId,
+                    'folder_id' => $request->folder_id,
+                    'property_id' => $request->property_id,
+                    'category' => $category,
+                    'title' => $request->get('title') ?: $originalName,
+                    'original_name' => $originalName,
+                    'stored_name' => $storedName,
+                    'disk_path' => $relativePath,
+                    'storage_disk' => 'documents',
+                    'mime_type' => $check['mime'] ?: 'application/octet-stream',
+                    'size_bytes' => $sizeBytes,
+                    'checksum' => hash_file('sha256', $file->getRealPath()) ?: null,
+                    'is_sensitive' => $isSensitive,
+                    'version' => 1,
+                    'status' => $scanClean ? 'active' : 'quarantined',
+                    'scan_status' => $scanClean ? 'scanned_clean' : 'skipped',
+                    'scan_threats' => $scanClean ? null : [$scan->skipReason ?? 'scan_unavailable'],
+                    'scan_completed_at' => $scanClean ? now() : null,
+                    'scanner' => $scanClean ? $scan->scanner : null,
+                    'tags' => $request->get('tags'),
+                    'uploaded_by' => $request->user()->id,
+                ]);
 
+                $storageQuota->commitReservation($reservation);
+                return $doc;
+            });
+        } catch (StorageQuotaExceededException $e) {
+            return response()->json($this->quotaErrorPayload($e), 402);
+        } catch (DuplicateStorageReservationException $e) {
+            return response()->json(['success' => false, 'code' => 'duplicate_request', 'message' => $e->getMessage()], 409);
+        } catch (\Throwable $e) {
+            if ($written) {
+                try {
+                    SecureFileStore::delete('documents', $relativePath);
+                } catch (\Throwable $cleanupError) {
+                    Log::critical('Document upload cleanup failed', ['exception' => get_class($cleanupError)]);
+                }
+            }
+            $storageQuota->releaseReservation($reservation);
+            throw $e;
+        }
 
         $this->logAccess($document, $agencyId, $request, 'upload');
 
@@ -431,7 +472,7 @@ class DocumentController extends Controller
      * MIME, magic bytes, malware scan) before the live document is touched.
      * A rejected version leaves the current document fully intact.
      */
-    public function storeVersion(Request $request, string $id, MalwareScanner $scanner)
+    public function storeVersion(Request $request, string $id, MalwareScanner $scanner, AgencyStorageQuotaService $storageQuota)
     {
         $agencyId = $this->requireAgency($request);
         $this->requirePermission($request, 'documents.update');
@@ -499,16 +540,33 @@ class DocumentController extends Controller
 
         $scanClean = $scan->isClean;
 
-        // Use a unique physical filename; the logical version number is
-        // allocated only after locking the document row below.
+        // Use a unique physical filename; logical version number allocated under
+        // document lock. New version adds bytes while superseded version is
+        // retained; reservation prevents concurrent uploads exceeding quota.
         $storedName = $document->id . '_v' . bin2hex(random_bytes(6)) . '.' . $check['ext'];
-        $relativePath = $agencyId . '/' . now()->format('Y/m') . '/' . $storedName;
-        SecureFileStore::storeUpload('documents', $relativePath, $file);
+        $relativePath = 'agency/' . $agencyId . '/documents/' . now()->format('Y/m') . '/' . $storedName;
+        $sizeBytes = max(0, (int) $file->getSize());
 
+        $reservation = null;
+        $written = false;
         try {
+            $reservation = $storageQuota->reserve(
+                $agencyId,
+                $sizeBytes,
+                AgencyStorageQuotaService::CATEGORY_VERSION,
+                (string) ($request->header('Idempotency-Key') ?: $storedName),
+                'document.storeVersion',
+                300,
+                ['document_id' => $id, 'size_bytes' => $sizeBytes],
+            );
+
+            // Store bytes OUTSIDE long DB transaction.
+            SecureFileStore::storeUpload('documents', $relativePath, $file);
+            $written = true;
+
             $document = DB::transaction(function () use (
                 $agencyId, $id, $relativePath, $storedName, $check, $file,
-                $scan, $scanClean, $request
+                $scan, $scanClean, $request, $sizeBytes, $storageQuota, $reservation
             ): Document {
                 $locked = Document::where('agency_id', $agencyId)
                     ->whereKey($id)
@@ -550,7 +608,7 @@ class DocumentController extends Controller
                 $locked->disk_path = $relativePath;
                 $locked->storage_disk = 'documents';
                 $locked->mime_type = $check['mime'] ?: $locked->mime_type;
-                $locked->size_bytes = (int) $file->getSize();
+                $locked->size_bytes = $sizeBytes;
                 $locked->checksum = hash_file('sha256', $file->getRealPath()) ?: $locked->checksum;
                 $locked->original_name = UploadSecurity::sanitizeOriginalName($file->getClientOriginalName());
                 $locked->scan_status = $scanClean ? 'scanned_clean' : 'skipped';
@@ -574,21 +632,27 @@ class DocumentController extends Controller
                     'created_at' => now(),
                 ]);
 
+                $storageQuota->commitReservation($reservation);
                 return $locked->fresh();
             }, 3);
+        } catch (StorageQuotaExceededException $e) {
+            return response()->json($this->quotaErrorPayload($e), 402);
+        } catch (DuplicateStorageReservationException $e) {
+            return response()->json(['success' => false, 'code' => 'duplicate_request', 'message' => $e->getMessage()], 409);
         } catch (\Throwable $e) {
-            // The new bytes are not referenced by committed metadata. Remove
-            // them so a failed DB transaction cannot leak orphaned vault files.
-            try {
-                Storage::disk('documents')->delete($relativePath);
-            } catch (\Throwable $cleanupError) {
-                Log::critical('Failed to clean up uncommitted document version bytes', [
-                    'document_id' => $id,
-                    'disk_path' => $relativePath,
-                    'cleanup_exception' => get_class($cleanupError),
-                ]);
+            // New bytes not referenced by committed metadata; remove + release.
+            if ($written) {
+                try {
+                    SecureFileStore::delete('documents', $relativePath);
+                } catch (\Throwable $cleanupError) {
+                    Log::critical('Failed to clean up uncommitted document version bytes', [
+                        'document_id' => $id,
+                        'disk_path' => $relativePath,
+                        'cleanup_exception' => get_class($cleanupError),
+                    ]);
+                }
             }
-
+            $storageQuota->releaseReservation($reservation);
             throw $e;
         }
 
@@ -780,17 +844,21 @@ class DocumentController extends Controller
             ], 422);
         }
 
+        // Release storage ONLY after successful permanent deletion of all bytes.
         try {
-            if ($document->disk_path && Storage::disk($document->storage_disk ?: 'documents')->exists($document->disk_path)) {
-                Storage::disk($document->storage_disk ?: 'documents')->delete($document->disk_path);
+            if ($document->disk_path
+                && !SecureFileStore::delete($document->storage_disk ?: 'documents', $document->disk_path)) {
+                return response()->json(['success' => false, 'message' => 'Could not permanently delete document bytes; metadata retained; reconciliation required.'], 409);
             }
             foreach (DocumentVersion::where('document_id', $document->id)->get() as $version) {
-                if ($version->disk_path && Storage::disk($version->storage_disk ?: 'documents')->exists($version->disk_path)) {
-                    Storage::disk($version->storage_disk ?: 'documents')->delete($version->disk_path);
+                if ($version->disk_path
+                    && !SecureFileStore::delete($version->storage_disk ?: 'documents', $version->disk_path)) {
+                    return response()->json(['success' => false, 'message' => 'Could not permanently delete version bytes; metadata retained; reconciliation required.'], 409);
                 }
             }
         } catch (\Throwable $e) {
             Log::warning('Document file deletion failed', ['exception' => get_class($e)]);
+            return response()->json(['success' => false, 'message' => 'Could not permanently delete document bytes; metadata retained; reconciliation required.'], 409);
         }
 
         $this->writeAudit($request, 'document.permanent_delete', $document->id, "Permanently deleted: {$document->title}", [
@@ -883,7 +951,7 @@ class DocumentController extends Controller
         }
 
         $disk = $document->storage_disk ?: 'documents';
-        if (!Storage::disk($disk)->exists($document->disk_path)) {
+        if (!SecureFileStore::exists($disk, $document->disk_path)) {
             return response()->json([
                 'success' => false,
                 'message' => 'File is no longer available on storage.',
@@ -906,7 +974,7 @@ class DocumentController extends Controller
             // them to the isolated quarantine disk and record the verdict.
             if ($disk === 'documents') {
                 $qId = 'qtn_' . bin2hex(random_bytes(8));
-                $qPath = $agencyId . '/' . now()->format('Y/m') . '/' . $qId . '_' . $document->stored_name;
+                $qPath = 'agency/' . $agencyId . '/' . now()->format('Y/m') . '/' . $qId . '_' . $document->stored_name;
                 SecureFileStore::move('documents', $document->disk_path, 'quarantine', $qPath);
                 $document->disk_path = $qPath;
                 $document->storage_disk = 'quarantine';
@@ -949,7 +1017,7 @@ class DocumentController extends Controller
 
         // Clean: promote.
         if ($disk === 'quarantine') {
-            $newPath = $agencyId . '/' . now()->format('Y/m') . '/' . $document->stored_name;
+            $newPath = 'agency/' . $agencyId . '/documents/' . now()->format('Y/m') . '/' . $document->stored_name;
             SecureFileStore::move('quarantine', $document->disk_path, 'documents', $newPath);
             $document->disk_path = $newPath;
             $document->storage_disk = 'documents';
@@ -983,27 +1051,61 @@ class DocumentController extends Controller
     }
 
     /**
-     * GET /api/agency/documents/storage-usage — read-only byte counters.
-     *
-     * Storage quotas are not enforced in this release; the numbers are kept
-     * for monitoring and audit. Per-file upload limits and malware checks are
-     * applied on the upload endpoints instead.
+     * GET /api/agency/documents/storage-usage — agency-scoped quota + bytes.
+     * Own agency only; no cross-tenant agency id accepted. `PlanLimits::usage`
+     * remains available under `usage`/`plan_limits`.
      */
-    public function usage(Request $request)
+    public function usage(Request $request, AgencyStorageQuotaService $storageQuota)
     {
         $agencyId = $this->requireAgency($request);
         $this->requirePermission($request, 'documents.view');
 
         $agency = Agency::findOrFail($agencyId);
-        $usage = PlanLimits::usage($agency);
+        $quota = $storageQuota->usage($agency);
+        $plan = PlanLimits::usage($agency);
 
         return response()->json([
             'success' => true,
-            'storage_bytes' => $usage['storage_bytes'],
-            'unlimited' => true,
-            'monitoring_only' => true,
-            'usage' => $usage,
+            // backwards-compatible
+            'storage_bytes' => $quota['used_bytes'],
+            'usage' => array_merge($plan, ['storage_bytes' => $quota['used_bytes']]),
+            // quota contract
+            'total_storage_limit_bytes' => $quota['limit_bytes'],
+            'total_storage_used_bytes' => $quota['used_bytes'],
+            'total_storage_reserved_bytes' => $quota['reserved_bytes'],
+            'total_storage_remaining_bytes' => $quota['remaining_bytes'],
+            'total_storage_usage_percentage' => $quota['usage_percentage'],
+            'limit_bytes' => $quota['limit_bytes'],
+            'used_bytes' => $quota['used_bytes'],
+            'reserved_bytes' => $quota['reserved_bytes'],
+            'remaining_bytes' => $quota['remaining_bytes'],
+            'usage_percentage' => $quota['usage_percentage'],
+            'unlimited' => $quota['unlimited'],
+            'storage_full' => $quota['storage_full'],
+            'default_quota_bytes' => $quota['default_quota_bytes'],
+            'categories' => $quota['categories'],
+            'category_usage' => $quota['categories'],
+            'storage_mode' => 'quota_enforced',
+            'monitoring_only' => false,
+            'quota' => $quota,
         ]);
+    }
+
+    /** Clear, non-leaking storage-full response. */
+    private function quotaErrorPayload(StorageQuotaExceededException $e): array
+    {
+        return [
+            'success' => false,
+            'code' => 'storage_quota_exceeded',
+            'plan_limit_reached' => true,
+            'storage_full' => true,
+            'message' => 'Storage quota exceeded. Your agency has ' . $e->remainingBytes() . ' bytes remaining; ' . $e->requestedBytes . ' bytes requested. No payment is required; contact a super admin to increase quota.',
+            'limit_bytes' => $e->agencyStorageLimit,
+            'used_bytes' => $e->agencyStorageUsed,
+            'reserved_bytes' => $e->agencyStorageReserved,
+            'remaining_bytes' => $e->remainingBytes(),
+            'requested_bytes' => $e->requestedBytes,
+        ];
     }
 
     /* ==================== Access logs ==================== */
@@ -1230,7 +1332,7 @@ class DocumentController extends Controller
             ], 423);
         }
 
-        if (!Storage::disk('documents')->exists($document->disk_path)) {
+        if (!SecureFileStore::exists($document->storage_disk ?: 'documents', $document->disk_path)) {
             Log::warning('Shared document file missing on disk', ['document_id' => $document->id]);
             return response()->json(['success' => false, 'message' => 'File is no longer available on storage.'], 410);
         }

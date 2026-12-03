@@ -5,9 +5,9 @@ namespace App\Console\Commands;
 use App\Models\Document;
 use App\Models\DocumentQuarantine;
 use App\Models\DocumentVersion;
+use App\Services\SecureFileStore;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Erase quarantined material once its retention window has passed:
@@ -43,8 +43,7 @@ class PurgeQuarantine extends Command
 
             $deleteFailed = false;
             try {
-                if ($row->disk_path && Storage::disk('quarantine')->exists($row->disk_path)
-                    && ! Storage::disk('quarantine')->delete($row->disk_path)) {
+                if ($row->disk_path && !SecureFileStore::delete('quarantine', $row->disk_path)) {
                     $deleteFailed = true;
                 }
             } catch (\Throwable $e) {
@@ -79,16 +78,14 @@ class PurgeQuarantine extends Command
                 $deleteFailed = false;
                 try {
                     $disk = $document->storage_disk ?: 'documents';
-                    if ($document->disk_path && Storage::disk($disk)->exists($document->disk_path)
-                        && ! Storage::disk($disk)->delete($document->disk_path)) {
+                    if ($document->disk_path && !SecureFileStore::delete($disk, $document->disk_path)) {
                         $deleteFailed = true;
                     }
 
                     if (! $deleteFailed) {
                         foreach (DocumentVersion::where('document_id', $document->id)->get() as $version) {
                             $vDisk = $version->storage_disk ?: 'documents';
-                            if ($version->disk_path && Storage::disk($vDisk)->exists($version->disk_path)
-                                && ! Storage::disk($vDisk)->delete($version->disk_path)) {
+                            if ($version->disk_path && !SecureFileStore::delete($vDisk, $version->disk_path)) {
                                 $deleteFailed = true;
                                 break;
                             }

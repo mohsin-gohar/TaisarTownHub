@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\AgencySubscription;
 use App\Models\Role;
 use App\Models\SubscriptionPlan;
+use App\Services\MalwareScanner;
+use App\Support\MalwareScanResult;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -12,8 +14,9 @@ use Tests\Feature\EnterpriseTestCase;
 
 /**
  * G-8 — server-side plan-limit enforcement. The API (never the browser)
- * decides when an agency has exhausted its listings, staff, storage or lead
- * quota. Limit 0 / absent = unlimited, matching the usage display.
+ * decides when an agency has exhausted listings/staff/lead quota. Count-limit
+ * `0`/absent = unlimited; agency STORAGE defaults to 2GB and `storage_mb=0`
+ * is NOT unlimited (see AgencyStorageQuotaEnforcementTest).
  */
 class PlanLimitEnforcementTest extends EnterpriseTestCase
 {
@@ -85,9 +88,14 @@ class PlanLimitEnforcementTest extends EnterpriseTestCase
         }
     }
 
-    public function test_storage_quota_does_not_block_document_uploads(): void
+    public function test_storage_quota_blocks_document_uploads(): void
     {
         Storage::fake('documents');
+        // genuine clean verdict; MALWARE_SCAN_FAIL_CLOSED=true not bypassed
+        $this->mock(MalwareScanner::class, function ($mock) {
+            $mock->shouldReceive('scan')->andReturn(MalwareScanResult::clean('test-clean-scanner'));
+            $mock->shouldReceive('isAvailable')->andReturn(true);
+        });
         [$agency] = $this->agencyWithLimits(['storage_mb' => 1]);
         [$user] = $this->agencyUser(['documents.view', 'documents.upload'], 'document_manager', $agency);
         $h = fn () => $this->authHeaders($this->tokenFor($user));
@@ -100,10 +108,12 @@ class PlanLimitEnforcementTest extends EnterpriseTestCase
 
         $second = UploadedFile::fake()->create('report2.pdf', 600, 'application/pdf');
         $this->post('/api/agency/documents', ['file' => $second, 'title' => 'Report Two'], $h())
-            ->assertStatus(201);
+            ->assertStatus(402)
+            ->assertJsonPath('code', 'storage_quota_exceeded')
+            ->assertJsonPath('storage_full', true);
 
         $this->assertSame(
-            2,
+            1,
             \App\Models\Document::where('agency_id', $agency->id)->count()
         );
     }

@@ -73,8 +73,8 @@ class DealerFilesController extends Controller
             'dimensions' => 'nullable|string|max:50',
         ]);
 
-        // Legacy dealer files are URL registrations. Enforce the plan's file
-        // count only; storage quotas are not part of this release.
+        // Legacy dealer files are URL registrations, not bytes stored by this
+        // application. Enforce plan's file count; no agency byte-storage charge.
         $agencyId = $this->agencyId($request);
         if ($agencyId !== null) {
             $agency = Agency::findOrFail($agencyId);

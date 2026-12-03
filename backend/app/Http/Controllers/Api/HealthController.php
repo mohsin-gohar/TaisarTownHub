@@ -51,6 +51,7 @@ class HealthController
                 ],
                 'malware_scanning' => [
                     'status' => config('malware.enabled') ? 'enabled' : 'disabled',
+                    'driver' => (string) config('malware.scanner', 'clamav'),
                     'fail_closed' => (bool) config('malware.fail_closed'),
                 ],
                 'vault_encryption' => [

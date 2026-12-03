@@ -29,14 +29,25 @@ class PlanLimits
         // Storage accounting must cover EVERY byte the agency keeps on the
         // private disks: live + trashed vault documents (trashed bytes are
         // retained for audit until permanent delete), every archived
-        // version, and the media studio files. In this release the total is
-        // used for monitoring and reporting only — it never blocks an upload.
+        // version, and the media studio files. The byte total is preserved
+        // here; backend quota enforcement is applied by
+        // App\Services\AgencyStorageQuotaService (2GB agency default).
         $documentBytes = (int) Document::withTrashed()
             ->where('agency_id', $agency->id)
             ->sum('size_bytes');
 
+        // `Document::storeVersion` also records the CURRENT version in
+        // document_versions referencing the SAME disk object as `documents`.
+        // Count `documents.size_bytes` + only non-current version objects;
+        // never count current object twice.
         $versionBytes = (int) DocumentVersion::query()
             ->whereIn('document_id', Document::withTrashed()->where('agency_id', $agency->id)->select('id'))
+            ->whereNotExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('documents as current_doc')
+                    ->whereColumn('current_doc.id', 'document_versions.document_id')
+                    ->whereColumn('current_doc.version', 'document_versions.version');
+            })
             ->sum('size_bytes');
 
         $mediaBytes = (int) MediaFile::withTrashed()

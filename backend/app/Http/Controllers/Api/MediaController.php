@@ -7,12 +7,16 @@ use App\Models\Agency;
 use App\Models\MediaFile;
 use App\Models\Property;
 use App\Models\SystemSetting;
+use App\Exceptions\DuplicateStorageReservationException;
+use App\Exceptions\StorageQuotaExceededException;
+use App\Services\AgencyStorageQuotaService;
 use App\Services\MalwareScanner;
 use App\Services\SecureFileStore;
 use App\Support\PlanLimits;
 use App\Support\UploadSecurity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -97,7 +101,7 @@ class MediaController extends Controller
      * must be HTTPS public hosts — `deliver()` refuses to redirect to
      * anything else.
      */
-    public function store(Request $request, MalwareScanner $scanner)
+    public function store(Request $request, MalwareScanner $scanner, AgencyStorageQuotaService $storageQuota)
     {
         $agencyId = $this->requireAgency($request);
         $this->requireAny($request, ['manage_media', 'upload_media']);
@@ -136,6 +140,9 @@ class MediaController extends Controller
         }
 
         $mediaId = 'med_' . bin2hex(random_bytes(8));
+        $reservation = null;
+        $written = false;
+        $media = null;
         $visibility = $request->get('visibility', 'private');
         $type = $request->get('type');
         $storedPath = null;
@@ -146,6 +153,7 @@ class MediaController extends Controller
         $scanStatus = null;
         $scannedAt = null;
 
+        try {
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $ext = strtolower($file->getClientOriginalExtension());
@@ -199,16 +207,30 @@ class MediaController extends Controller
             $type = $type ?: (in_array($ext, self::VIDEO_EXT, true) ? 'video'
                 : (in_array($ext, self::IMAGE_EXT, true) ? 'image' : 'document'));
 
-            $storedPath = 'media/' . $agencyId . '/' . now()->format('Y/m') . '/' . $mediaId . '.' . $ext;
+            $kind = $request->filled('property_id') ? 'properties'
+                : (in_array($ext, self::VIDEO_EXT, true) ? 'videos'
+                : (in_array($ext, self::IMAGE_EXT, true) ? 'images' : 'documents'));
+            $storedPath = 'agency/' . $agencyId . '/' . $kind . '/' . now()->format('Y/m') . '/' . $mediaId . '.' . $ext;
 
-            // Storage quota/trial enforcement is not part of this release.
-            // The per-file size limit, content checks and malware scan above
-            // still apply before anything is written to the private disk.
+            // Backend-enforced agency quota. Reserve before writing; external
+            // URLs (no agency bytes) are not counted. NOT inside a long DB txn.
+            $size = max(0, (int) $file->getSize());
+            $reservation = $storageQuota->reserve(
+                $agencyId,
+                $size,
+                in_array($ext, self::VIDEO_EXT, true) ? AgencyStorageQuotaService::CATEGORY_VIDEO
+                    : (in_array($ext, self::IMAGE_EXT, true) ? AgencyStorageQuotaService::CATEGORY_IMAGE
+                    : ($type === 'banner' ? AgencyStorageQuotaService::CATEGORY_BANNER : AgencyStorageQuotaService::CATEGORY_MEDIA)),
+                (string) ($request->header('Idempotency-Key') ?: $mediaId),
+                'media.store',
+                300,
+                ['media_id' => $mediaId, 'size_bytes' => $size],
+            );
             SecureFileStore::storeUpload('documents', $storedPath, $file);
+            $written = true;
 
             $originalName = UploadSecurity::sanitizeOriginalName($file->getClientOriginalName());
             $mimeType = $check['mime'] ?: 'application/octet-stream';
-            $size = (int) $file->getSize();
             $scanStatus = $scan->isClean ? 'scanned_clean' : 'skipped';
             $scannedAt = $scan->isClean ? now() : null;
 
@@ -223,28 +245,61 @@ class MediaController extends Controller
             $originalName = Str::slug($request->title);
         }
 
-        $media = MediaFile::create([
-            'id' => $mediaId,
-            'agency_id' => $agencyId,
-            'property_id' => $request->property_id,
-            'folder' => $request->get('folder', 'General'),
-            'title' => $request->title,
-            'description' => $request->description,
-            'type' => $type,
-            'original_name' => $originalName,
-            'stored_name' => $storedPath ? basename($storedPath) : null,
-            'disk_path' => $storedPath,
-            'url' => $request->url,
-            'mime_type' => $mimeType,
-            'size_bytes' => $size,
-            'dimensions' => $dimensions,
-            'visibility' => $visibility,
-            'tags' => $request->tags,
-            'status' => 'available',
-            'scan_status' => $scanStatus,
-            'scan_completed_at' => $scannedAt,
-            'uploaded_by' => $request->user()->id,
-        ]);
+        $media = DB::transaction(function () use (
+            $mediaId, $agencyId, $request, $type, $originalName, $storedPath, $mimeType, $size,
+            $dimensions, $visibility, $scanStatus, $scannedAt, $storageQuota, $reservation
+        ): MediaFile {
+            $m = MediaFile::create([
+                'id' => $mediaId,
+                'agency_id' => $agencyId,
+                'property_id' => $request->property_id,
+                'folder' => $request->get('folder', 'General'),
+                'title' => $request->title,
+                'description' => $request->description,
+                'type' => $type,
+                'original_name' => $originalName,
+                'stored_name' => $storedPath ? basename($storedPath) : null,
+                'disk_path' => $storedPath,
+                'url' => $request->url,
+                'mime_type' => $mimeType,
+                'size_bytes' => $size,
+                'dimensions' => $dimensions,
+                'visibility' => $visibility,
+                'tags' => $request->tags,
+                'status' => 'available',
+                'scan_status' => $scanStatus,
+                'scan_completed_at' => $scannedAt,
+                'uploaded_by' => $request->user()->id,
+            ]);
+            $storageQuota->commitReservation($reservation);
+            return $m;
+        });
+        } catch (StorageQuotaExceededException $e) {
+            return response()->json([
+                'success' => false,
+                'code' => 'storage_quota_exceeded',
+                'plan_limit_reached' => true,
+                'storage_full' => true,
+                'message' => 'Storage quota exceeded. Agency has ' . $e->remainingBytes() . ' bytes remaining; ' . $e->requestedBytes . ' bytes requested. No payment is required; contact a super admin to increase quota.',
+                'limit_bytes' => $e->agencyStorageLimit,
+                'used_bytes' => $e->agencyStorageUsed,
+                'reserved_bytes' => $e->agencyStorageReserved,
+                'remaining_bytes' => $e->remainingBytes(),
+                'requested_bytes' => $e->requestedBytes,
+            ], 402);
+        } catch (DuplicateStorageReservationException $e) {
+            return response()->json(['success' => false, 'code' => 'duplicate_request', 'message' => $e->getMessage()], 409);
+        } catch (\Throwable $e) {
+            if ($written && $storedPath) {
+                try {
+                    SecureFileStore::delete('documents', $storedPath);
+                } catch (\Throwable $cleanupError) {
+                    Log::critical('Media upload cleanup failed', ['exception' => get_class($cleanupError)]);
+                }
+            }
+            $storageQuota->releaseReservation($reservation);
+            throw $e;
+        }
 
         $this->writeAudit($request, 'media.upload', $media->id, "Media added: {$media->title}", [
             'agency_id' => $agencyId,
@@ -400,11 +455,16 @@ class MediaController extends Controller
             ], 409);
         }
 
+        // Physical bytes first; release quota only after successful permanent
+        // deletion. If storage delete fails, metadata + usage are retained.
         if ($media->disk_path) {
             try {
-                Storage::disk('documents')->delete($media->disk_path);
+                if (!SecureFileStore::delete('documents', $media->disk_path)) {
+                    return response()->json(['success' => false, 'message' => 'Could not delete media bytes; metadata retained; reconciliation required.'], 409);
+                }
             } catch (\Throwable $e) {
                 Log::warning('Media file delete failed', ['exception' => get_class($e)]);
+                return response()->json(['success' => false, 'message' => 'Could not delete media bytes; metadata retained; reconciliation required.'], 409);
             }
         }
 
@@ -414,7 +474,8 @@ class MediaController extends Controller
             'entity_id' => $media->id,
         ]);
 
-        $media->delete();
+        // Permanent deletion after bytes removed; quota recomputed from metadata.
+        $media->forceDelete();
 
         return response()->json(['success' => true, 'message' => 'Media deleted.']);
     }

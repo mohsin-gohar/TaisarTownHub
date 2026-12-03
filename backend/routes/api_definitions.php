@@ -319,6 +319,7 @@ Route::middleware([\App\Http\Middleware\AuthenticateClerkOrSanctum::class, \App\
     Route::get('/admin/agencies/{id}', [AdminAgencyController::class, 'show']);
     Route::match(['put', 'patch'], '/admin/agencies/{id}/verify', [AdminAgencyController::class, 'verify']);
     Route::match(['put', 'patch'], '/admin/agencies/{id}/status', [AdminAgencyController::class, 'status']);
+    Route::match(['put', 'patch'], '/admin/agencies/{id}/storage-quota', [AdminAgencyController::class, 'updateStorageQuota']);
     Route::get('/admin/plans', [AdminAgencyController::class, 'plans']);
     Route::post('/admin/plans', [AdminAgencyController::class, 'storePlan']);
     Route::match(['put', 'patch'], '/admin/plans/{id}', [AdminAgencyController::class, 'updatePlan']);
