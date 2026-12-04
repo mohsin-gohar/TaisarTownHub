@@ -82,7 +82,7 @@ class ClamAVScanner implements MalwareScanner
 
     private function scanViaClamscan(string $filePath): ?MalwareScanResult
     {
-        if (!$this->clamscanBinaryExists()) {
+        if (!$this->clamscanBinaryExists() || !function_exists('exec')) {
             return null;
         }
 
@@ -255,6 +255,13 @@ class ClamAVScanner implements MalwareScanner
 
     private function clamscanBinaryExists(): bool
     {
+        // `shell_exec`/`exec` may be disabled via disable_functions. PHP 8
+        // throws an Error for an undefined/disabled function (and `@` does not
+        // suppress `Error`), so detect availability first instead of throwing.
+        if (!function_exists('shell_exec')) {
+            return false;
+        }
+
         return $this->command !== '' && (bool) @shell_exec('which ' . escapeshellarg($this->command) . ' 2>/dev/null');
     }
 
