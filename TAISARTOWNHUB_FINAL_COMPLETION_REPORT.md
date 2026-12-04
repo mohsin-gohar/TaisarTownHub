@@ -1,6 +1,6 @@
 # TaisarTownHub — Final Completion Report
 
-**Repository:** `F:\react\TaisarTownHub` · **Branch:** `repair/complete-audit-20261201` · **Base commit:** `2ff7560` · **Current code commit:** `54ddc2c` (`/up` health; not pushed) · **Date:** 2026-12-04
+**Repository:** `F:\react\TaisarTownHub` · **Branch:** `repair/complete-audit-20261201` · **Base commit:** `2ff7560` · **Current code commit:** `54ddc2c` (`/up` health); pushed branch `repair/complete-audit-20261201` · **Date:** 2026-12-04
 **Production target:** `https://taisartownhub.com` (Laravel **12.75.0** + React + **MariaDB 11.8.9** on Hostinger shared, path `/home/u601308294/domains/taisartownhub.com/private_taisar_source/taisartownhub-backend`, Hostinger static frontend `public_html`, PHP **8.3.37**, `proc_open`/`exec`/`shell_exec` disabled)
 **Storage architecture (non-negotiable):** Hostinger website + Laravel + Hostinger MariaDB remain the source of truth; Cloudflare R2 stores private file bytes only; a separate private ClamAV HTTPS service performs scanning only. No D1, no second app DB, no VPS move, no replacement of Laravel/React/Sanctum.
 
@@ -32,7 +32,7 @@ A full production deploy was executed on `taisartownhub.com` after a verified en
 - **Production MySQL 8 not applicable.** Live engine is **MariaDB 11.8.9**; migrations + restore drill verified on MariaDB; local scratch on MariaDB 10.4.32. Full Feature suite not re-run against the live production DB (run isolated tests on a scratch DB instead).
 - `/api/api/health` also returns 200 (duplicate alias; harmless). `/up` returns 200 `Application up` after `public_html/.htaccess` routes root `/up` → `/api/up`; `/api/up` also 200. Correct routes remain `/api/health`, `/api/v1/health`, `/api`, `/api/v1`; `/api/api/...` is not part of the contract and can be restricted later.
 - `mfa/status` GET and `auth/me` return 403 for the MFA-enabled isolated user before token-scoped MFA stamping in the test sequence; core MFA provision/enable/login-challenge/verify/disable returned 200 and no token was issued before the second factor. Not counted as a separate blocker but noted honestly.
-- No real customer data was touched; all production verification used isolated test accounts + harmless files, removed afterward with baseline counts restored. No force-push; nothing pushed; no payments; `eventshub.site` untouched.
+- No real customer data was touched; all production verification used isolated test accounts + harmless files, removed afterward with baseline counts restored. No force-push; **pushed `repair/complete-audit-20261201`**; no payments; `eventshub.site` untouched.
 
 ---
 
@@ -280,9 +280,9 @@ The final pass adds the API-prefix bootstrap fix, two reconciliation commands wi
 93202ad fix: resolve API prefix after dotenv, add storage reconciliation and R2-safe backups
 ```
 
-This report's final status update is included in the commit at `HEAD`. **No push, no force-push, no rebase, no discarded work.** No push authorization given. Working tree clean after commits.
+This report's final status update is included in the commit at `HEAD`. **No force-push, no rebase, no discarded work.** Pushed `origin/repair/complete-audit-20261201`; remote equals local. Working tree clean after commits.
 
-**This mission's commits (local, not pushed):**
+**This mission's commits (pushed, not force):**
 - `051e115` `fix(clamav): tolerate disabled shell_exec/exec on shared hosting`
 - `211d2ee` `docs: correct completion report date` (production source commit deployed; no `.git` on server)
 - `93202ad`, `8c260c6`, `220e65a`, `017726c`, `cdb174c`, `00c7636` (earlier, unpushed)
@@ -454,4 +454,4 @@ Everything safe has been done. Only these owner-owned actions remain; **nothing 
 - `APP_KEY` value never read, printed, changed, or regenerated; `app:production-check` reports `set`. No secret, key, password, or production `.env` content printed in chat, logs, reports, or Git. Production `.env` backed up before changes; only `MAIL_*` merged; all other values preserved.
 - `MALWARE_SCAN_ENABLED=true`, `MALWARE_SCAN_FAIL_CLOSED=true`, `FILE_VAULT_ENCRYPTION=true`, `APP_DEBUG=false`, `MALWARE_SCANNER=clamav`, `AGENCY_DOCUMENTS_DISK` unset (`documents`), `APP_API_PREFIX` empty `''`, `QUEUE_CONNECTION=database`, `CACHE_STORE=database`, `SESSION_DRIVER=database` preserved. Never mark unscanned clean; no vault bypass; no public permanent R2 URLs.
 - No D1, no second app database, no move to a VPS, no replacement of Laravel/React/Sanctum. Hostinger + Laravel + MariaDB source of truth; private R2 bytes only; separate private ClamAV scanner only. No architecture change.
-- No purchase/upgrade; no payment gateway; `eventshub.site` untouched; no force-push; no discard of user work. Nothing pushed (no push authorization). Isolated test accounts + harmless files used; all test rows/files removed; baseline counts restored and verified; no real customer record altered.
+- No purchase/upgrade; no payment gateway; `eventshub.site` untouched; no force-push; no discard of user work. Pushed `origin/repair/complete-audit-20261201`; no secrets. Isolated test accounts + harmless files used; all test rows/files removed; baseline counts restored and verified; no real customer record altered.
