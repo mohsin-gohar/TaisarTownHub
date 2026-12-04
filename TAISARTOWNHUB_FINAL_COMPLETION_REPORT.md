@@ -278,7 +278,13 @@ cdb174c feat(security): opt-in remote ClamAV scanner adapter and reference servi
 00c7636 docs: R2/quota/scanner/Hostinger reports and final completion report
 ```
 
-The final pass adds the API-prefix bootstrap fix, two reconciliation commands with tests, the listing-failure safety guard, and R2-aware backup hardening in a further commit; this report is updated in the final commit. **No push, no force-push, no rebase, no discarded work.** Working tree is clean after the final commit (verified with `git status --short`).
+The final pass adds the API-prefix bootstrap fix, two reconciliation commands with tests, the listing-failure safety guard, and R2-aware backup hardening in commit `93202ad`:
+
+```
+93202ad fix: resolve API prefix after dotenv, add storage reconciliation and R2-safe backups
+```
+
+This report's final status update is included in the commit at `HEAD` (a documentation-only commit following `93202ad`). **No push, no force-push, no rebase, no discarded work.** Working tree is clean after that commit (verified with `git status --short`).
 
 ---
 
