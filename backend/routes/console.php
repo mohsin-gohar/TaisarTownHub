@@ -22,3 +22,12 @@ Schedule::command('saved-searches:send-alerts')->hourly()->withoutOverlapping();
 // Vault hygiene: rejected/quarantined uploads leave the isolated quarantine
 // disk once their retention window (vault.quarantine.retention_days) passes.
 Schedule::command('vault:purge-quarantine')->daily()->withoutOverlapping();
+
+// Physical object reconciliation (read-only by default; deletion is manual).
+// Reports objects on the configured agency disk with no DB reference and DB
+// rows whose bytes are missing. Aborts safely if the disk is unreachable.
+Schedule::command('documents:reconcile')->daily()->withoutOverlapping();
+
+// Compare the two storage-accounting code paths so quota drift is detected
+// before it can wrongly block or fail to block an upload.
+Schedule::command('storage:reconcile-quotas')->weekly()->withoutOverlapping();

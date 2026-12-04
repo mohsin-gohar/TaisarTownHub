@@ -38,6 +38,34 @@ if ($driver -ne 'mysql') {
     throw "[backup] FATAL: only DB_CONNECTION=mysql is supported (found '$driver')"
 }
 
+# Agency bytes live either in the local private vault (`documents`) or in the
+# private Cloudflare R2 bucket (`r2`). This script can tar the local vault; it
+# cannot download R2 bytes. In R2 mode it refuses to pretend a database-only
+# backup covered the files unless the operator confirms bucket
+# versioning/replication protects the bytes.
+$docsDisk = Read-DotEnvValue 'AGENCY_DOCUMENTS_DISK' 'documents'
+$r2InventoryArtefact = $null
+if ($docsDisk -eq 'r2') {
+    if ($env:TTH_R2_BACKUP_MODE -ne 'metadata-only-accepted') {
+        throw "[backup] FATAL: AGENCY_DOCUMENTS_DISK=r2. This script cannot archive R2 bytes. Protect the bucket with R2 versioning/replication, then re-run with TTH_R2_BACKUP_MODE=metadata-only-accepted to record a metadata+inventory backup."
+    }
+    $phpBin = if ($env:PHP_BIN) { $env:PHP_BIN } else { 'php' }
+    $r2Inventory = Join-Path $Destination "tth_r2_inventory_$stamp.json"
+    Write-Host "[backup] R2 mode: bytes protected by bucket versioning; recording object inventory"
+    Push-Location $backend
+    try {
+        & $phpBin artisan documents:reconcile --disk=r2 --json *> $r2Inventory
+        $reconcileExit = $LASTEXITCODE
+    } finally { Pop-Location }
+    if ($reconcileExit -ne 0 -or -not (Test-Path -LiteralPath $r2Inventory) -or (Get-Item -LiteralPath $r2Inventory).Length -eq 0) {
+        throw "[backup] FATAL: R2 inventory failed (unreachable storage or missing credentials)"
+    }
+    $inventoryText = Get-Content -LiteralPath $r2Inventory -Raw
+    if ($inventoryText -notmatch '"disk"') { throw "[backup] FATAL: R2 inventory is not valid JSON output" }
+    $r2InventoryArtefact = $r2Inventory
+    Write-Host "[backup] R2 inventory recorded"
+}
+
 $name = Read-DotEnvValue 'DB_DATABASE'
 $user = Read-DotEnvValue 'DB_USERNAME'
 if (-not $name -or -not $user) { throw 'DB_DATABASE and DB_USERNAME are required.' }
@@ -71,8 +99,12 @@ Remove-Item $sql -Force
 
 $vaultArtefact = $null
 $vault = Join-Path $backend 'storage\app\private\documents'
-if (-not (Test-Path -LiteralPath $vault -PathType Container)) { throw "Private vault is missing: $vault; database-only backup is forbidden." }
-$vaultArtefact = Join-Path $Destination "tth_vault_$stamp.tar.gz"
+if ($docsDisk -eq 'r2') {
+    # Local vault may contain historical objects but is not the live store.
+} elseif (-not (Test-Path -LiteralPath $vault -PathType Container)) {
+    throw "Private vault is missing: $vault; database-only backup is forbidden."
+} else {
+    $vaultArtefact = Join-Path $Destination "tth_vault_$stamp.tar.gz"
     tar -czf $vaultArtefact -C (Split-Path -Parent $vault) (Split-Path -Leaf $vault)
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $vaultArtefact) -or (Get-Item -LiteralPath $vaultArtefact).Length -eq 0) { throw "Private vault archive creation failed." }
     $vaultEntries = @(tar -tzf $vaultArtefact)
@@ -82,7 +114,7 @@ $vaultArtefact = Join-Path $Destination "tth_vault_$stamp.tar.gz"
 
 $manifest = Join-Path $Destination "manifest-$stamp.sha256"
 $lines = @()
-foreach ($artefact in @($dbArtefact, $vaultArtefact)) {
+foreach ($artefact in @($dbArtefact, $vaultArtefact, $r2InventoryArtefact)) {
     if ($artefact -and (Test-Path $artefact)) {
         $hash = (Get-FileHash -Algorithm SHA256 -Path $artefact).Hash.ToLower()
         $lines += "$hash  $(Split-Path -Leaf $artefact)"

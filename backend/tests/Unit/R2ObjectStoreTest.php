@@ -109,4 +109,28 @@ class R2ObjectStoreTest extends TestCase
         $this->assertTrue(method_exists(CloudflareR2Storage::class, 'temporaryUrl'));
         $this->assertFalse(method_exists(CloudflareR2Storage::class, 'publicUrl'));
     }
+
+    public function test_list_objects_or_fail_distinguishes_failure_from_empty(): void
+    {
+        $store = new CloudflareR2Storage();
+
+        // A genuinely empty (but reachable) prefix is a successful empty list.
+        $this->assertSame([], $store->listObjectsOrFail('agency/empty'));
+
+        // A listing failure must be null, NOT [] — otherwise reconciliation
+        // would report every referenced object as missing.
+        Storage::set(CloudflareR2Storage::DISK, new class extends \Illuminate\Filesystem\FilesystemAdapter
+        {
+            public function __construct() {}
+
+            public function files($directory = null, $recursive = false)
+            {
+                throw new \RuntimeException('simulated listing failure');
+            }
+        });
+
+        $this->assertNull($store->listObjectsOrFail('agency'));
+        // Legacy helper keeps its lenient contract for non-destructive callers.
+        $this->assertSame([], $store->listObjects('agency'));
+    }
 }

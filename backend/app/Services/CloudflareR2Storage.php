@@ -134,11 +134,26 @@ class CloudflareR2Storage
     /** List object keys under a prefix (for orphan scan). */
     public function listObjects(string $prefix = ''): array
     {
+        return $this->listObjectsOrFail($prefix) ?? [];
+    }
+
+    /**
+     * List object keys, distinguishing "empty prefix" from "listing failed".
+     *
+     * `listObjects()` cannot tell those apart (it returns `[]` on failure). A
+     * reconciliation sweep MUST use this variant: treating a permission or
+     * network failure as an empty listing would report every DB row as a
+     * missing object and could trigger destructive clean-up.
+     *
+     * @return array<int,string>|null null when the backend could not be listed
+     */
+    public function listObjectsOrFail(string $prefix = ''): ?array
+    {
         try {
             return collect($this->disk()->files($this->sanitizeKey($prefix), true))->values()->all();
         } catch (\Throwable $e) {
             Log::warning('R2 listObjects failed', ['prefix' => $prefix, 'error' => $this->safeErr($e)]);
-            return [];
+            return null;
         }
     }
 

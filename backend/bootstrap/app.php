@@ -10,12 +10,11 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
-        // Hostinger serves the front controller from /api/index.php, so the
-        // web server path already carries the /api prefix. Registering the
-        // routes without a second prefix keeps /api/health working.
-        // Tests and local direct-PHP-server runs may set APP_API_PREFIX=api so
-        // /api/... routes match without a webserver rewrite.
-        apiPrefix: env('APP_API_PREFIX', ''),
+        // The API prefix is applied by routes/api.php from
+        // config('app.api_prefix'). It cannot be resolved with env() here:
+        // bootstrap/app.php runs BEFORE .env is loaded, so an env() call would
+        // only see real OS env vars and ignore a .env-only APP_API_PREFIX.
+        apiPrefix: '',
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->throttleApi();

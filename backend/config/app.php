@@ -54,6 +54,29 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | API route prefix
+    |--------------------------------------------------------------------------
+    |
+    | Two supported Hostinger layouts:
+    |   ''    — the front controller is served from /api/index.php, so the
+    |           webserver path already carries /api. Roots register at /health
+    |           and /v1/health (plus explicit /api and /api/v1 aliases).
+    |   'api' — the front controller is served from the domain root; routes
+    |           register at /api/* and /api/v1/* directly.
+    |
+    | Resolved here (a config file) rather than with env() inside
+    | bootstrap/app.php, because bootstrap/app.php is evaluated BEFORE .env is
+    | loaded: an env() call there only sees real OS env vars, so a value set
+    | only in .env was ignored and the /api routes silently disappeared.
+    | routes/api.php reads config('app.api_prefix') after the config is loaded,
+    | which also keeps route:cache correct.
+    |
+    */
+
+    'api_prefix' => trim((string) env('APP_API_PREFIX', ''), '/'),
+
     /**
      * Public SPA origin — used to build password-reset and email-verification
      * links inside notifications (the backend is a token-only API and has no

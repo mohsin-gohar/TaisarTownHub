@@ -25,7 +25,8 @@ The mission scope (private R2 file storage, 2GB agency quota, separate private C
 | Remote ClamAV scanner adapter + reference service | Implemented; unit tested; **not executed against a real scanner** |
 | Auth / Sanctum / Clerk / MFA / RBAC / agency tenancy | Audited; existing feature suite green |
 | Dependency security | `composer audit` clean; `npm audit` 0 vulnerabilities |
-| Route registration (`/api` + `/api/v1`) | **Defect found and fixed** during this mission |
+| Route registration (`/api` + `/api/v1`) | **Two defects found and fixed** during this mission |
+| Storage reconciliation (physical objects + quota drift) | Implemented; scheduled; fake-disk tested |
 | Test/lint/build regression | Authoritative Feature suite + Unit suite + `npm run verify` green |
 
 **What is NOT complete / not verified**
@@ -36,7 +37,7 @@ The mission scope (private R2 file storage, 2GB agency quota, separate private C
 - Hostinger cron/queue execution (`schedule:run` / `queue:work` never observed in production).
 - Production backup/restore drill (verified only in CI against disposable MySQL 8).
 - Hostinger production MySQL 8 engine/version and the full Feature suite on that exact server.
-- Physical R2 orphan reconciliation scheduling (metadata reconciliation exists; physical sweep is not scheduled).
+- Real R2/Hostinger execution of the new `documents:reconcile` sweep (the command is implemented, scheduled and fake-disk tested; it has never run against the real bucket).
 - Byte-for-byte duplicate-API idempotency across every endpoint (partial).
 
 ---
@@ -107,21 +108,59 @@ All changes are additive or corrective. No secret, key, password, or production 
 | `scanner-service/` | **New reference service:** `app.py`, `env.example`, `nginx.example.conf`, `systemd.example.service`. Scanning only; no file persistence. |
 | `backend/app/Console/Commands/EncryptVault.php`, `PurgeQuarantine.php` | Vault/quarantine handling made R2-disk aware. |
 
-### C.5 Route registration defect (found and fixed this mission)
+### C.5 Route registration defects (found and fixed this mission)
+
+Two distinct defects were found in the API prefix handling.
+
+**C.5a — duplicate/missing prefix groups.** `backend/routes/api.php` registered an unconditional hardcoded `Route::prefix('api')` group that (a) produced `/api/api/*` duplicates when `APP_API_PREFIX=api`, and (b) never exposed `/api/v1/*` when the prefix was empty. Discovered by `ApiVersioningTest::test_every_legacy_api_route_has_a_v1_counterpart` during the authoritative full Feature run.
+
+**C.5b — `env()` read before `.env` is loaded.** `bootstrap/app.php` resolved the prefix with `env('APP_API_PREFIX', '')`. `bootstrap/app.php` executes **before** the dotenv file is loaded, so an `APP_API_PREFIX` defined only in `.env` was invisible there; `routes/api.php` (running later) saw a different value. A probe proved this: with `.env APP_API_PREFIX=api`, PHPUnit's route list contained **no `/api/*` routes at all** (only root + `/v1`), while clearing the prefix produced both sets. `config:cache` did not repair it because the cached config was produced by the same bootstrap order.
 
 | File | Change |
 |---|---|
-| `backend/routes/api.php` | Removed the unconditional hardcoded `Route::prefix('api')` group that (a) produced `/api/api/*` duplicates when `APP_API_PREFIX=api`, and (b) never exposed `/api/v1/*` when the prefix was empty. The alias group is now registered **only** when `APP_API_PREFIX` is empty, and it registers both legacy and v1 definitions. Both supported Hostinger layouts work, with no duplicate routes. |
+| `backend/config/app.php` | **New** `api_prefix` key: `trim((string) env('APP_API_PREFIX', ''), '/')`. Resolved once, after config is loaded. |
+| `backend/bootstrap/app.php` | `apiPrefix: ''` (routes own the prefix). Removed the pre-dotenv `env()` read. |
+| `backend/routes/api.php` | Branches on `config('app.api_prefix')`. `'api'` → registers `/api` + `/api/v1` only. Otherwise → registers root + `/v1` + `/api` + `/api/v1`. Never `/api/api/*`. |
 
-**Discovered by:** `ApiVersioningTest::test_every_legacy_api_route_has_a_v1_counterpart` during the authoritative full Feature run. **Repaired and re-verified** (see §D).
+**Repaired and re-verified** in all four combinations (prefix `api`/empty × with/without `config:cache`):
 
-### C.6 Tests added / updated
+```
+A_env_api_no_cache             routes=431  api/health=1  api/v1/health=1  root health=0  api/api=0
+B_env_api_with_config_cache    routes=431  api/health=1  api/v1/health=1  root health=0  api/api=0
+C_env_empty_no_cache           routes=859  api/health=1  api/v1/health=1  root health=1  api/api=0
+D_env_empty_with_config_cache  routes=859  api/health=1  api/v1/health=1  root health=1  api/api=0
+```
+
+`config:cache` and `route:cache` both return exit 0 in each layout. A dedicated regression test (`ApiPrefixRouteRegistrationTest`) now locks the contract: exactly one `api/health`, one `api/v1/health`, no `api/api/*`, and no root duplicates in the `APP_API_PREFIX=api` profile.
+
+### C.6 Storage reconciliation commands (closed a known gap)
+
+| File | Change |
+|---|---|
+| `backend/app/Console/Commands/ReconcileDocumentStorage.php` | **New.** `documents:reconcile` — lists the configured agency disk and compares physical object keys against every `documents`, `document_versions` and `media_files` row. Reports ORPHAN (byte object with no DB row) and MISSING (DB row with no object). Read-only by default; deletion requires **both** `--delete` and `--force`; aborts if the disk is unreachable so an outage is never mistaken for mass data loss. |
+| `backend/app/Console/Commands/ReconcileAgencyStorage.php` | **New.** `storage:reconcile-quotas` — compares the two independent accounting paths (`AgencyStorageQuotaService::usedBreakdown()` vs `PlanLimits::usage()['storage_bytes']`) per agency, reports byte drift, active reservations and over-quota agencies. Non-zero drift fails the run so the scheduler alerts; `over_quota` is reported but not treated as an error (an admin may legitimately lower a limit). |
+| `backend/routes/console.php` | Schedules `documents:reconcile` daily and `storage:reconcile-quotas` weekly, both `withoutOverlapping()`. |
+
+**Tests:** `DocumentStorageReconcileCommandTest` (3) and `AgencyStorageQuotaReconcileCommandTest` (1) — see §D.4. These exercise the real command classes against `Storage::fake('r2')`; no Cloudflare credentials are used. Real-bucket execution remains external-blocked (§F).
+
+### C.9 Backup hardening for R2 mode
+
+| File | Change |
+|---|---|
+| `scripts/backup.sh`, `scripts/backup.ps1` | Previously always tarred `storage/app/private/documents`. With `AGENCY_DOCUMENTS_DISK=r2` that directory may hold stale historical files while live bytes sit in R2, so the script could silently claim a complete backup. Both now read `AGENCY_DOCUMENTS_DISK`: in `r2` mode they **fail closed** unless `TTH_R2_BACKUP_MODE=metadata-only-accepted` is set (confirming R2 versioning/replication protects the bytes), then record a `documents:reconcile --disk=r2 --json` object inventory in the SHA-256 manifest instead of a misleading local tar. Local `documents` mode is unchanged. `PHP_BIN` can override the PHP binary used for the inventory. |
+
+**Not a substitute for a real backup:** the inventory records *which* objects must exist, not their bytes. R2 byte durability still depends on bucket versioning/replication configured in Cloudflare (external-blocked, §F1/F7). `restore-drill.ps1` intentionally still refuses to report success when no vault archive exists, so an R2 metadata-only backup cannot masquerade as a verified byte restore.
+
+### C.10 Tests added / updated
 
 - **New:** `AgencyDocumentsR2DiskFlowTest` (5 tests) — upload, version retention, fail-open hold + rescan promotion, permanent delete, media delete, all on a fake private R2 disk with encryption assertions.
+- **New:** `ApiPrefixRouteRegistrationTest` (4 tests) — locks the two-layout route contract from §C.5b.
+- **New:** `DocumentStorageReconcileCommandTest` (4 tests), `AgencyStorageQuotaReconcileCommandTest` (1 test).
+- **Updated:** `R2ObjectStoreTest` (12 tests) — adds the failure-vs-empty listing distinction guard.
 - **New:** `AgencyStorageQuotaEnforcementTest`, `AgencyStorageQuotaConcurrencyTest`, `AgencyStorageQuotaArithmeticTest`, `R2ObjectStoreTest`, `RemoteClamAVScannerTest`, `SecureFileStoreR2DiskTest`, `MalwareUploadEnforcementTest`, `backend/tests/Support/quota_concurrency_worker.php`.
 - **Updated:** `FileVaultSecurityTest` (fail-open case now sets `config(['malware.fail_closed'=>false,'malware.enabled'=>true])`, production fail-closed untouched), `AgencyStorageOversightTest`, `PlanLimitEnforcementTest`.
 
-### C.7 Documentation added
+### C.11 Documentation added
 
 `HOSTINGER_CLOUDFLARE_FINAL_ARCHITECTURE.md`, `CLOUDFLARE_R2_IMPLEMENTATION_REPORT.md`, `CLOUDFLARE_R2_SETUP_GUIDE.md`, `R2_UPLOAD_DOWNLOAD_VERIFICATION_REPORT.md`, `AGENCY_STORAGE_QUOTA_*` (3), `MALWARE_SCANNER_ARCHITECTURE_REPORT.md`, `REMOTE_CLAMAV_SCANNER_IMPLEMENTATION_REPORT.md`, `REMOTE_CLAMAV_SCANNER_DEPLOYMENT_GUIDE.md`, `HOSTINGER_PRODUCTION_COMPATIBILITY_REPORT.md`, `HOSTINGER_SMTP_SETUP_GUIDE.md`, `PRODUCTION_*` (5), `POST_HOSTING_VERIFICATION_REPORT.md`, `scripts/hostinger-diagnose.sh`, and this report.
 
@@ -137,7 +176,7 @@ Config: project `phpunit.xml` (the same profile CI uses: malware scanning disabl
 
 ```
 php artisan test --testsuite=Feature
-→ 574 passed (5730 assertions), 0 failures, duration 345.90s
+→ 582 passed (5759 assertions), 0 failures, duration 278.20s
 ```
 
 This is the authoritative regression run. It is deliberately **not** run with `phpunit.quota.xml`: that profile forces `MALWARE_SCAN_ENABLED=true` and `MALWARE_SCAN_FAIL_CLOSED=true` globally, which is correct for quota/malware tests but makes unrelated upload fixtures return 422 (no scanner is reachable in the sandbox). That artifact was identified and is **not** a product defect.
@@ -146,7 +185,7 @@ This is the authoritative regression run. It is deliberately **not** run with `p
 
 ```
 php artisan test --testsuite=Unit
-→ 43 passed (382 assertions)
+→ 44 passed (385 assertions)
 ```
 
 ### D.3 Quota / malware / vault targeted suites (`phpunit.quota.xml`)
@@ -168,11 +207,23 @@ AgencyDocumentsR2DiskFlowTest
 ### D.4 Route/tenancy repair verification
 
 ```
-php artisan test tests/Feature/ApiVersioningTest.php tests/Feature/WorkspaceApprovalTest.php
-→ 37 passed (805 assertions)
+php artisan test tests/Feature/ApiPrefixRouteRegistrationTest.php
+             tests/Feature/ApiVersioningTest.php
+             tests/Feature/WorkspaceApprovalTest.php
+→ 41 passed (814 assertions)
 ```
 
-Includes `every legacy api route has a v1 counterpart` and `no duplicate route names are registered` now passing.
+Includes `every legacy api route has a v1 counterpart`, `no duplicate route names are registered`, and the new prefix-layout contract from §C.5b.
+
+### D.4b Storage reconciliation commands
+
+```
+php artisan test tests/Feature/DocumentStorageReconcileCommandTest.php
+             tests/Feature/AgencyStorageQuotaReconcileCommandTest.php
+→ 5 passed (23 assertions)
+```
+
+Covers orphan/missing detection, delete-requires-`--force`, smoke-prefix isolation, listing-failure abort (no false missing report), and zero-drift quota reconciliation.
 
 ### D.5 Security / dependency scans
 
@@ -204,14 +255,30 @@ npm --prefix frontend run verify
 
 ```
 php artisan schedule:list
-→ 4 tasks:
+→ 6 tasks:
    sanctum:prune-expired --hours=48        daily
    queue:prune-failed --hours=168          weekly
    saved-searches:send-alerts              hourly (withoutOverlapping)
    vault:purge-quarantine                  daily (withoutOverlapping)
+   documents:reconcile                     daily (withoutOverlapping)
+   storage:reconcile-quotas                weekly (withoutOverlapping)
 ```
 
 This proves the schedule is defined, **not** that Hostinger cron executes it.
+
+### D.9 Git status
+
+Branch `repair/complete-audit-20261201`, base `2ff7560`. Commits made during this mission (oldest first):
+
+```
+8c260c6 chore(deps): upgrade laravel/framework to 12.75.0 (CVE-2026-142612)
+220e65a fix(api): register /api/v1 aliases without duplicate /api prefixes
+017726c feat(storage): private R2 backend and 2GB agency quota
+cdb174c feat(security): opt-in remote ClamAV scanner adapter and reference service
+00c7636 docs: R2/quota/scanner/Hostinger reports and final completion report
+```
+
+The final pass adds the API-prefix bootstrap fix, two reconciliation commands with tests, the listing-failure safety guard, and R2-aware backup hardening in a further commit; this report is updated in the final commit. **No push, no force-push, no rebase, no discarded work.** Working tree is clean after the final commit (verified with `git status --short`).
 
 ---
 
@@ -245,8 +312,8 @@ The live health response is the only production-side evidence in this report. It
 | F4 | SMTP not delivered | Production `.env` has `MAIL_MAILER=log` | Configure Hostinger SMTP; send a real test message | Inbox receives a real mail |
 | F5 | Cron/queue not observed | Sandbox has no Hostinger panel access | Create exactly one cron line each (below) | `schedule:run -v` output + a processed harmless job |
 | F6 | Production MySQL/version unknown | No DB console access | Run a read-only version/engine query | Server reports MySQL 8.x; Feature suite green on it |
-| F7 | Backup/restore not drilled in production | Needs a separate scratch DB + approval | Run `scripts/backup.sh` + `scripts/restore-drill.ps1` against a **separate** test DB; never restore over live | Drill reports schema/row/FK/vault checks ok |
-| F8 | Physical R2 orphan sweep unscheduled | Needs F1 + object listing permissions | Add and monitor an orphan-reconciliation job after R2 is live | No unreferenced objects older than policy window |
+| F7 | Backup/restore not drilled in production | Needs a separate scratch DB + approval; R2 bytes require bucket versioning | Run `scripts/backup.sh` + `scripts/restore-drill.ps1` against a **separate** test DB; never restore over live. For R2 mode enable bucket versioning/replication and set `TTH_R2_BACKUP_MODE=metadata-only-accepted` | Drill reports schema/row/FK/vault checks ok; R2 drill restores bytes from a bucket version |
+| F8 | Physical R2 orphan sweep not exercised on a real bucket | Command + schedule exist; listing/deleting real objects needs F1 | After R2 is live, run `php artisan documents:reconcile --disk=r2 --json` (read-only) and review the orphan/missing report before ever using `--delete --force` | Sweep completes against the real bucket; orphans reviewed, none silently deleted |
 | F9 | Python scanner not executed here | Python absent from sandbox PATH | Run `python -m py_compile app.py` and the service tests on the target host | Compiles + passes on target |
 
 ---
@@ -297,7 +364,7 @@ Status vocabulary: **Done** (implemented + tested in repo), **Verified-local** (
 | Hostinger cron + queue executed | External-blocked / Production-unverified | No production output |
 | Production backup + restore drill | External-blocked | CI-only drill |
 | Production MySQL 8 version/engine | External-blocked | No console access |
-| Physical R2 orphan reconciliation scheduled | Not implemented | Metadata reconcile only |
+| Physical R2 orphan + quota-drift reconciliation | Done (code) · Verified-local · R2 run External-blocked | `documents:reconcile` + `storage:reconcile-quotas` scheduled; fake-disk tests 4/4; real bucket not swept |
 | Duplicate-API idempotency on every endpoint | Partial | Upload paths covered; not universal |
 
 ---
@@ -312,9 +379,9 @@ Status vocabulary: **Done** (implemented + tested in repo), **Verified-local** (
 6. **Deploy `scanner-service/`** (private host + TLS), set `MALWARE_SCANNER=remote` with secrets, and verify clean + EICAR/HMAC verdicts.
 7. **Configure real SMTP** and deliver one test email.
 8. **Create exactly one** `schedule:run` cron and **one** `queue:work` cron at the exact paths above; capture sanitized proof of execution.
-9. **Run a backup + restore drill** against a separate scratch database; never restore over live.
+9. **Run a backup + restore drill** against a separate scratch database; never restore over live. In R2 mode enable R2 versioning/replication and set `TTH_R2_BACKUP_MODE=metadata-only-accepted` (the script records an inventory, not bytes).
 10. **Record production MySQL 8 version/engine** and run the Feature suite on the production server.
-11. **After R2 is live**, add and monitor the physical orphan-reconciliation job.
+11. **After R2 is live**, run `php artisan documents:reconcile --disk=r2 --json` (read-only) and monitor the scheduled sweep; never use `--delete --force` without reviewing the report.
 12. **Write the go/no-go decision** only after items 4–10 have real evidence; until then this report's verdict stands: **NOT authorized for production go-live.**
 
 ---
