@@ -33,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Resolve the acting agency from the authenticated user's OWN
         // memberships (never from request bodies) for every API request.
         // Priority ensures auth middleware runs before AgencyContext.
+        $middleware->alias(['payments.enabled' => \App\Http\Middleware\EnsurePaymentsEnabled::class]);
         $middleware->priority([
             \Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests::class,
             \Illuminate\Cookie\Middleware\EncryptCookies::class,

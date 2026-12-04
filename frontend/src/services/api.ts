@@ -22,18 +22,17 @@ import type { Property } from '../types';
 import { mapApiProperty } from '../utils/apiProperty';
 
 // Production builds should set VITE_API_URL. If it is missing, fall back to the
-// same-origin `/api` reverse-proxy layout (the default in Dockerfile.prod) and
-// log the misconfiguration instead of throwing: a module-evaluation throw here
-// aborts the whole SPA before React mounts and leaves a blank page.
+// same-origin `/api` layout served by Hostinger (Laravel and the SPA share
+// https://taisartownhub.com) and log the misconfiguration instead of throwing:
+// a module-evaluation throw here aborts the whole SPA before React mounts and
+// leaves a blank page. Docker/reverse-proxy builds also use `/api`, so the
+// fallback works there without a build-time variable.
 const configuredApiUrl = import.meta.env.VITE_API_URL;
 if (!configuredApiUrl && import.meta.env.PROD) {
-  console.warn('VITE_API_URL not imported; using the built-in production API origin.');
+  console.warn('VITE_API_URL not imported; using the same-origin /api fallback.');
 }
-// Production default is the real API origin so a Hostinger build with no
-// imported env file still talks to the API (same-origin /api is only valid
-// behind the reverse-proxy deployments, which pass VITE_API_URL=/api at build).
 export const API_BASE_URL = configuredApiUrl || (import.meta.env.PROD
-    ? 'https://api.taisartownhub.com/api'
+    ? '/api'
     : 'http://127.0.0.1:8080/api');
 
 /**
@@ -943,12 +942,50 @@ export const api = {
   },
 
   async submitProperty(data: Record<string, unknown>): Promise<any | null> {
+    const result = await api.createProperty(data);
+    return result.ok ? result.body : null;
+  },
+
+  async createProperty(data: Record<string, unknown>): Promise<{ ok: boolean; status: number; body: any }> {
     try {
       const res = await apiFetch('/properties', { method: 'POST', body: JSON.stringify(data) });
-      if (!res.ok) return null;
-      return await res.json();
+      const body = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, body };
     } catch {
-      return null;
+      return { ok: false, status: 0, body: { message: 'Cannot reach the API.' } };
+    }
+  },
+
+  async updateProperty(id: string, data: Record<string, unknown>): Promise<{ ok: boolean; status: number; body: any }> {
+    try {
+      const res = await apiFetch(`/properties/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      });
+      const body = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, body };
+    } catch {
+      return { ok: false, status: 0, body: { message: 'Cannot reach the API.' } };
+    }
+  },
+
+  async deleteProperty(id: string): Promise<{ ok: boolean; status: number; body: any }> {
+    try {
+      const res = await apiFetch(`/properties/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const body = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, body };
+    } catch {
+      return { ok: false, status: 0, body: { message: 'Cannot reach the API.' } };
+    }
+  },
+
+  async restoreProperty(id: string): Promise<{ ok: boolean; status: number; body: any }> {
+    try {
+      const res = await apiFetch(`/properties/${encodeURIComponent(id)}/restore`, { method: 'POST' });
+      const body = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, body };
+    } catch {
+      return { ok: false, status: 0, body: { message: 'Cannot reach the API.' } };
     }
   },
 

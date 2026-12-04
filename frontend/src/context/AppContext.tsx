@@ -53,7 +53,8 @@ import {
   genId,
   accrueCommission,
 } from '../domain/transactions';
-import { api, getAuthToken, setAuthToken, setApiAgencyId } from '../services/api';
+import { api, getAuthToken, getApiAgencyId, setAuthToken, setApiAgencyId } from '../services/api';
+import { mapApiProperty } from '../utils/apiProperty';
 import { signOutClerkIfActive } from '../auth/clerkSession';
 import { decideMediaDeletion } from '../domain/mediaPolicy';
 import { anonymousUser, defaultAgencyId, userFromServer } from '../domain/authSession';
@@ -133,10 +134,10 @@ interface AppContextType {
   restoreProject: (id: string) => void;
   
   properties: Property[];
-  addProperty: (property: Omit<Property, 'id' | 'createdDate'>) => { success: boolean; error?: string };
-  updateProperty: (id: string, updates: Partial<Property>) => { success: boolean; error?: string };
-  deleteProperty: (id: string) => void;
-  restoreProperty: (id: string) => void;
+  addProperty: (property: Omit<Property, 'id' | 'createdDate'>) => Promise<{ success: boolean; error?: string }>;
+  updateProperty: (id: string, updates: Partial<Property>) => Promise<{ success: boolean; error?: string }>;
+  deleteProperty: (id: string) => Promise<{ success: boolean; error?: string }>;
+  restoreProperty: (id: string) => Promise<{ success: boolean; error?: string }>;
   
   // Real Estate ERP Collections
   sellers: Seller[];
@@ -735,7 +736,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const handle = window.setTimeout(() => {
       void api.saveWorkspace({
         projects,
-        properties,
         dealers,
         sellers,
         buyers,
@@ -754,7 +754,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }, 400);
     return () => window.clearTimeout(handle);
   }, [
-    projects, properties, dealers, sellers, buyers, transactions, paymentEntries,
+    projects, dealers, sellers, buyers, transactions, paymentEntries,
     commissionEntries, propertyFiles, plotMarkers, mediaItems, agencyVideos, inquiries, cmsConfig,
   ]);
 
@@ -1022,9 +1022,70 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     logAudit({ actor: currentUser.name, role: currentUser.role, action: 'restore_project', target: id });
   };
 
-  // Properties CRUD with Duplicate Detection
-  const addProperty = (propData: Omit<Property, 'id' | 'createdDate'>): { success: boolean; error?: string } => {
+  // Properties CRUD with Duplicate Detection.
+  //
+  // Relational `properties` is the canonical store (PropertyController). These
+  // actions call that API and re-read the server projection; they never write
+  // listings straight into the legacy workspace JSON store.
+  const reloadPropertiesFromApi = async (): Promise<boolean> => {
+    const scope = getApiAgencyId() ? 'agency' : 'all';
+    const rows = await api.getProperties({ scope, per_page: 500 });
+    if (!Array.isArray(rows)) return false;
+    setProperties(rows.map((row) => mapApiProperty(row as Record<string, unknown>)));
+    return true;
+  };
+
+  const propertyApiPayload = (
+    property: Partial<Property>,
+    options: { includeRequired?: boolean } = {}
+  ): Record<string, unknown> => {
+    const pick = <K extends keyof Property>(key: K, apiKey?: string) => {
+      const value = property[key];
+      if (value !== undefined) payload[apiKey || String(key)] = value;
+    };
+    const payload: Record<string, unknown> = {};
+    pick('title');
+    pick('description');
+    pick('pricePKR');
+    pick('phase');
+    pick('sector');
+    pick('block');
+    pick('streetNumber');
+    pick('plotNumber');
+    pick('fileNumber');
+    pick('sizeSqYards');
+    pick('sizeUnit');
+    pick('frontFeet');
+    pick('depthFeet');
+    pick('roadWidthFeet');
+    pick('type');
+    pick('status');
+    pick('isFeatured');
+    pick('images');
+    pick('videoUrl');
+    pick('features');
+    pick('bedrooms');
+    pick('bathrooms');
+    pick('possessionReady');
+    pick('mdaApproved');
+    pick('cornerPlot');
+    pick('westOpen');
+    pick('parkFacing');
+    pick('mainBoulevard');
+    pick('contactPerson');
+    pick('contactPhone');
+    pick('contactWhatsApp');
+    if (options.includeRequired) payload.listing_purpose = 'sale';
+    return payload;
+  };
+
+  const addProperty = async (propData: Omit<Property, 'id' | 'createdDate'>): Promise<{ success: boolean; error?: string }> => {
     if (!requirePermission(['create_properties', 'edit_properties'])) return { success: false, error: 'Permission denied.' };
+    if (!propData.phase) {
+      const errorMsg = 'Phase is required (Phase 1, Phase 2 or Phase 3).';
+      showToast('error', errorMsg);
+      return { success: false, error: errorMsg };
+    }
     // Uniqueness validation on plot number + sector + block
     const dupCheck = checkDuplicateProperty(properties, propData.plotNumber, propData.sector, propData.block);
     if (dupCheck.isDuplicate) {
@@ -1033,21 +1094,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return { success: false, error: errorMsg };
     }
 
-    const newProp: Property = {
-      ...propData,
-      id: `prop-${Date.now()}`,
-      createdDate: new Date().toISOString().split('T')[0],
-    };
-    setProperties((prev) => [newProp, ...prev]);
-    if (backendConnected) {
-      showToast('info', `Property "${newProp.title}" saved locally — backend sync not yet wired for properties.`);
-    } else {
-      showToast('info', `Property "${newProp.title}" saved locally — will sync when backend is available.`);
+    const result = await api.createProperty(propertyApiPayload(propData, { includeRequired: true }));
+    if (!result.ok) {
+      const errorMsg = result.body?.message || 'The listing could not be saved to the database.';
+      showToast('error', errorMsg);
+      return { success: false, error: errorMsg };
     }
+
+    await reloadPropertiesFromApi();
+    showToast('success', `Property "${propData.title}" saved as a private draft. Submit it for approval when ready.`);
     return { success: true };
   };
 
-  const updateProperty = (id: string, updates: Partial<Property>): { success: boolean; error?: string } => {
+  const updateProperty = async (id: string, updates: Partial<Property>): Promise<{ success: boolean; error?: string }> => {
     if (!requirePermission('edit_properties')) return { success: false, error: 'Permission denied.' };
     const target = properties.find((p) => p.id === id);
     if (target) {
@@ -1063,26 +1122,44 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }
 
-    setProperties((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, ...updates } : p))
-    );
+    const result = await api.updateProperty(id, propertyApiPayload(updates));
+    if (!result.ok) {
+      const errorMsg = result.body?.message || 'The listing update could not be saved.';
+      showToast('error', errorMsg);
+      return { success: false, error: errorMsg };
+    }
+
+    await reloadPropertiesFromApi();
     showToast('success', 'Property listing updated.');
     return { success: true };
   };
 
-  const deleteProperty = (id: string) => {
-    if (!requirePermission('delete_properties')) return;
-    const today = new Date().toISOString().split('T')[0];
-    setProperties((prev) => prev.map((p) => (p.id === id ? { ...p, deletedAt: today, deletedBy: currentUser.name } : p)));
+  const deleteProperty = async (id: string): Promise<{ success: boolean; error?: string }> => {
+    if (!requirePermission('delete_properties')) return { success: false, error: 'Permission denied.' };
+    const result = await api.deleteProperty(id);
+    if (!result.ok) {
+      const errorMsg = result.body?.message || 'The listing could not be deleted.';
+      showToast('error', errorMsg);
+      return { success: false, error: errorMsg };
+    }
+    setProperties((prev) => prev.filter((p) => p.id !== id));
     showToast('info', 'Property moved to trash (soft-deleted, restorable).');
     logAudit({ actor: currentUser.name, role: currentUser.role, action: 'soft_delete_property', target: id });
+    return { success: true };
   };
 
-  const restoreProperty = (id: string) => {
-    if (!requirePermission('delete_properties')) return;
-    setProperties((prev) => prev.map((p) => (p.id === id ? { ...p, deletedAt: undefined, deletedBy: undefined } : p)));
-    showToast('success', 'Property restored from trash.');
+  const restoreProperty = async (id: string): Promise<{ success: boolean; error?: string }> => {
+    if (!requirePermission('delete_properties')) return { success: false, error: 'Permission denied.' };
+    const result = await api.restoreProperty(id);
+    if (!result.ok) {
+      const errorMsg = result.body?.message || 'The listing could not be restored.';
+      showToast('error', errorMsg);
+      return { success: false, error: errorMsg };
+    }
+    await reloadPropertiesFromApi();
+    showToast('success', 'Property restored as a private draft.');
     logAudit({ actor: currentUser.name, role: currentUser.role, action: 'restore_property', target: id });
+    return { success: true };
   };
 
   // Sellers Management
@@ -1677,7 +1754,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       )
     );
     showToast('info', `Document status updated to "${status}".`);
-    logAudit({ actor: currentUser.name, role: currentUser.role, action: 'verify_document', target: id, detail: `Status → ${status}` });
+    logAudit({ actor: currentUser.name, role: currentUser.role, action: 'verify_document', target: id, detail: `Status â†’ ${status}` });
   };
 
   const deletePropertyFile = (id: string) => {
@@ -2104,7 +2181,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (staffPersistRef.current && getAuthToken()) {
       // The workspace autosave effect persists the CMS collection through
       // PUT /api/workspace. Do not tell administrators the feature is local-only.
-      showToast('info', 'CMS settings updated. Saving to MySQL…');
+      showToast('info', 'CMS settings updated. Saving to MySQLâ€¦');
       return;
     }
 

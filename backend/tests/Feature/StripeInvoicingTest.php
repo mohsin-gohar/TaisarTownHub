@@ -17,6 +17,14 @@ use Tests\Support\FakeStripeInvoiceGateway;
  */
 class StripeInvoicingTest extends EnterpriseTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Payment gate is default-off; this test exercises gateway logic with
+        // payments explicitly enabled in isolation.
+        config(['payments.enabled' => true]);
+    }
+
     private function makePlan(array $attrs = []): SubscriptionPlan
     {
         return SubscriptionPlan::create(array_merge([

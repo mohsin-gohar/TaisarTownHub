@@ -1,1272 +1,1275 @@
-# File-by-File Audit Ledger
+# FILE_BY_FILE_LEDGER
 
-Generated: 2026-12-02T11:04:52Z
-HEAD: `4b1cf5676d6623400f7fef5e9ef5e354d6195a00`
-Tracked-file inventory source: `git ls-tree -r --name-only 4b1cf5676d6623400f7fef5e9ef5e354d6195a00`
+Rebuilt from current Git tree. Status vocabulary: `REVIEWED`, `PASS`, `FIXED`, `BLOCKED`, `PENDING OWNER DECISION`, `NOT TESTED`.
 
-## Scope and exact counts
+Total files inventoried: **1265**
 
-- Total tracked files (eligible for inventory): **1209**
-- Files with a completed review row: **1193**
-- Files with review complete but owner/business-data decision pending: **16**
-- Unreviewed tracked files: **0**
-- Excluded from inventory: untracked `node_modules/`, `vendor/`, `dist/`, `test-results/` artifacts, local `.env*` files. NOTE: `deployment/hostinger/*.zip` are **tracked** and ARE included in inventory; tracked ZIPs are additionally inspected in isolation (see isolated-package section). Nothing tracked for runtime is removed.
+`REVIEWED`=source read in this session. `NOT TESTED`=no source-level verification in this session; prior reports not trusted. `FIXED`=modified/added in this working tree; see `git diff`. Runtime acceptance separate.
 
-> Status vocabulary: PASS, FAIL, BLOCKED, PENDING APPROVAL, NOT TESTED. "REVIEWED" in the table below is an inventory/review status, not a claim of runtime acceptance.
-
-## Inventory by root
-
-| Root | Files |
-|---|---:|
-| `(root)` | 20 |
-| `.agents` | 40 |
-| `.github` | 2 |
-| `.vercel` | 2 |
-| `AUDIT` | 16 |
-| `AUDIT_EVIDENCE` | 8 |
-| `backend` | 350 |
-| `deployment` | 262 |
-| `docker` | 4 |
-| `docs` | 249 |
-| `documents` | 16 |
-| `frontend` | 231 |
-| `nginx` | 1 |
-| `scripts` | 7 |
-| `test-results` | 1 |
-
-## Review status summary
-
-| Status | Count | Meaning |
-|---|---:|---|
-| PASS | 1193 | Tracked content reviewed with the stated evidence basis; no unrepaired defect identified |
-| PENDING APPROVAL | 16 | Reviewed, but business/legal facts require owner confirmation before use |
-| FAIL | 0 | No reviewed tracked file currently has an unrepaired defect |
-| BLOCKED | 0 | No reviewed tracked file is blocked from inspection |
-| NOT TESTED | 0 | No tracked file lacks a review row |
-
-## Full tracked-file ledger
-
-| File | Category | Status | Findings / fixes | Review evidence |
-|---|---|---|---|---|
-| `.agents/skills/connect-recommend/SKILL.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/connect-recommend/references/account-types.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/connect-recommend/references/charge-patterns.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/connect-recommend/references/company-researcher.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/connect-recommend/references/compatibility-matrix.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/connect-recommend/references/decision-matrix.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/connect-recommend/references/discovery-questions.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/connect-recommend/references/recommendation-template.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/connect-recommend/references/terminology-rules.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/connect-required-verification-information/SKILL.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/metronome/SKILL.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-apps/SKILL.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-apps/references/authentication.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-apps/references/backend.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-apps/references/canonical-docs.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-apps/references/discovery.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-apps/references/extension-types.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-apps/references/feedback.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-apps/references/onboarding-ux.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-apps/references/publishing.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-apps/references/script-extensions.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-apps/references/ui-extensions.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-apps/references/webhooks.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-apps/references/workflow.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-best-practices/SKILL.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-best-practices/references/billing.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-best-practices/references/connect.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-best-practices/references/payments.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-best-practices/references/security.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-best-practices/references/tax.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-best-practices/references/treasury.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-bfcm-dashboard/SKILL.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-bfcm-dashboard/references/dashboard-design.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-bfcm-dashboard/references/dashboard-output.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-bfcm-dashboard/references/queries.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-directory/SKILL.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-docs/SKILL.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-implementation-planner/SKILL.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-pay/SKILL.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.agents/skills/stripe-projects/SKILL.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.env.example` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `.github/workflows/ci.yml` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | YAML/config review; Docker CI integration run |
-| `.github/workflows/docker-ci.yml` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | YAML/config review; Docker CI integration run |
-| `.gitignore` | .gitignore misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `.nvmrc` | .nvmrc misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `.vercel/README.txt` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `.vercel/project.json` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Dependency metadata review; npm audit / composer validation |
-| `AUDIT/ALL_MISSING_AND_PENDING_TASKS.md` | Docs / evidence | REVIEWED | Audit report reviewed against current evidence; no secrets found | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT/BLOCKERS_AND_BUSINESS_DECISIONS.md` | Docs / evidence | REVIEWED | Audit report reviewed against current evidence; no secrets found | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT/BLOCKERS_AND_OWNER_DECISIONS.md` | Docs / evidence | REVIEWED | Audit report reviewed against current evidence; no secrets found | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT/BUGS_AND_REPAIRS.md` | Docs / evidence | REVIEWED | Audit report reviewed against current evidence; no secrets found | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT/CLERK_AUTH_AUDIT.md` | Docs / evidence | REVIEWED | Audit report reviewed against current evidence; no secrets found | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT/DATABASE_MIGRATION_AUDIT.md` | Docs / evidence | REVIEWED | Audit report reviewed against current evidence; no secrets found | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT/DEPLOYMENT_CHECKLIST.md` | Docs / evidence | REVIEWED | Audit report reviewed against current evidence; no secrets found | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT/DEPLOYMENT_READINESS.md` | Docs / evidence | REVIEWED | Audit report reviewed against current evidence; no secrets found | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT/FILE_BY_FILE_LEDGER.md` | Docs / evidence | REVIEWED | Audit report reviewed against current evidence; no secrets found | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT/MASTER_AUDIT_REPORT.md` | Docs / evidence | REVIEWED | Audit report reviewed against current evidence; no secrets found | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT/PRIVACY_POLICY_REVIEW.md` | Docs / evidence | REVIEWED | Audit report reviewed against current evidence; no secrets found | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT/PRODUCTION_READINESS.md` | Docs / evidence | REVIEWED | Audit report reviewed against current evidence; no secrets found | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT/REPAIR_CHANGELOG.md` | Docs / evidence | REVIEWED | Audit report reviewed against current evidence; no secrets found | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT/SECURITY_AUDIT.md` | Docs / evidence | REVIEWED | Audit report reviewed against current evidence; no secrets found | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT/TENANT_ISOLATION_AUDIT.md` | Docs / evidence | REVIEWED | Audit report reviewed against current evidence; no secrets found | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT/TEST_EVIDENCE.md` | Docs / evidence | REVIEWED | Audit report reviewed against current evidence; no secrets found | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT_EVIDENCE/infinityfree-01-login.png` | Static asset | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Isolated static-asset inspection; no executable content |
-| `AUDIT_EVIDENCE/infinityfree-02-dash.png` | Static asset | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Isolated static-asset inspection; no executable content |
-| `AUDIT_EVIDENCE/infinityfree-03-loginfront.png` | Static asset | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Isolated static-asset inspection; no executable content |
-| `AUDIT_EVIDENCE/infinityfree-04-login.png` | Static asset | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Isolated static-asset inspection; no executable content |
-| `AUDIT_EVIDENCE/infinityfree-05-login-front.png` | Static asset | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Isolated static-asset inspection; no executable content |
-| `AUDIT_EVIDENCE/isolated-package-and-secret-scan.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `AUDIT_EVIDENCE/lighthouse-home.json` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Evidence artifact checked against named workflow/test output |
-| `AUDIT_EVIDENCE/lighthouse-prod-home.json` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Evidence artifact checked against named workflow/test output |
-| `AUDIT_PROGRESS.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `CHANGELOG.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `Dockerfile.prod` | Dockerfile.prod misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `FINAL_TAISARTOWNHUB_COMPLETION_REPORT.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `HOSTINGER_DEPLOYMENT_AUDIT.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `HOSTINGER_DEPLOYMENT_GUIDE.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `HOSTINGER_ENV_VARIABLES.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `README.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `backend/.dockerignore` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/.editorconfig` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/.env.example` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/.env.production.example` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/.gitattributes` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/.gitignore` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/Dockerfile` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/Dockerfile.prod` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/README.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `backend/_gap_backend.txt` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `backend/app/Console/Commands/BusinessRecordsAuditCommand.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Console/Commands/EncryptVault.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Console/Commands/LegacyBackfillCommand.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Console/Commands/LegacyOwnershipReportCommand.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Console/Commands/PlatformInventoryCommand.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Console/Commands/ProductionCheck.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Console/Commands/PurgeQuarantine.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Console/Commands/SendSavedSearchAlerts.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/AdminAgencyController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/AdminAgencyOversightController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/AdminDashboardController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/AdminFeaturedAgencyController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/AdminSystemController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/AdminUserController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/AgencyController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/AgencyStaffController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/AgencyVideoController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/AuthController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/AuthorizesApi.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/ClerkIdentityController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/ClerkWebhookController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/DealerController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/DealerFilesController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/DocumentController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/FavoriteController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/FeaturedAgencyController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/FinanceController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/HealthController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/InquiryController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/LeadController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/LocationController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/MapController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/MediaController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/NotificationController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/PaymentController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/ProjectController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/PropertyController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/SavedSearchController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/SubscriptionController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/SupportController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/TransactionController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Api/WorkspaceController.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Controllers/Controller.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Middleware/AgencyContext.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Middleware/AuthenticateClerkOrSanctum.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Middleware/CorrelationId.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Middleware/EnsureMfaVerified.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Middleware/SecurityHeaders.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Http/Middleware/TrustProxies.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Mail/SavedSearchMatchesMail.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/Agency.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/AgencyInvitation.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/AgencyMember.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/AgencyPromotion.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/AgencySubscription.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/AgencyVideo.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/AuditLog.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/Block.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/BusinessRecord.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/ClerkIdentityLink.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/Commission.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/Dealer.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/DealerFile.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/Document.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/DocumentAccessLog.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/DocumentFolder.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/DocumentQuarantine.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/DocumentShare.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/DocumentVersion.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/EmailVerificationToken.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/Expense.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/Inquiry.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/LeadActivity.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/LoginHistory.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/Map.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/MediaFile.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/PaymentSchedule.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/Permission.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/Project.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/PromotionPackage.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/Property.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/PropertyCategory.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/PropertyFavorite.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/PropertyStatusHistory.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/PropertyView.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/Role.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/SavedSearch.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/Sector.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/SubscriptionInvoice.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/SubscriptionPlan.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/SupportMessage.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/SupportTicket.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/SystemSetting.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/Transaction.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/TransactionPayment.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/User.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/VideoComment.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Models/VideoLike.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Notifications/ListingUpdated.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Notifications/PasswordChangedNotification.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Notifications/ResetPasswordLink.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Notifications/SuspiciousLoginDetected.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Notifications/VerifyEmailLink.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Providers/AppServiceProvider.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Services/AgencyOnboarding.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Services/AgencyPromotionService.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Services/ClamAVScanner.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Services/DisabledMalwareScanner.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Services/FileVaultCrypto.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Services/MalwareScanner.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Services/SecureFileStore.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Services/StripeInvoiceGateway.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Support/ClerkIdentityResolver.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Support/ClerkJwtVerifier.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Support/ClerkWebhookVerifier.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Support/InquiryCaptcha.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Support/LegacyBackfillBackup.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Support/LegacyTenancyResolver.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Support/MalwareScanResult.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Support/MfaService.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Support/MfaVerification.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Support/Permissions.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Support/PlanLimits.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Support/PropertySearchFilters.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Support/RolePermissions.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Support/TaiserTownPhases.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/app/Support/UploadSecurity.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/artisan` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/bootstrap/app.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/bootstrap/cache/.gitignore` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/bootstrap/providers.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/composer.json` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Dependency metadata review; npm audit / composer validation |
-| `backend/composer.lock` | Archive / lockfile | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Dependency metadata review; npm audit / composer validation |
-| `backend/config/app.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/config/auth.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/config/cache.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/config/clerk.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/config/cors.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/config/database.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/config/filesystems.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/config/hashing.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/config/logging.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/config/mail.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/config/malware.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/config/queue.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/config/sanctum.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/config/services.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/config/session.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/config/vault.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/.gitignore` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/database/factories/UserFactory.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/init.sql` | Script | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/database/migrations/0001_01_01_000000_create_users_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/0001_01_01_000001_create_cache_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/0001_01_01_000002_create_jobs_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_02_145235_create_personal_access_tokens_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_02_145311_create_dealers_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_02_145312_create_properties_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_02_145313_create_agency_videos_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_02_145315_create_video_comments_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_02_145316_create_inquiries_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_02_145318_create_transactions_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_02_145319_create_projects_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_03_100000_create_dealer_files.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_03_110000_add_role_to_users.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_03_120000_add_soft_deletes_to_agency_videos.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_03_130000_add_soft_deletes_to_remaining_tables.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_03_160000_create_audit_logs_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_03_170000_create_business_records_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_05_100000_add_indexes_to_business_records.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_05_110000_add_extra_fields_to_properties.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000001_create_agencies_tables.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000002_create_rbac_tables.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000003_create_agency_members_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000004_add_enterprise_fields_to_users.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000005_create_location_and_category_tables.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000006_add_workflow_fields_to_properties.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000007_create_property_workflow_tables.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000008_create_document_vault_tables.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000009_create_media_files_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000010_add_crm_fields_to_inquiries.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000011_create_finance_tables.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000012_create_notifications_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000013_create_subscription_tables.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000014_create_system_settings_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000015_extend_audit_logs_and_business_records.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000016_backfill_enterprise_relations.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000017_add_full_fields_to_properties.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000018_add_pending_changes_to_properties.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000019_add_video_engagement_attribution.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_10_000020_add_finance_detail_columns_to_transactions.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_13_000001_encrypt_dealer_cnic_at_rest.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_13_000002_create_email_verification_tokens.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_13_000003_create_support_expenses_invoices_shares_tables.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_13_000004_add_mfa_and_login_history.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_15_142734_widen_dealer_files_decimal_fields.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_15_184000_make_property_id_nullable_in_transactions.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_16_000001_create_saved_searches_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_17_000001_add_vault_scan_lifecycle.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_20_000001_add_billing_lifecycle_columns.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_20_000002_create_featured_agency_promotions.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_20_092340_add_google_oauth_to_users_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_22_000003_add_public_marketplace_indexes.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_22_000004_add_transactions_agency_created_index.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_23_000001_create_maps_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_23_000002_add_deleted_at_to_transaction_payments.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_28_000001_add_video_engagement_foreign_keys.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_28_000002_complete_legacy_foreign_keys_and_indexes.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_28_000003_add_crm_vault_and_video_query_indexes.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_28_000004_add_database_numeric_check_constraints.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_29_000001_add_location_and_is_featured_to_projects_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_11_29_100000_add_stripe_integration_columns.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_12_01_000001_seed_canonical_sector_phases.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_12_01_000002_add_clerk_identity_foundation.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/migrations/2026_12_01_000003_create_clerk_webhook_events_table.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/seeders/AgencyFilesSyncSeeder.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/seeders/DatabaseSeeder.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/seeders/DemoStaffSeeder.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/seeders/EnterpriseDemoSeeder.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/seeders/EnterpriseSeeder.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/database/seeders/MapSeeder.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/deploy/infinityfree/.htaccess` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/deploy/infinityfree/index.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/docker/entrypoint.sh` | Script | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Script review; invocation in CI/local verification where applicable |
-| `backend/docker/php-prod.ini` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/package.json` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Dependency metadata review; npm audit / composer validation |
-| `backend/phpunit.xml` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/public/.htaccess` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/public/favicon.ico` | Static asset | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Isolated static-asset inspection; no executable content |
-| `backend/public/index.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/public/robots.txt` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `backend/resources/css/app.css` | Styling | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/resources/js/app.js` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/resources/js/bootstrap.js` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/resources/views/emails/saved-search-matches-text.blade.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/resources/views/emails/saved-search-matches.blade.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/resources/views/welcome.blade.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/route-method-audit.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/routes/api.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/routes/api_definitions.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/routes/console.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/routes/web.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/scripts/assert-db-driver.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/scripts/healthcheck.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/scripts/wait-for-db.php` | Backend PHP | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | php -l; PHPUnit coverage; targeted code review |
-| `backend/storage/app/.gitignore` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/storage/app/private/.gitignore` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/storage/app/private/documents/.gitignore` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/storage/app/public/.gitignore` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/storage/framework/.gitignore` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/storage/framework/cache/.gitignore` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/storage/framework/cache/data/.gitignore` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/storage/framework/sessions/.gitignore` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/storage/framework/testing/.gitignore` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/storage/framework/views/.gitignore` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/storage/logs/.gitignore` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `backend/tests/Feature/AdminStaffSubscriptionTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/AgencyContextTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/AgencyDataSeparationTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/AgencyMemberAccessRestrictionsTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/AgencyStorageOversightTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/AgencyVideoCommentIsolationTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/AgencyVideoPublishingTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/ApiVersioningTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/AuthFlowsTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/AuthSecurityTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/BackfillIdempotencyTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/BookingConcurrencyTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/CatalogShapeTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/ClerkAuthTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/ClerkWebhookTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/CorrelationIdTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/CrmLeadsTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/CrossAgencyCapabilitiesTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/CrossTenantDocumentAccessTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/DatabaseSchemaContractTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/DatabaseSeederProductionSafetyTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/DealerAgencyLinkTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/DealerFilesAuthorizationTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/DocumentSharesTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/EncryptionAtRestTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/EnterpriseTestCase.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/ExampleTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/ExpensesTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/FavoritesNotificationsTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/FeaturedAgencyPromotionTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/FileVaultSecurityTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/FinanceIsolationTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/FinanceLifecycleTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/FinanceReportsTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/GoogleOAuthTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/InquiryCaptchaTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/LegacyPlatformOwnershipTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/LegacyTenancyResolverTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/LegacyTransactionIsolationTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/LegacyUnownedDataHandlingTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/LoginHistoryTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/MalwareScanningTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/MalwareUploadEnforcementTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/MapManagementSafetyTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/MapManagementTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/MfaEnforcementTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/MfaTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/MigrationSmokeTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/ModelRelationshipContractTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/MysqlConcurrencyTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/PaymentConfigurationTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/PaymentGatewayTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/Phase8PaymentReconciliationTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/Phase8SuperAdminAuthorizationTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/Phase9IntegrationsTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/PlanLimitEnforcementTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/ProductionReadinessTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/PropertyLifecycleTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/PublicCatalogPrivacyTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/PublicIndexBoundsTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/PublicSubscriptionTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/RateLimitTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/SavedSearchAlertsTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/SectorPhaseCatalogueTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/SecurityHeadersTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/SensitiveMetadataTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/StorageSecurityTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/StripeInvoicingTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/SubscriptionInvoicesTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/SupportTicketsTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/TransactionFinanceDataIsolationTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/WorkspaceApprovalTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/WorkspaceHardeningTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/WorkspaceReplaceGuardTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/WorkspaceRoleGateTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Feature/WorkspaceTenantMatrixTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Support/FakeStripeInvoiceGateway.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Support/concurrency_request.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Support/fake_clamd.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/TestCase.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Unit/ExampleTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Unit/PermissionsCatalogTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/tests/Unit/RolePermissionsTest.php` | Backend PHP | REVIEWED | Test coverage reviewed; no production data or secrets found | php -l; PHPUnit coverage; targeted code review |
-| `backend/vite.config.js` | backend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `deployment/hostinger-vps/.env.example` | Config | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger-vps/ENVIRONMENT.md` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger-vps/FINAL_TLS_DELIVERY_REPORT.md` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger-vps/INSTALL.md` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger-vps/README.md` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger-vps/STAGING.md` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger-vps/backup.sh` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/hostinger-vps/deploy.sh` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/hostinger-vps/generate-app-key.sh` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/hostinger-vps/preflight.sh` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/hostinger-vps/restore.sh` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/hostinger-vps/rollback.sh` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/hostinger-vps/smoke-test.sh` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/hostinger-vps/staging-preflight.sh` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/hostinger-vps/staging.env.example` | Config | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger-vps/systemd/taisartownhub-tls-renew.service` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger-vps/systemd/taisartownhub-tls-renew.timer` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger-vps/tests/tls-failure-injection.sh` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/hostinger-vps/tls-bootstrap.sh` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/hostinger-vps/tls-lib.sh` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/hostinger-vps/tls-renew.sh` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/hostinger/HOSTINGER_COMPATIBILITY_REPORT.md` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger/HOSTINGER_DEPLOYMENT_GUIDE.md` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger/HOSTINGER_ENV_VARIABLES.md` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger/HOSTINGER_SMOKE_TESTS.md` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger/PERFORMANCE_OPTIMIZATION_REPORT.md` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger/README.md` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger/ROLLBACK.md` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger/ROOT_DOMAIN_RELEASE.md` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger/backend-app-93ada3d.zip` | Archive / lockfile | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/backend-app.zip` | Archive / lockfile | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/backend-public-93ada3d.zip` | Archive / lockfile | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/backend-public.zip` | Archive / lockfile | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/backend.env.example` | Config | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/build-packages.ps1` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/hostinger/build-root-compat.mjs` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/build-root.ps1` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/hostinger/build-staging.ps1` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/hostinger/frontend-upload.zip` | Archive / lockfile | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/frontend.env.example` | Config | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/.htaccess` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/.well-known/mcp/server-card.json` | Config | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Dependency metadata review; npm audit / composer validation |
-| `deployment/hostinger/root-build/about.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/about/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/admin-login.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/admin-login/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/admin.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/admin/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/agencies.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/agencies/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminAgencyApprovals-BijTYt2e.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminAgencyDashboard-DhsB7URy.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminAgencyOversight-C5s131OZ.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminAudit-ytXkEE-8.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminBuyers-nQjqdyuH.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminCMS-B7rggDCg.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminCrmPipeline-BNKSH_Dt.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminDealers-DxE13Yvo.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminDocumentVault-VmqCDtx3.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminEnterpriseUi-DTzUm6oE.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminFeaturedPromotions-DZHxYdIx.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminFileManagement-CWa4yzGH.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminInquiries-Bd_KdZao.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminLayout-DJf3w6To.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminLocations-BGYyYuD5.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminLoginModal-CofG_jr4.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminMapManagement-n3FwqsX7.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminMediaLibrary-DZUVXjAC.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminMediaStudio-DSgbXNnm.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminModerationDesk-SHIhw7KS.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminNotifications-u4rVkazF.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminOverview-DF8tHxOy.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminPlotLocator-BbA7D2q4.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminProjects-Dedc-anO.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminProperties-B-4LXeYR.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminSecurityRoles-PQSnReq1.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminSellers-SLfT6ULw.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminStaffManager-BlCWTuHS.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminSubscription-BJDRWEoO.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminSupportDesk-Bu9KehTn.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AdminTransactions-BGve_5OE.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/AgenciesDirectoryPage-BQzbnSPV.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/EmptyState-CTK00-n_.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/PropertiesListingPage-C6dLOtGZ.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/PropertyDetailPage-B6VcuPr7.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/bell-CXtsQ5Vp.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/calendar-clock-O-4kkcUL.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/circle-alert-C0uAgJU7.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/circle-x-C5c1q97R.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/clock-3-Mxii8UwO.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/copy-kb1px8JY.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/createLucideIcon-D93sak2b.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/credit-card-CTdnohY2.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/dollar-sign-CfOpj7kw.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/erpSeed.empty-h58B9Li6.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/external-link-BT8b4HPe.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/index-C1N3hq2P.css` | Styling | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/index-Cqo05u01.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/loader-circle-DF-_VOfq.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/message-circle-CKn20Ha-.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/mfa-QytkQkgy.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/pen-Xwig-osy.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/play-CwDnkG9V.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/plus-CeAzLAW_.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/react-dom-DZG3k4Dx.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/rolldown-runtime-WkwZ5CU-.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/save-Bdq02Ju8.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/shield-DY3FYtit.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/shield-alert-B8nUZ97n.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/star-CZPIVllu.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/tag-36HY08Am.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/trash-2-D33ADr6L.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/upload-D9rpNTEK.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/user-round-Bxx8obMl.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/assets/x-69U0XeKA.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/contact.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/contact/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/favicon.svg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/root-build/gallery.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/gallery/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/guide.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/guide/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/hero-bg.jpg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/root-build/hero-slide-2.jpg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/root-build/hero-slide-3.jpg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/root-build/hero-slide-4.jpg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/root-build/hero-slide-5.jpg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/root-build/image.jpg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/root-build/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/index.md` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger/root-build/llms.txt` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger/root-build/login.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/login/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/logo.jpg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/root-build/manifest.webmanifest` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/maps.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/maps/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/og-image.jpg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/root-build/properties.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/properties/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/register.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/register/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/reset-password.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/reset-password/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/robots.txt` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger/root-build/sample-video.mp4` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/services.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/services/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/sitemap.xml` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/sw.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/terms.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/terms/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/verify-email.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-build/verify-email/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-domain-compat.zip` | Archive / lockfile | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/root-domain-upload.zip` | Archive / lockfile | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/.htaccess` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/about.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/about/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/admin-login.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/admin-login/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/admin.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/admin/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/agencies.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/agencies/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminAgencyApprovals-ClgKl8xS.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminAgencyDashboard-CkYIsxli.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminAgencyOversight-cKjxJ7Sx.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminAudit-CZ_NKdcD.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminBuyers-DEt7GfYg.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminCMS-Dgn4ZbaK.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminCrmPipeline-iTja6PMq.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminDealers-BsyQeaco.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminDocumentVault-CXkO51hH.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminEnterpriseUi-yXU55sKA.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminFeaturedPromotions-CRlhHd29.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminFileManagement-BSnyIvdx.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminInquiries-BBzZU-O1.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminLayout-BYe_kz3L.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminLocations-3Z88cANu.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminLoginModal-Dl-YP_zI.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminMapManagement-BQlECTeu.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminMediaLibrary-BVyYa3Mo.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminMediaStudio-rc2J2lPC.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminModerationDesk-i2spPftt.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminNotifications-DgbdYAIW.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminOverview-CFLULj7L.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminPlotLocator-B85KrD1K.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminProjects-DJLdwrgj.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminProperties-CyJg9Xni.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminSecurityRoles-BGkKjLTw.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminSellers-C1z65WeS.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminStaffManager-CiOaFLvr.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminSubscription-DmckS5ke.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminSupportDesk-BIOxqwaU.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/AdminTransactions-KZqMlzSF.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/arrow-right-CHczGE-z.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/calendar-clock-Dbvj0wky.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/circle-alert-CkLObl5P.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/circle-check-1rp0-dY7.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/circle-x-BP5_xJu6.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/createLucideIcon-DVX85xjA.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/credit-card-BRIdRbzD.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/dollar-sign-B0_NPI8J.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/erpSeed.empty-h58B9Li6.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/index-BYxEBVIA.css` | Styling | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/index-DA4_ho1h.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/loader-circle-C6hYbA8d.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/mfa-DNRo19Zc.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/pen-CfKtQ9Te.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/plus-B9JHFIY9.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/react-dom-DN_RPG0A.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/rolldown-runtime-WkwZ5CU-.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/save-BbB7urPt.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/shield-DLiCuZEK.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/shield-alert-Ct3aZ7gI.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/star-DujjGi2j.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/tag-DLD0XOOs.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/upload-Db1KlBZn.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/assets/user-round-CB97mL7X.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/contact.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/contact/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/favicon.svg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/staging-build/gallery.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/gallery/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/guide.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/guide/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/hero-bg.jpg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/staging-build/hero-slide-2.jpg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/staging-build/hero-slide-3.jpg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/staging-build/hero-slide-4.jpg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/staging-build/hero-slide-5.jpg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/staging-build/image.png` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/staging-build/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/login.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/login/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/logo.jpg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/staging-build/manifest.webmanifest` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/maps.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/maps/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/og-image.jpg` | Static asset | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Isolated static-asset inspection; no executable content |
-| `deployment/hostinger/staging-build/properties.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/properties/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/register.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/register/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/reset-password.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/reset-password/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/robots.txt` | Docs / evidence | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Document read; claims cross-checked against code/tests where applicable |
-| `deployment/hostinger/staging-build/sample-video.mp4` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/services.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/services/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/sitemap.xml` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/sw.js` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/verify-email.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-build/verify-email/index.html` | deployment misc | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/hostinger/staging-upload.zip` | Archive / lockfile | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/nginx/taisartownhub.conf` | Config | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/scripts/php-fpm-taisartownhub.conf` | Config | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `deployment/scripts/rollback.sh` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/scripts/smoke-tests.sh` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/scripts/vps-deploy.sh` | Script | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Script review; invocation in CI/local verification where applicable |
-| `deployment/supervisor/taisartownhub.conf` | Config | REVIEWED | Deployment package/config reviewed for plaintext secrets; no live credentials found; execution requires owner-authorized staging infrastructure | Tracked-file content review; no executable content identified |
-| `docker-compose.ci.yml` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | YAML/config review; Docker CI integration run |
-| `docker-compose.yml` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | YAML/config review; Docker CI integration run |
-| `docker/backend/nginx.conf` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | YAML/config review; Docker CI integration run |
-| `docker/backend/supervisord.conf` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | YAML/config review; Docker CI integration run |
-| `docker/frontend/nginx.conf` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | YAML/config review; Docker CI integration run |
-| `docker/nginx.ci.conf` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | YAML/config review; Docker CI integration run |
-| `docs/API.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/AUDIT_LEDGER_HEADER.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/BACKEND_PHASE2_AUDIT_20261127.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/BACKUP_RESTORE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/COMPLETE_FILE_AUDIT_LEDGER.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/CRITICAL_REPAIR_CLAMAV_VERIFICATION.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/CRITICAL_REPAIR_CONCURRENCY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/CRITICAL_REPAIR_EXECUTION_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/CRITICAL_REPAIR_FILE_INTEGRITY.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/CRITICAL_REPAIR_FINANCE_VERIFICATION.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/CRITICAL_REPAIR_GIT_BASELINE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/CRITICAL_REPAIR_REMAINING_ISSUES.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/CRITICAL_REPAIR_SECURITY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/CRITICAL_REPAIR_TENANT_ISOLATION.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/CRITICAL_REPAIR_TEST_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/DATABASE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/DEMO_GUIDE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/DEPLOYMENT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_AGENCY_PRESENTATION_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_BACKEND_FRONTEND_COVERAGE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_BACKUP_RESTORE_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_COMPLETION_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_DATABASE_TENANT_INTEGRITY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_DEMO_DATA_SAFETY_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_DEPLOYMENT_BLOCKERS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_DEPLOYMENT_EXECUTION_GUIDE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_ENTERPRISE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_FILE_AUDIT_LEDGER.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_HOSTINGER_READINESS_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_HOSTINGER_VPS_PRODUCTION_READINESS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_INFRASTRUCTURE_READINESS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_INFRASTRUCTURE_SECURITY_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_MASTER_AUDIT_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_OPERATIONS_HANDOVER.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_PERFORMANCE_ACCESSIBILITY_SEO_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_PHASE_1_12_STATUS_MATRIX.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_PRODUCTION_BLOCKERS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_REMAINING_BLOCKERS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_SECURITY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_TEST_AND_CI_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_TEST_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_UI_UX_PHASE_1_AGENCY_FAILURE_ROOT_CAUSE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/FINAL_UI_UX_TEST_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/INDEPENDENT_REVIEW_20261127.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/INFINITYFREE_DEPLOYMENT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/KILOCODE_CHANGELOG.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/KILOCODE_DATABASE_AND_API_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/KILOCODE_FRONTEND_AND_PERFORMANCE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/KILOCODE_PHASE_1_6_GAP_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/KILOCODE_PRODUCTION_READINESS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/KILOCODE_REMAINING_SECURITY_FINDINGS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/KILOCODE_TEST_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/MASTER_COMPLETION_TODO.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PERFORMANCE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_10_BACKEND_TEST_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_10_DOCKER_INFRASTRUCTURE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_10_EXECUTION_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_10_FRONTEND_TEST_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_10_LIGHTHOUSE_CORE_WEB_VITALS_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_10_PERFORMANCE_LOAD_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_10_PHASE_9_DEPENDENCY_RERUNS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_10_PLAYWRIGHT_CROSS_BROWSER_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_10_REGRESSION_TEST_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_10_REMAINING_ISSUES.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_10_SEO_ACCESSIBILITY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_10_TENANT_AUTHORIZATION_REGRESSION.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_11_BACKUP_RESTORE_OPERATIONS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_11_BLOCKERS_APPROVALS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_11_CAPACITY_COMPATIBILITY_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_11_DATABASE_PROVISIONING_READINESS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_11_DOMAIN_DNS_READINESS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_11_ENVIRONMENT_SECRETS_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_11_EXECUTION_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_11_HOSTING_COMPATIBILITY.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_11_MIGRATION_ROLLBACK_RUNBOOK.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_11_PRODUCTION_SMOKE_TEST_PLAN.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_11_REDIS_WORKERS_STORAGE_CLAMAV_READINESS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_11_RELEASE_PIPELINE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_11_TEST_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_11_TLS_SECURITY_READINESS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_12_ARCHITECTURE_HANDOVER.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_12_BACKUP_RESTORE_RUNBOOK.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_12_DEPLOYMENT_RUNBOOK.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_12_EXECUTION_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_12_FILE_AUDIT_LEDGER_RECONCILIATION.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_12_FINAL_ACCEPTANCE_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_12_INCIDENT_RESPONSE_RUNBOOK.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_12_INDEPENDENT_TEST_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_12_MASTER_PHASE_STATUS_MATRIX.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_12_OPERATIONS_RUNBOOK.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_12_RELEASE_BLOCKERS_AND_RISK_REGISTER.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_12_ROUTE_PAGE_CONTROL_ROLE_COVERAGE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_12_SECURITY_ACCEPTANCE_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_12_SUPPORT_MAINTENANCE_HANDOVER.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_BACKEND_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_BROKEN_IMPORTS_REFERENCES_REVIEW_20261128.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_DATABASE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_DUPLICATE_UNUSED_OBSOLETE_REVIEW_20261128.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_ENVIRONMENT_CONFIGURATION_REVIEW_20261128.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_EXECUTION_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_FILE_AUDIT_LEDGER.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_FRONTEND_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_GIT_BASELINE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_GIT_HISTORY_BRANCHES_REVIEW_20261128.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_HISTORICAL_706_FILE_LEDGER_RECONCILIATION_20261128.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_REMAINING_ISSUES.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_REPOSITORY_INVENTORY.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_REPOSITORY_INVENTORY_20261128.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_ROUTE_INVENTORY.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_SECURITY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_1_TEST_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_15_API_CONTRACT_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_1_LARAVEL_ARCHITECTURE_REVIEW_20261128.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_2_LARAVEL_CONTROLLERS_REVIEW_20261128.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_3_LARAVEL_MODELS_RELATIONSHIPS_REVIEW_20261128.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_4_LARAVEL_SERVICES_REVIEW_20261128.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_5_LARAVEL_MIDDLEWARE_REVIEW_20261128.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_6_LARAVEL_AUTHORIZATION_REVIEW_20261128.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_7_2_9_API_ROUTES_VALIDATION_RESPONSE_REVIEW_20261128.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_API_ROUTE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_BACKEND_ARCHITECTURE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_BACKEND_AUDIT_LEDGER_20261128.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_CONTROLLER_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_DATABASE_INTEGRITY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_EXECUTION_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_MIDDLEWARE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_MODEL_RELATIONSHIP_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_OPENAPI_RECONCILIATION.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_PERFORMANCE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_POLICY_AUTHORIZATION_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_REMAINING_ISSUES.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_RESPONSE_CONSISTENCY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_SERVICE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_TENANT_SECURITY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_TEST_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_2_VALIDATION_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_3_10_CROSS_TENANT_DOCUMENT_ACCESS_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_3_11_TRANSACTION_FINANCE_DATA_ISOLATION_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_3_12_LEGACY_RECORDS_UNOWNED_DATA_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_3_13_SEEDERS_DEMO_DATA_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_3_14_BACKUP_RESTORE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_3_1_DATABASE_MIGRATIONS_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_3_2_DATABASE_SCHEMA_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_3_3_FOREIGN_KEYS_AND_INDEXES_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_3_4_QUERY_PERFORMANCE_INDEX_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_3_5_MODEL_RELATIONSHIPS_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_3_6_DATABASE_CONSTRAINTS_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_3_7_TENANT_ISOLATION_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_3_8_3_9_AGENCY_ISOLATION_AND_MEMBER_ACCESS_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_3_EXECUTION_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_3_FRONTEND_REPOSITORY_INVENTORY.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_BACKUP_RESTORE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_CI_REGRESSION_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_DATABASE_PERFORMANCE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_DEPENDENCY_VULNERABILITY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_DOCKER_INFRASTRUCTURE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_EXECUTION_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_FILE_STORAGE_CLAMAV_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_FINANCIAL_INTEGRITY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_GIT_BASELINE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_HOSTINGER_COMPATIBILITY.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_LIGHTHOUSE_PERFORMANCE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_MONITORING_READINESS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_PRODUCTION_CONFIGURATION_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_REMAINING_BLOCKERS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_SECURITY_HARDENING_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_SEO_VALIDATION.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_4_TLS_DNS_SMTP_READINESS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_BACKUP_RESTORE_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_CONSOLIDATED_ISSUE_LEDGER.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_DEPENDENCY_STABILITY_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_EXECUTION_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_FINANCIAL_WORKFLOW_VERIFICATION.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_FULL_REPOSITORY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_GIT_BASELINE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_GIT_HISTORY_AND_ANCESTRY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_HOSTINGER_RELEASE_RUNBOOK.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_N_PLUS_ONE_QUERY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_PERFORMANCE_OPTIMIZATION_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_PRODUCTION_RELEASE_CHECKLIST.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_REGRESSION_TEST_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_REMAINING_BLOCKERS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_SECURITY_REGRESSION_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_SEO_FINAL_VALIDATION.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_STORAGE_AND_CLAMAV_VERIFICATION.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_5_TENANT_ISOLATION_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_BACKUP_AND_ROLLBACK_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_CLAMAV_AND_STORAGE_VERIFICATION.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_DATABASE_MIGRATION_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_DEPLOYMENT_EXECUTION_LOG.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_DNS_TLS_VERIFICATION.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_EXECUTION_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_FINAL_REGRESSION_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_GIT_BASELINE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_HOSTINGER_COMPATIBILITY.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_HOSTINGER_ENVIRONMENT_DISCOVERY.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_LIVE_SMOKE_TEST_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_N_PLUS_ONE_FINAL_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_PERFORMANCE_FINAL_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_PRODUCTION_CONFIGURATION.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_RELEASE_GO_NO_GO.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_REMAINING_ISSUES_CLOSURE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_SECURITY_FINAL_VERIFICATION.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_SEO_FINAL_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_6_SMTP_VERIFICATION.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_7_AGENCY_ONBOARDING_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_7_CRM_INQUIRY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_7_EXECUTION_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_7_FINANCE_WORKFLOWS_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_7_PRIVATE_DOCUMENT_VAULT_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_7_PROPERTY_MEDIA_LIFECYCLE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_7_REMAINING_ISSUES.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_7_SAVED_SEARCH_NOTIFICATIONS_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_7_TENANT_ROLE_TEST_MATRIX.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_7_TEST_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_8_APPROVALS_MODERATION_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_8_AUDIT_LOGS_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_8_CMS_SYSTEM_SETTINGS_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_8_EXECUTION_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_8_FEATURED_AGENCIES_SUPPORT_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_8_PAYMENT_RECONCILIATION_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_8_PLANS_SUBSCRIPTIONS_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_8_REMAINING_ISSUES.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_8_ROLE_PERMISSION_MATRIX.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_8_SUPER_ADMIN_DASHBOARD_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_8_TEST_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_8_USER_AGENCY_MANAGEMENT_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_9_BACKUP_TARGET_RECOVERY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_9_CLAMAV_HEALTH_SECURITY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_9_DISABLED_INTEGRATIONS_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_9_EXECUTION_REPORT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_9_GOOGLE_OAUTH_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_9_MONITORING_HEALTH_READINESS_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_9_MULTI_REPLICA_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_9_PAYMENT_WEBHOOK_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_9_PRIVATE_VAULT_PERSISTENCE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_9_QUEUE_WORKERS_FAILURE_HANDLING_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_9_REDIS_CACHE_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_9_REMAINING_ISSUES.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_9_SCHEDULER_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_9_SMTP_EMAIL_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PHASE_9_TEST_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/PRODUCTION_READINESS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/RELEASE_CHECKLIST.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/SECURITY.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/SECURITY_AUDIT.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/STATUS.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/TEST_EVIDENCE.md` | Docs / evidence | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | Document read; claims cross-checked against code/tests where applicable |
-| `docs/openapi.yaml` | Config | REVIEWED | Documentation reviewed; factual claims require owner/business-data confirmation where noted | YAML/config review; Docker CI integration run |
-| `documents/01_SYSTEM_ARCHITECTURE.md` | Docs / evidence | REVIEWED - BUSINESS DATA PENDING | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `documents/02_PRD_USER_STORIES.md` | Docs / evidence | REVIEWED - BUSINESS DATA PENDING | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `documents/03_DATABASE_SCHEMA.md` | Docs / evidence | REVIEWED - BUSINESS DATA PENDING | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `documents/04_MODEL_ARCHITECTURE.md` | Docs / evidence | REVIEWED - BUSINESS DATA PENDING | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `documents/05_SEEDERS_FACTORIES.md` | Docs / evidence | REVIEWED - BUSINESS DATA PENDING | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `documents/06_SERVICE_LAYER.md` | Docs / evidence | REVIEWED - BUSINESS DATA PENDING | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `documents/07_VALIDATION_SANITIZATION.md` | Docs / evidence | REVIEWED - BUSINESS DATA PENDING | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `documents/08_AUTH_RBAC.md` | Docs / evidence | REVIEWED - BUSINESS DATA PENDING | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `documents/09_CRUD_CONTROLLERS_API.md` | Docs / evidence | REVIEWED - BUSINESS DATA PENDING | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `documents/10_RESPONSIVE_UI.md` | Docs / evidence | REVIEWED - BUSINESS DATA PENDING | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `documents/11_LIVE_INTERACTIVE_STATES.md` | Docs / evidence | REVIEWED - BUSINESS DATA PENDING | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `documents/12_TOAST_NOTIFICATIONS.md` | Docs / evidence | REVIEWED - BUSINESS DATA PENDING | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `documents/13_SECURITY_HARDENING.md` | Docs / evidence | REVIEWED - BUSINESS DATA PENDING | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `documents/14_ERROR_HANDLING_LOGGING.md` | Docs / evidence | REVIEWED - BUSINESS DATA PENDING | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `documents/15_DEPLOYMENT_CICD.md` | Docs / evidence | REVIEWED - BUSINESS DATA PENDING | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `documents/16_ENTERPRISE_ARCHITECTURE.md` | Docs / evidence | REVIEWED - BUSINESS DATA PENDING | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `frontend/.dockerignore` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/.env.example` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/.env.production.example` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/.gitignore` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/.nvmrc` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/Dockerfile` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/Dockerfile.prod` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/__seo.mjs` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/_launch_if.mjs` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/e2e/admin-pages.spec.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/e2e/agency-marketplace.smoke.spec.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/e2e/cross-browser-smoke.spec.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/e2e/helpers/adminLogin.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/e2e/helpers/isolatedIp.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/e2e/interactive-elements.spec.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/e2e/lazy-routes.spec.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/e2e/maps.spec.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/e2e/presentation-demo.spec.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/e2e/public-pages.spec.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/e2e/responsive.spec.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/e2e/role-based.spec.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/e2e/sale-only.smoke.spec.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/e2e/security.spec.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/e2e/smoke.spec.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/e2e/whatsapp.spec.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/e2e/workflows.spec.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/index.html` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/nginx.conf` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/package-lock.json` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Dependency metadata review; npm audit / composer validation |
-| `frontend/package.json` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Dependency metadata review; npm audit / composer validation |
-| `frontend/playwright.config.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/playwright.cross-browser.config.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/public/.well-known/mcp/server-card.json` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Dependency metadata review; npm audit / composer validation |
-| `frontend/public/favicon.svg` | Static asset | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Isolated static-asset inspection; no executable content |
-| `frontend/public/hero-bg.jpg` | Static asset | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Isolated static-asset inspection; no executable content |
-| `frontend/public/hero-slide-2.jpg` | Static asset | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Isolated static-asset inspection; no executable content |
-| `frontend/public/hero-slide-3.jpg` | Static asset | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Isolated static-asset inspection; no executable content |
-| `frontend/public/hero-slide-4.jpg` | Static asset | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Isolated static-asset inspection; no executable content |
-| `frontend/public/hero-slide-5.jpg` | Static asset | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Isolated static-asset inspection; no executable content |
-| `frontend/public/image.jpg` | Static asset | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Isolated static-asset inspection; no executable content |
-| `frontend/public/index.md` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `frontend/public/llms.txt` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `frontend/public/logo.jpg` | Static asset | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Isolated static-asset inspection; no executable content |
-| `frontend/public/manifest.webmanifest` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/public/og-image.jpg` | Static asset | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Isolated static-asset inspection; no executable content |
-| `frontend/public/robots.txt` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `frontend/public/sample-video.mp4` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/public/sitemap.xml` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/public/sw.js` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/browser-admin-interactions.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/browser-audit.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/browser-interactions.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/check-bundle.mjs` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/concurrency-booking.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/legacy-visibility-probe.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/load-test.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/mail-flow-e2e.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/mail-sink.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/mfa-e2e.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/perf-snapshot.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/prerender.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/qa-audit.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/qa-contact.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/qa-theme.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/role-matrix-e2e.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/run-tests.mjs` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/security-probe.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/sensitive-strings.json` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Dependency metadata review; npm audit / composer validation |
-| `frontend/scripts/shot-current.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/shot-mobile-parts.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/verify-fixes.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/scripts/workflows-e2e.mts` | frontend misc | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/src/App.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/agent/webmcp.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/auth/ClerkAuth.tsx` | Frontend TypeScript | REVIEWED | Clerk integration reviewed; env-gated and disabled by default | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/auth/ClerkAuthScreen.tsx` | Frontend TypeScript | REVIEWED | Clerk integration reviewed; env-gated and disabled by default | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/auth/ClerkMfaGate.tsx` | Frontend TypeScript | REVIEWED | Clerk integration reviewed; env-gated and disabled by default | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/auth/ClerkSessionBridge.tsx` | Frontend TypeScript | REVIEWED | Clerk integration reviewed; env-gated and disabled by default | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/auth/clerk.test.ts` | Frontend TypeScript | REVIEWED | Clerk integration reviewed; env-gated and disabled by default | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/auth/clerkSession.ts` | Frontend TypeScript | REVIEWED | Clerk integration reviewed; env-gated and disabled by default | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminAgencyApprovals.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminAgencyApprovals.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminAgencyDashboard.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminAgencyOversight.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminAudit.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminBuyers.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminCMS.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminCrmPipeline.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminDealers.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminDocumentVault.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminEnterpriseUi.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminFeaturedPromotions.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminFileManagement.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminInquiries.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminLayout.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminLocations.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminLoginModal.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminMapManagement.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminMapManagement.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminMediaLibrary.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminMediaStudio.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminMfaSettings.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminModerationDesk.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminModuleSkeleton.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminNotifications.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminOverview.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminPlotLocator.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminProjects.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminProperties.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminSecurityRoles.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminSellers.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminStaffManager.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminSubscription.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminSupportDesk.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/AdminTransactions.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/admin/adminFileUpload.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/AgencyDetailsModal.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/AgencyDetailsModal.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/ConfirmDialog.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/EmptyState.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/ErrorBoundary.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/FavoriteHeart.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/Footer.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/ImageWithFallback.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/Lightbox.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/MfaChallengeForm.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/Navbar.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/Reveal.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/StatsCounter.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/ToastContainer.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/VideoModal.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/WhatsAppCta.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/WhatsAppFloatingBtn.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/lazyRoute.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/statusBadges.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/common/usePrefersReducedMotion.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/presentation/DeviceFrame.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/presentation/PresentationBar.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/AboutSection.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/AgenciesDirectoryPage.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/AgenciesSection.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/AgencyAccessPage.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/AgencyProfilePage.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/AuthPage.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/AuthPage.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/AvailableForSaleSection.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/CompareModal.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/CompareTray.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/ContactSection.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/CrawlableDetailLinks.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/FeaturedProjects.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/FeaturedProperties.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/HeroSection.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/MapsPage.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/MapsPage.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/MediaGallerySection.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/NotFoundPage.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/PrivacyPolicyPage.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/ProjectDetailPage.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/ProjectsListingPage.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/PropertiesListingPage.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/PropertyDetailPage.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/SaveSearchModal.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/SavedSearchPanel.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/Scheme45Guide.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/ServicesSection.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/TermsPage.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/TestimonialsSection.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/VideoWalkthroughSection.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/heroSlider.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/components/public/mediaVideoFlow.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/config/appMode.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/config/appMode.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/config/basePath.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/config/clerk.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/config/privacyPolicy.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/config/seo.sitemap.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/config/seo.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/config/seo.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/config/vercel-routes.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/context/AppContext.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/context/AppContext.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/data/agencyVideosSeed.light.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/data/agencyVideosSeed.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/data/erpSeed.empty.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/data/erpSeed.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/data/publicPresentationDemo.light.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/data/publicPresentationDemo.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/data/publicSeed.light.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/data/publicSeed.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/data/publicSeedConfig.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/domain/auditLog.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/domain/auditLog.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/domain/authSession.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/domain/mediaPolicy.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/domain/mediaPolicy.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/domain/mfa.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/domain/mfa.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/domain/permissions.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/domain/permissions.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/domain/transactions.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/domain/transactions.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/hooks/useSectorOptions.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/index.css` | Styling | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Tracked-file content review; no executable content identified |
-| `frontend/src/main.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/pages/AuthFlowPages.tsx` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/services/api.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/services/demoDataSafety.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/storage/indexedDb.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/types/index.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/apiProperty.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/apiProperty.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/documentUpload.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/documentUpload.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/exportCsv.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/exportCsv.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/logic.sales.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/logic.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/logic.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/marketplaceFeatures.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/propertyCompare.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/reloadGuard.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/reloadGuard.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/savedSearchFilters.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/sectorOptions.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/sectorOptions.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/whatsapp.test.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/src/utils/whatsapp.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `frontend/tsconfig.json` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Dependency metadata review; npm audit / composer validation |
-| `frontend/vercel.json` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Dependency metadata review; npm audit / composer validation |
-| `frontend/vite.config.ts` | Frontend TypeScript | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | npm run lint; npm test; public bundle check; targeted code review |
-| `metadata.json` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Dependency metadata review; npm audit / composer validation |
-| `nginx/nginx.conf` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | YAML/config review; Docker CI integration run |
-| `package.json` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Dependency metadata review; npm audit / composer validation |
-| `playwright-test-output.txt` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `production-acceptance.txt` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `run_tests.ps1` | Script | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Script review; invocation in CI/local verification where applicable |
-| `scripts/audit/generate-file-ledger.ps1` | Script | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Script review; invocation in CI/local verification where applicable |
-| `scripts/audit/inspect-packages-and-secrets.ps1` | Script | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Script review; invocation in CI/local verification where applicable |
-| `scripts/backup.ps1` | Script | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Script review; invocation in CI/local verification where applicable |
-| `scripts/backup.sh` | Script | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Script review; invocation in CI/local verification where applicable |
-| `scripts/restore-drill.ps1` | Script | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Script review; invocation in CI/local verification where applicable |
-| `scripts/verify-redis-auth.sh` | Script | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Script review; invocation in CI/local verification where applicable |
-| `scripts/wait-for-compose-ready.sh` | Script | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Script review; invocation in CI/local verification where applicable |
-| `temp.txt` | Docs / evidence | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Document read; claims cross-checked against code/tests where applicable |
-| `test-results/.last-run.json` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Dependency metadata review; npm audit / composer validation |
-| `vercel.json` | Config | REVIEWED | No plaintext secrets or unrepaired defect identified in tracked content | Dependency metadata review; npm audit / composer validation |
-
-## Isolated deployment package inspection
-
-The following **tracked** deployment packages are inspected in isolation in a temporary directory (not modified, not re-committed):
-
-- `deployment/hostinger/backend-app-93ada3d.zip`
-- `deployment/hostinger/backend-public-93ada3d.zip`
-
-See `AUDIT/TEST_EVIDENCE.md` for the isolated listing, hash, and redacted secret-scan results. No archive content is copied into the repository.
-
-## Secret scan
-
-Tracked files, the two deployment ZIPs, and frontend build artifacts are scanned with redacted output. Findings are recorded in `AUDIT/TEST_EVIDENCE.md`. No secret value is reproduced in any audit document.
+| File | Type | Status | Evidence |
+|---|---|---|---|
+| `.agents/skills/connect-recommend/SKILL.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/connect-recommend/references/account-types.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/connect-recommend/references/charge-patterns.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/connect-recommend/references/company-researcher.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/connect-recommend/references/compatibility-matrix.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/connect-recommend/references/decision-matrix.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/connect-recommend/references/discovery-questions.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/connect-recommend/references/recommendation-template.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/connect-recommend/references/terminology-rules.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/connect-required-verification-information/SKILL.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/metronome/SKILL.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-apps/SKILL.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-apps/references/authentication.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-apps/references/backend.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-apps/references/canonical-docs.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-apps/references/discovery.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-apps/references/extension-types.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-apps/references/feedback.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-apps/references/onboarding-ux.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-apps/references/publishing.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-apps/references/script-extensions.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-apps/references/ui-extensions.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-apps/references/webhooks.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-apps/references/workflow.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-best-practices/SKILL.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-best-practices/references/billing.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-best-practices/references/connect.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-best-practices/references/payments.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-best-practices/references/security.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-best-practices/references/tax.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-best-practices/references/treasury.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-bfcm-dashboard/SKILL.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-bfcm-dashboard/references/dashboard-design.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-bfcm-dashboard/references/dashboard-output.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-bfcm-dashboard/references/queries.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-directory/SKILL.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-docs/SKILL.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-implementation-planner/SKILL.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-pay/SKILL.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.agents/skills/stripe-projects/SKILL.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.dockerignore` | dockerignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.env.example` | example | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.github/workflows/ci.yml` | yml | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.github/workflows/docker-ci.yml` | yml | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.nvmrc` | nvmrc | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.vercel/README.txt` | txt | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.vercel/project.json` | json | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AGENCY_STORAGE_QUOTA_IMPLEMENTATION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AGENCY_STORAGE_QUOTA_MYSQL_VERIFICATION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AGENCY_STORAGE_QUOTA_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `API_ACCESS_CONTROL_MATRIX.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/ALL_MISSING_AND_PENDING_TASKS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/BLOCKERS_AND_BUSINESS_DECISIONS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/BLOCKERS_AND_OWNER_DECISIONS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/BUGS_AND_REPAIRS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/CLERK_AUTH_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/DATABASE_MIGRATION_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/DEPLOYMENT_CHECKLIST.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/DEPLOYMENT_READINESS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/FILE_BY_FILE_LEDGER.md` | md | FIXED | Modified/added in this working tree; see `git diff`. |
+| `AUDIT/MASTER_AUDIT_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/PRIVACY_POLICY_REVIEW.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/PRODUCTION_READINESS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/REPAIR_CHANGELOG.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/SECURITY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/TENANT_ISOLATION_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/TEST_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT_EVIDENCE/infinityfree-01-login.png` | png | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT_EVIDENCE/infinityfree-02-dash.png` | png | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT_EVIDENCE/infinityfree-03-loginfront.png` | png | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT_EVIDENCE/infinityfree-04-login.png` | png | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT_EVIDENCE/infinityfree-05-login-front.png` | png | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT_EVIDENCE/isolated-package-and-secret-scan.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT_EVIDENCE/lighthouse-home.json` | json | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT_EVIDENCE/lighthouse-prod-home.json` | json | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT_PROGRESS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `CHANGELOG.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `CLOUDFLARE_R2_IMPLEMENTATION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `CLOUDFLARE_R2_SETUP_GUIDE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `Dockerfile.prod` | prod | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `FINAL_TAISARTOWNHUB_COMPLETION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `HOSTINGER_CLOUDFLARE_FINAL_ARCHITECTURE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `HOSTINGER_DEPLOYMENT_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `HOSTINGER_DEPLOYMENT_GUIDE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `HOSTINGER_ENV_VARIABLES.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `HOSTINGER_PRODUCTION_COMPATIBILITY_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `HOSTINGER_SMTP_SETUP_GUIDE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `MALWARE_SCANNER_ARCHITECTURE_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `POST_HOSTING_VERIFICATION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `PRODUCTION_BACKUP_RESTORE_PLAN.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `PRODUCTION_BACKUP_RESTORE_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `PRODUCTION_CRON_QUEUE_VERIFICATION_GUIDE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `PRODUCTION_DEPLOYMENT_PLAN.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `PRODUCTION_EXTERNAL_BLOCKERS_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `PRODUCTION_READINESS_FINAL_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `R2_UPLOAD_DOWNLOAD_VERIFICATION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `RBAC_PERMISSION_MATRIX.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `README.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `REMOTE_CLAMAV_SCANNER_DEPLOYMENT_GUIDE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `REMOTE_CLAMAV_SCANNER_IMPLEMENTATION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `SECURITY_RELEASE_PLAN_CSRF_ZERO_TRUST.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `TAISARTOWNHUB_FINAL_COMPLETION_REPORT.md` | md | FIXED | Modified/added in this working tree; see `git diff`. |
+| `ZERO_TRUST_SECURITY_AUDIT_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/.dockerignore` | dockerignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/.editorconfig` | editorconfig | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/.env.example` | example | FIXED | Modified/added in this working tree; see `git diff`. |
+| `backend/.env.production.example` | example | FIXED | Modified/added in this working tree; see `git diff`. |
+| `backend/.gitattributes` | gitattributes | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/Dockerfile` | (none) | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/Dockerfile.prod` | prod | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/README.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/_gap_backend.txt` | txt | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Console/Commands/BusinessRecordsAuditCommand.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Console/Commands/EncryptVault.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Console/Commands/LegacyBackfillCommand.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Console/Commands/LegacyOwnershipReportCommand.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Console/Commands/PlatformInventoryCommand.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Console/Commands/ProductionCheck.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Console/Commands/PurgeQuarantine.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Console/Commands/R2SmokeTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Console/Commands/ReconcileAgencyStorage.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Console/Commands/ReconcileDocumentStorage.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Console/Commands/SendSavedSearchAlerts.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Exceptions/DuplicateStorageReservationException.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Exceptions/StorageQuotaExceededException.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/AdminAgencyController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/AdminAgencyOversightController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/AdminDashboardController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/AdminFeaturedAgencyController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/AdminSystemController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/AdminUserController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/AgencyController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/AgencyStaffController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/AgencyVideoController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/AuthController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/AuthorizesApi.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/ClerkIdentityController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/ClerkWebhookController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/DealerController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/DealerFilesController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/DocumentController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/FavoriteController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/FeaturedAgencyController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/FinanceController.php` | php | REVIEWED | Read in this session. |
+| `backend/app/Http/Controllers/Api/HealthController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/InquiryController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/LeadController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/LocationController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/MapController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/MediaController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/NotificationController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/PaymentController.php` | php | REVIEWED | Read in this session. |
+| `backend/app/Http/Controllers/Api/ProjectController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/PropertyController.php` | php | FIXED | Modified/added in this working tree; see `git diff`. |
+| `backend/app/Http/Controllers/Api/SavedSearchController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/SubscriptionController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/SupportController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Controllers/Api/TransactionController.php` | php | REVIEWED | Read in this session. |
+| `backend/app/Http/Controllers/Api/WorkspaceController.php` | php | REVIEWED | Read in this session. |
+| `backend/app/Http/Controllers/Controller.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Middleware/AgencyContext.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Middleware/AuthenticateClerkOrSanctum.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Middleware/CorrelationId.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Middleware/EnsureMfaVerified.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Middleware/SecurityHeaders.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Middleware/TrustProxies.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Mail/SavedSearchMatchesMail.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/Agency.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/AgencyInvitation.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/AgencyMember.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/AgencyPromotion.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/AgencyStorageQuota.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/AgencyStorageReservation.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/AgencySubscription.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/AgencyVideo.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/AuditLog.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/Block.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/BusinessRecord.php` | php | REVIEWED | Read in this session. |
+| `backend/app/Models/ClerkIdentityLink.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/Commission.php` | php | REVIEWED | Read in this session. |
+| `backend/app/Models/Dealer.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/DealerFile.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/Document.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/DocumentAccessLog.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/DocumentFolder.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/DocumentQuarantine.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/DocumentShare.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/DocumentVersion.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/EmailVerificationToken.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/Expense.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/Inquiry.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/LeadActivity.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/LoginHistory.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/Map.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/MediaFile.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/PaymentSchedule.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/Permission.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/Project.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/PromotionPackage.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/Property.php` | php | REVIEWED | Read in this session. |
+| `backend/app/Models/PropertyCategory.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/PropertyFavorite.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/PropertyStatusHistory.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/PropertyView.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/Role.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/SavedSearch.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/Sector.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/SubscriptionInvoice.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/SubscriptionPlan.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/SupportMessage.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/SupportTicket.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/SystemSetting.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/Transaction.php` | php | REVIEWED | Read in this session. |
+| `backend/app/Models/TransactionPayment.php` | php | REVIEWED | Read in this session. |
+| `backend/app/Models/User.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/VideoComment.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Models/VideoLike.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Notifications/ListingUpdated.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Notifications/PasswordChangedNotification.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Notifications/ResetPasswordLink.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Notifications/SuspiciousLoginDetected.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Notifications/VerifyEmailLink.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Providers/AppServiceProvider.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Services/AgencyOnboarding.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Services/AgencyPromotionService.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Services/AgencyStorageQuotaService.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Services/ClamAVScanner.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Services/CloudflareR2Storage.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Services/DisabledMalwareScanner.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Services/FileVaultCrypto.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Services/MalwareScanner.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Services/RemoteClamAVScanner.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Services/SecureFileStore.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Services/StripeInvoiceGateway.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Support/ClerkIdentityResolver.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Support/ClerkJwtVerifier.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Support/ClerkWebhookVerifier.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Support/InquiryCaptcha.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Support/LegacyBackfillBackup.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Support/LegacyTenancyResolver.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Support/MalwareScanResult.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Support/MfaService.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Support/MfaVerification.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Support/Permissions.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Support/PlanLimits.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Support/PropertySearchFilters.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Support/RolePermissions.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Support/TaiserTownPhases.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Support/UploadSecurity.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/artisan` | (none) | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/bootstrap/app.php` | php | FIXED | Modified/added in this working tree; see `git diff`. |
+| `backend/bootstrap/cache/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/bootstrap/providers.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/composer.json` | json | FIXED | Modified/added in this working tree; see `git diff`. |
+| `backend/composer.lock` | lock | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/config/app.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/config/auth.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/config/cache.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/config/clerk.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/config/cors.php` | php | REVIEWED | Read in this session. |
+| `backend/config/database.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/config/filesystems.php` | php | REVIEWED | Read in this session. |
+| `backend/config/hashing.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/config/logging.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/config/mail.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/config/malware.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/config/queue.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/config/sanctum.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/config/services.php` | php | REVIEWED | Read in this session. |
+| `backend/config/session.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/config/vault.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/factories/UserFactory.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/init.sql` | sql | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/0001_01_01_000000_create_users_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/0001_01_01_000001_create_cache_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/0001_01_01_000002_create_jobs_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_02_145235_create_personal_access_tokens_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_02_145311_create_dealers_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_02_145312_create_properties_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_02_145313_create_agency_videos_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_02_145315_create_video_comments_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_02_145316_create_inquiries_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_02_145318_create_transactions_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_02_145319_create_projects_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_03_100000_create_dealer_files.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_03_110000_add_role_to_users.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_03_120000_add_soft_deletes_to_agency_videos.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_03_130000_add_soft_deletes_to_remaining_tables.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_03_160000_create_audit_logs_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_03_170000_create_business_records_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_05_100000_add_indexes_to_business_records.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_05_110000_add_extra_fields_to_properties.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000001_create_agencies_tables.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000002_create_rbac_tables.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000003_create_agency_members_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000004_add_enterprise_fields_to_users.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000005_create_location_and_category_tables.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000006_add_workflow_fields_to_properties.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000007_create_property_workflow_tables.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000008_create_document_vault_tables.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000009_create_media_files_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000010_add_crm_fields_to_inquiries.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000011_create_finance_tables.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000012_create_notifications_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000013_create_subscription_tables.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000014_create_system_settings_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000015_extend_audit_logs_and_business_records.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000016_backfill_enterprise_relations.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000017_add_full_fields_to_properties.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000018_add_pending_changes_to_properties.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000019_add_video_engagement_attribution.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_10_000020_add_finance_detail_columns_to_transactions.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_13_000001_encrypt_dealer_cnic_at_rest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_13_000002_create_email_verification_tokens.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_13_000003_create_support_expenses_invoices_shares_tables.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_13_000004_add_mfa_and_login_history.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_15_142734_widen_dealer_files_decimal_fields.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_15_184000_make_property_id_nullable_in_transactions.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_16_000001_create_saved_searches_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_17_000001_add_vault_scan_lifecycle.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_20_000001_add_billing_lifecycle_columns.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_20_000002_create_featured_agency_promotions.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_20_092340_add_google_oauth_to_users_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_22_000003_add_public_marketplace_indexes.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_22_000004_add_transactions_agency_created_index.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_23_000001_create_maps_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_23_000002_add_deleted_at_to_transaction_payments.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_28_000001_add_video_engagement_foreign_keys.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_28_000002_complete_legacy_foreign_keys_and_indexes.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_28_000003_add_crm_vault_and_video_query_indexes.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_28_000004_add_database_numeric_check_constraints.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_29_000001_add_location_and_is_featured_to_projects_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_11_29_100000_add_stripe_integration_columns.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_12_01_000001_seed_canonical_sector_phases.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_12_01_000002_add_clerk_identity_foundation.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_12_01_000003_create_clerk_webhook_events_table.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/migrations/2026_12_03_000001_create_agency_storage_quota_tables.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/seeders/AgencyFilesSyncSeeder.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/seeders/DatabaseSeeder.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/seeders/DemoStaffSeeder.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/seeders/EnterpriseDemoSeeder.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/seeders/EnterpriseSeeder.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/database/seeders/MapSeeder.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/deploy/infinityfree/.htaccess` | htaccess | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/deploy/infinityfree/index.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/docker/entrypoint.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/docker/php-prod.ini` | ini | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/package.json` | json | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/phpunit.xml` | xml | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/public/.htaccess` | htaccess | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/public/favicon.ico` | ico | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/public/index.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/public/robots.txt` | txt | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/resources/css/app.css` | css | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/resources/js/app.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/resources/js/bootstrap.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/resources/views/emails/saved-search-matches-text.blade.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/resources/views/emails/saved-search-matches.blade.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/resources/views/welcome.blade.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/route-method-audit.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/routes/api.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/routes/api_definitions.php` | php | FIXED | Modified/added in this working tree; see `git diff`. |
+| `backend/routes/console.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/routes/web.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/scripts/assert-db-driver.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/scripts/healthcheck.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/scripts/wait-for-db.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/storage/app/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/storage/app/private/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/storage/app/private/documents/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/storage/app/public/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/storage/framework/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/storage/framework/cache/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/storage/framework/cache/data/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/storage/framework/sessions/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/storage/framework/testing/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/storage/framework/views/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/storage/logs/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/AdminStaffSubscriptionTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/AgencyContextTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/AgencyDataSeparationTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/AgencyDocumentsR2DiskFlowTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/AgencyMemberAccessRestrictionsTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/AgencyStorageOversightTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/AgencyStorageQuotaConcurrencyTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/AgencyStorageQuotaEnforcementTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/AgencyStorageQuotaReconcileCommandTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/AgencyVideoCommentIsolationTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/AgencyVideoPublishingTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/ApiPrefixRouteRegistrationTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/ApiVersioningTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/AuthFlowsTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/AuthSecurityTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/BackfillIdempotencyTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/BookingConcurrencyTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/CatalogShapeTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/ClerkAuthTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/ClerkWebhookTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/CorrelationIdTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/CrmLeadsTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/CrossAgencyCapabilitiesTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/CrossTenantDocumentAccessTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/CsrfSessionSecurityTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/DatabaseSchemaContractTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/DatabaseSeederProductionSafetyTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/DealerAgencyLinkTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/DealerFilesAuthorizationTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/DocumentSharesTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/DocumentStorageReconcileCommandTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/EncryptionAtRestTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/EnterpriseTestCase.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/ExampleTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/ExpensesTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/FavoritesNotificationsTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/FeaturedAgencyPromotionTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/FileVaultSecurityTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/FinanceIsolationTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/FinanceLifecycleTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/FinanceReportsTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/GoogleOAuthTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/InquiryCaptchaTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/LegacyPlatformOwnershipTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/LegacyTenancyResolverTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/LegacyTransactionIsolationTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/LegacyUnownedDataHandlingTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/LoginHistoryTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/MalwareScanningTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/MalwareUploadEnforcementTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/MapManagementSafetyTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/MapManagementTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/MfaEnforcementTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/MfaTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/MigrationSmokeTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/ModelRelationshipContractTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/MysqlConcurrencyTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/PaymentConfigurationTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/PaymentGatewayTest.php` | php | FIXED | Modified/added in this working tree; see `git diff`. |
+| `backend/tests/Feature/Phase8PaymentReconciliationTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/Phase8SuperAdminAuthorizationTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/Phase9IntegrationsTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/PlanLimitEnforcementTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/ProductionReadinessTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/PropertyLifecycleTest.php` | php | FIXED | Modified/added in this working tree; see `git diff`. |
+| `backend/tests/Feature/PublicCatalogPrivacyTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/PublicIndexBoundsTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/PublicSubscriptionTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/RateLimitTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/RateLimitingSecurityTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/SavedSearchAlertsTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/SectorPhaseCatalogueTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/SecurityHeadersTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/SensitiveMetadataTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/StorageSecurityTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/StripeInvoicingTest.php` | php | FIXED | Modified/added in this working tree; see `git diff`. |
+| `backend/tests/Feature/SubscriptionInvoicesTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/SupportTicketsTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/TransactionFinanceDataIsolationTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/TwoAgencyTenantIsolationTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/WorkspaceApprovalTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/WorkspaceHardeningTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/WorkspaceReplaceGuardTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/WorkspaceRoleGateTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/WorkspaceTenantMatrixTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Feature/ZeroTrustRbacMatrixTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Support/FakeStripeInvoiceGateway.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Support/concurrency_request.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Support/fake_clamd.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Support/quota_concurrency_worker.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/TestCase.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Unit/AgencyStorageQuotaArithmeticTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Unit/ExampleTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Unit/PermissionsCatalogTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Unit/R2ObjectStoreTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Unit/RemoteClamAVScannerTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Unit/RolePermissionsTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/tests/Unit/SecureFileStoreR2DiskTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/vite.config.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/.env.example` | example | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/ENVIRONMENT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/FINAL_TLS_DELIVERY_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/INSTALL.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/README.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/STAGING.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/backup.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/deploy.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/generate-app-key.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/preflight.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/restore.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/rollback.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/smoke-test.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/staging-preflight.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/staging.env.example` | example | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/systemd/taisartownhub-tls-renew.service` | service | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/systemd/taisartownhub-tls-renew.timer` | timer | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/tests/tls-failure-injection.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/tls-bootstrap.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/tls-lib.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/tls-renew.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/HOSTINGER_COMPATIBILITY_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/HOSTINGER_DEPLOYMENT_GUIDE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/HOSTINGER_ENV_VARIABLES.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/HOSTINGER_SMOKE_TESTS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/PERFORMANCE_OPTIMIZATION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/README.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/ROLLBACK.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/ROOT_DOMAIN_RELEASE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/backend-app-93ada3d.zip` | zip | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/backend-app.zip` | zip | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/backend-public-93ada3d.zip` | zip | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/backend-public.zip` | zip | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/backend.env.example` | example | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/build-packages.ps1` | ps1 | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/build-root-compat.mjs` | mjs | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/build-root.ps1` | ps1 | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/build-staging.ps1` | ps1 | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/frontend-upload.zip` | zip | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/frontend.env.example` | example | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/.htaccess` | htaccess | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/.well-known/mcp/server-card.json` | json | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/about.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/about/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/admin-login.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/admin-login/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/admin.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/admin/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/agencies.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/agencies/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminAgencyApprovals-BijTYt2e.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminAgencyDashboard-DhsB7URy.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminAgencyOversight-C5s131OZ.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminAudit-ytXkEE-8.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminBuyers-nQjqdyuH.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminCMS-B7rggDCg.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminCrmPipeline-BNKSH_Dt.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminDealers-DxE13Yvo.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminDocumentVault-VmqCDtx3.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminEnterpriseUi-DTzUm6oE.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminFeaturedPromotions-DZHxYdIx.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminFileManagement-CWa4yzGH.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminInquiries-Bd_KdZao.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminLayout-DJf3w6To.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminLocations-BGYyYuD5.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminLoginModal-CofG_jr4.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminMapManagement-n3FwqsX7.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminMediaLibrary-DZUVXjAC.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminMediaStudio-DSgbXNnm.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminModerationDesk-SHIhw7KS.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminNotifications-u4rVkazF.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminOverview-DF8tHxOy.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminPlotLocator-BbA7D2q4.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminProjects-Dedc-anO.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminProperties-B-4LXeYR.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminSecurityRoles-PQSnReq1.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminSellers-SLfT6ULw.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminStaffManager-BlCWTuHS.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminSubscription-BJDRWEoO.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminSupportDesk-Bu9KehTn.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AdminTransactions-BGve_5OE.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/AgenciesDirectoryPage-BQzbnSPV.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/EmptyState-CTK00-n_.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/PropertiesListingPage-C6dLOtGZ.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/PropertyDetailPage-B6VcuPr7.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/bell-CXtsQ5Vp.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/calendar-clock-O-4kkcUL.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/circle-alert-C0uAgJU7.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/circle-x-C5c1q97R.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/clock-3-Mxii8UwO.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/copy-kb1px8JY.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/createLucideIcon-D93sak2b.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/credit-card-CTdnohY2.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/dollar-sign-CfOpj7kw.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/erpSeed.empty-h58B9Li6.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/external-link-BT8b4HPe.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/index-C1N3hq2P.css` | css | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/index-Cqo05u01.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/loader-circle-DF-_VOfq.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/message-circle-CKn20Ha-.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/mfa-QytkQkgy.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/pen-Xwig-osy.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/play-CwDnkG9V.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/plus-CeAzLAW_.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/react-dom-DZG3k4Dx.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/rolldown-runtime-WkwZ5CU-.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/save-Bdq02Ju8.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/shield-DY3FYtit.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/shield-alert-B8nUZ97n.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/star-CZPIVllu.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/tag-36HY08Am.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/trash-2-D33ADr6L.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/upload-D9rpNTEK.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/user-round-Bxx8obMl.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/assets/x-69U0XeKA.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/contact.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/contact/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/favicon.svg` | svg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/gallery.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/gallery/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/guide.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/guide/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/hero-bg.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/hero-slide-2.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/hero-slide-3.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/hero-slide-4.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/hero-slide-5.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/image.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/index.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/llms.txt` | txt | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/login.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/login/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/logo.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/manifest.webmanifest` | webmanifest | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/maps.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/maps/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/og-image.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/properties.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/properties/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/register.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/register/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/reset-password.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/reset-password/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/robots.txt` | txt | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/sample-video.mp4` | mp4 | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/services.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/services/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/sitemap.xml` | xml | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/sw.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/terms.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/terms/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/verify-email.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-build/verify-email/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-domain-compat.zip` | zip | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/root-domain-upload.zip` | zip | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/.htaccess` | htaccess | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/about.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/about/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/admin-login.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/admin-login/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/admin.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/admin/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/agencies.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/agencies/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminAgencyApprovals-ClgKl8xS.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminAgencyDashboard-CkYIsxli.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminAgencyOversight-cKjxJ7Sx.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminAudit-CZ_NKdcD.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminBuyers-DEt7GfYg.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminCMS-Dgn4ZbaK.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminCrmPipeline-iTja6PMq.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminDealers-BsyQeaco.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminDocumentVault-CXkO51hH.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminEnterpriseUi-yXU55sKA.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminFeaturedPromotions-CRlhHd29.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminFileManagement-BSnyIvdx.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminInquiries-BBzZU-O1.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminLayout-BYe_kz3L.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminLocations-3Z88cANu.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminLoginModal-Dl-YP_zI.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminMapManagement-BQlECTeu.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminMediaLibrary-BVyYa3Mo.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminMediaStudio-rc2J2lPC.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminModerationDesk-i2spPftt.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminNotifications-DgbdYAIW.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminOverview-CFLULj7L.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminPlotLocator-B85KrD1K.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminProjects-DJLdwrgj.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminProperties-CyJg9Xni.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminSecurityRoles-BGkKjLTw.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminSellers-C1z65WeS.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminStaffManager-CiOaFLvr.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminSubscription-DmckS5ke.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminSupportDesk-BIOxqwaU.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/AdminTransactions-KZqMlzSF.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/arrow-right-CHczGE-z.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/calendar-clock-Dbvj0wky.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/circle-alert-CkLObl5P.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/circle-check-1rp0-dY7.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/circle-x-BP5_xJu6.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/createLucideIcon-DVX85xjA.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/credit-card-BRIdRbzD.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/dollar-sign-B0_NPI8J.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/erpSeed.empty-h58B9Li6.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/index-BYxEBVIA.css` | css | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/index-DA4_ho1h.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/loader-circle-C6hYbA8d.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/mfa-DNRo19Zc.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/pen-CfKtQ9Te.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/plus-B9JHFIY9.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/react-dom-DN_RPG0A.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/rolldown-runtime-WkwZ5CU-.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/save-BbB7urPt.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/shield-DLiCuZEK.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/shield-alert-Ct3aZ7gI.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/star-DujjGi2j.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/tag-DLD0XOOs.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/upload-Db1KlBZn.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/assets/user-round-CB97mL7X.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/contact.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/contact/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/favicon.svg` | svg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/gallery.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/gallery/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/guide.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/guide/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/hero-bg.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/hero-slide-2.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/hero-slide-3.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/hero-slide-4.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/hero-slide-5.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/image.png` | png | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/login.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/login/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/logo.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/manifest.webmanifest` | webmanifest | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/maps.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/maps/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/og-image.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/properties.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/properties/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/register.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/register/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/reset-password.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/reset-password/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/robots.txt` | txt | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/sample-video.mp4` | mp4 | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/services.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/services/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/sitemap.xml` | xml | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/sw.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/verify-email.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-build/verify-email/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/staging-upload.zip` | zip | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/nginx/taisartownhub.conf` | conf | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/scripts/php-fpm-taisartownhub.conf` | conf | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/scripts/rollback.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/scripts/smoke-tests.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/scripts/vps-deploy.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/supervisor/taisartownhub.conf` | conf | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docker-compose.ci.yml` | yml | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docker-compose.yml` | yml | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docker/backend/nginx.conf` | conf | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docker/backend/supervisord.conf` | conf | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docker/frontend/nginx.conf` | conf | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docker/nginx.ci.conf` | conf | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/API.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/AUDIT_LEDGER_HEADER.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/BACKEND_PHASE2_AUDIT_20261127.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/BACKUP_RESTORE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/COMPLETE_FILE_AUDIT_LEDGER.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/CRITICAL_REPAIR_CLAMAV_VERIFICATION.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/CRITICAL_REPAIR_CONCURRENCY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/CRITICAL_REPAIR_EXECUTION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/CRITICAL_REPAIR_FILE_INTEGRITY.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/CRITICAL_REPAIR_FINANCE_VERIFICATION.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/CRITICAL_REPAIR_GIT_BASELINE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/CRITICAL_REPAIR_REMAINING_ISSUES.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/CRITICAL_REPAIR_SECURITY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/CRITICAL_REPAIR_TENANT_ISOLATION.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/CRITICAL_REPAIR_TEST_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/DATABASE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/DEMO_GUIDE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/DEPLOYMENT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_AGENCY_PRESENTATION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_BACKEND_FRONTEND_COVERAGE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_BACKUP_RESTORE_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_COMPLETION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_DATABASE_TENANT_INTEGRITY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_DEMO_DATA_SAFETY_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_DEPLOYMENT_BLOCKERS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_DEPLOYMENT_EXECUTION_GUIDE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_ENTERPRISE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_FILE_AUDIT_LEDGER.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_HOSTINGER_READINESS_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_HOSTINGER_VPS_PRODUCTION_READINESS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_INFRASTRUCTURE_READINESS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_INFRASTRUCTURE_SECURITY_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_MASTER_AUDIT_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_OPERATIONS_HANDOVER.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_PERFORMANCE_ACCESSIBILITY_SEO_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_PHASE_1_12_STATUS_MATRIX.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_PRODUCTION_BLOCKERS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_REMAINING_BLOCKERS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_SECURITY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_TEST_AND_CI_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_TEST_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_UI_UX_PHASE_1_AGENCY_FAILURE_ROOT_CAUSE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/FINAL_UI_UX_TEST_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/INDEPENDENT_REVIEW_20261127.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/INFINITYFREE_DEPLOYMENT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/KILOCODE_CHANGELOG.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/KILOCODE_DATABASE_AND_API_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/KILOCODE_FRONTEND_AND_PERFORMANCE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/KILOCODE_PHASE_1_6_GAP_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/KILOCODE_PRODUCTION_READINESS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/KILOCODE_REMAINING_SECURITY_FINDINGS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/KILOCODE_TEST_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/MASTER_COMPLETION_TODO.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PERFORMANCE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_10_BACKEND_TEST_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_10_DOCKER_INFRASTRUCTURE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_10_EXECUTION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_10_FRONTEND_TEST_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_10_LIGHTHOUSE_CORE_WEB_VITALS_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_10_PERFORMANCE_LOAD_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_10_PHASE_9_DEPENDENCY_RERUNS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_10_PLAYWRIGHT_CROSS_BROWSER_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_10_REGRESSION_TEST_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_10_REMAINING_ISSUES.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_10_SEO_ACCESSIBILITY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_10_TENANT_AUTHORIZATION_REGRESSION.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_11_BACKUP_RESTORE_OPERATIONS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_11_BLOCKERS_APPROVALS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_11_CAPACITY_COMPATIBILITY_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_11_DATABASE_PROVISIONING_READINESS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_11_DOMAIN_DNS_READINESS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_11_ENVIRONMENT_SECRETS_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_11_EXECUTION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_11_HOSTING_COMPATIBILITY.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_11_MIGRATION_ROLLBACK_RUNBOOK.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_11_PRODUCTION_SMOKE_TEST_PLAN.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_11_REDIS_WORKERS_STORAGE_CLAMAV_READINESS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_11_RELEASE_PIPELINE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_11_TEST_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_11_TLS_SECURITY_READINESS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_12_ARCHITECTURE_HANDOVER.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_12_BACKUP_RESTORE_RUNBOOK.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_12_DEPLOYMENT_RUNBOOK.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_12_EXECUTION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_12_FILE_AUDIT_LEDGER_RECONCILIATION.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_12_FINAL_ACCEPTANCE_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_12_INCIDENT_RESPONSE_RUNBOOK.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_12_INDEPENDENT_TEST_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_12_MASTER_PHASE_STATUS_MATRIX.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_12_OPERATIONS_RUNBOOK.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_12_RELEASE_BLOCKERS_AND_RISK_REGISTER.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_12_ROUTE_PAGE_CONTROL_ROLE_COVERAGE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_12_SECURITY_ACCEPTANCE_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_12_SUPPORT_MAINTENANCE_HANDOVER.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_BACKEND_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_BROKEN_IMPORTS_REFERENCES_REVIEW_20261128.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_DATABASE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_DUPLICATE_UNUSED_OBSOLETE_REVIEW_20261128.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_ENVIRONMENT_CONFIGURATION_REVIEW_20261128.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_EXECUTION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_FILE_AUDIT_LEDGER.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_FRONTEND_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_GIT_BASELINE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_GIT_HISTORY_BRANCHES_REVIEW_20261128.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_HISTORICAL_706_FILE_LEDGER_RECONCILIATION_20261128.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_REMAINING_ISSUES.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_REPOSITORY_INVENTORY.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_REPOSITORY_INVENTORY_20261128.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_ROUTE_INVENTORY.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_SECURITY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_1_TEST_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_15_API_CONTRACT_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_1_LARAVEL_ARCHITECTURE_REVIEW_20261128.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_2_LARAVEL_CONTROLLERS_REVIEW_20261128.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_3_LARAVEL_MODELS_RELATIONSHIPS_REVIEW_20261128.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_4_LARAVEL_SERVICES_REVIEW_20261128.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_5_LARAVEL_MIDDLEWARE_REVIEW_20261128.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_6_LARAVEL_AUTHORIZATION_REVIEW_20261128.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_7_2_9_API_ROUTES_VALIDATION_RESPONSE_REVIEW_20261128.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_API_ROUTE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_BACKEND_ARCHITECTURE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_BACKEND_AUDIT_LEDGER_20261128.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_CONTROLLER_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_DATABASE_INTEGRITY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_EXECUTION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_MIDDLEWARE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_MODEL_RELATIONSHIP_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_OPENAPI_RECONCILIATION.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_PERFORMANCE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_POLICY_AUTHORIZATION_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_REMAINING_ISSUES.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_RESPONSE_CONSISTENCY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_SERVICE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_TENANT_SECURITY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_TEST_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_2_VALIDATION_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_3_10_CROSS_TENANT_DOCUMENT_ACCESS_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_3_11_TRANSACTION_FINANCE_DATA_ISOLATION_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_3_12_LEGACY_RECORDS_UNOWNED_DATA_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_3_13_SEEDERS_DEMO_DATA_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_3_14_BACKUP_RESTORE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_3_1_DATABASE_MIGRATIONS_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_3_2_DATABASE_SCHEMA_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_3_3_FOREIGN_KEYS_AND_INDEXES_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_3_4_QUERY_PERFORMANCE_INDEX_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_3_5_MODEL_RELATIONSHIPS_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_3_6_DATABASE_CONSTRAINTS_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_3_7_TENANT_ISOLATION_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_3_8_3_9_AGENCY_ISOLATION_AND_MEMBER_ACCESS_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_3_EXECUTION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_3_FRONTEND_REPOSITORY_INVENTORY.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_BACKUP_RESTORE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_CI_REGRESSION_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_DATABASE_PERFORMANCE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_DEPENDENCY_VULNERABILITY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_DOCKER_INFRASTRUCTURE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_EXECUTION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_FILE_STORAGE_CLAMAV_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_FINANCIAL_INTEGRITY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_GIT_BASELINE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_HOSTINGER_COMPATIBILITY.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_LIGHTHOUSE_PERFORMANCE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_MONITORING_READINESS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_PRODUCTION_CONFIGURATION_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_REMAINING_BLOCKERS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_SECURITY_HARDENING_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_SEO_VALIDATION.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_4_TLS_DNS_SMTP_READINESS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_BACKUP_RESTORE_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_CONSOLIDATED_ISSUE_LEDGER.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_DEPENDENCY_STABILITY_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_EXECUTION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_FINANCIAL_WORKFLOW_VERIFICATION.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_FULL_REPOSITORY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_GIT_BASELINE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_GIT_HISTORY_AND_ANCESTRY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_HOSTINGER_RELEASE_RUNBOOK.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_N_PLUS_ONE_QUERY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_PERFORMANCE_OPTIMIZATION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_PRODUCTION_RELEASE_CHECKLIST.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_REGRESSION_TEST_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_REMAINING_BLOCKERS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_SECURITY_REGRESSION_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_SEO_FINAL_VALIDATION.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_STORAGE_AND_CLAMAV_VERIFICATION.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_5_TENANT_ISOLATION_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_BACKUP_AND_ROLLBACK_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_CLAMAV_AND_STORAGE_VERIFICATION.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_DATABASE_MIGRATION_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_DEPLOYMENT_EXECUTION_LOG.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_DNS_TLS_VERIFICATION.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_EXECUTION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_FINAL_REGRESSION_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_GIT_BASELINE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_HOSTINGER_COMPATIBILITY.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_HOSTINGER_ENVIRONMENT_DISCOVERY.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_LIVE_SMOKE_TEST_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_N_PLUS_ONE_FINAL_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_PERFORMANCE_FINAL_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_PRODUCTION_CONFIGURATION.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_RELEASE_GO_NO_GO.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_REMAINING_ISSUES_CLOSURE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_SECURITY_FINAL_VERIFICATION.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_SEO_FINAL_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_6_SMTP_VERIFICATION.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_7_AGENCY_ONBOARDING_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_7_CRM_INQUIRY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_7_EXECUTION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_7_FINANCE_WORKFLOWS_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_7_PRIVATE_DOCUMENT_VAULT_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_7_PROPERTY_MEDIA_LIFECYCLE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_7_REMAINING_ISSUES.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_7_SAVED_SEARCH_NOTIFICATIONS_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_7_TENANT_ROLE_TEST_MATRIX.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_7_TEST_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_8_APPROVALS_MODERATION_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_8_AUDIT_LOGS_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_8_CMS_SYSTEM_SETTINGS_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_8_EXECUTION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_8_FEATURED_AGENCIES_SUPPORT_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_8_PAYMENT_RECONCILIATION_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_8_PLANS_SUBSCRIPTIONS_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_8_REMAINING_ISSUES.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_8_ROLE_PERMISSION_MATRIX.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_8_SUPER_ADMIN_DASHBOARD_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_8_TEST_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_8_USER_AGENCY_MANAGEMENT_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_9_BACKUP_TARGET_RECOVERY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_9_CLAMAV_HEALTH_SECURITY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_9_DISABLED_INTEGRATIONS_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_9_EXECUTION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_9_GOOGLE_OAUTH_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_9_MONITORING_HEALTH_READINESS_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_9_MULTI_REPLICA_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_9_PAYMENT_WEBHOOK_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_9_PRIVATE_VAULT_PERSISTENCE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_9_QUEUE_WORKERS_FAILURE_HANDLING_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_9_REDIS_CACHE_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_9_REMAINING_ISSUES.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_9_SCHEDULER_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_9_SMTP_EMAIL_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PHASE_9_TEST_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/PRODUCTION_READINESS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/RELEASE_CHECKLIST.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/SECURITY.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/SECURITY_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/STATUS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/TEST_EVIDENCE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docs/openapi.yaml` | yaml | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `documents/01_SYSTEM_ARCHITECTURE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `documents/02_PRD_USER_STORIES.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `documents/03_DATABASE_SCHEMA.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `documents/04_MODEL_ARCHITECTURE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `documents/05_SEEDERS_FACTORIES.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `documents/06_SERVICE_LAYER.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `documents/07_VALIDATION_SANITIZATION.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `documents/08_AUTH_RBAC.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `documents/09_CRUD_CONTROLLERS_API.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `documents/10_RESPONSIVE_UI.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `documents/11_LIVE_INTERACTIVE_STATES.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `documents/12_TOAST_NOTIFICATIONS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `documents/13_SECURITY_HARDENING.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `documents/14_ERROR_HANDLING_LOGGING.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `documents/15_DEPLOYMENT_CICD.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `documents/16_ENTERPRISE_ARCHITECTURE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/.dockerignore` | dockerignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/.env.example` | example | FIXED | Modified/added in this working tree; see `git diff`. |
+| `frontend/.env.production.example` | example | FIXED | Modified/added in this working tree; see `git diff`. |
+| `frontend/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/.nvmrc` | nvmrc | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/Dockerfile` | (none) | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/Dockerfile.prod` | prod | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/__seo.mjs` | mjs | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/_launch_if.mjs` | mjs | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/admin-pages.spec.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/agency-marketplace.smoke.spec.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/cross-browser-smoke.spec.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/helpers/adminLogin.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/helpers/isolatedIp.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/interactive-elements.spec.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/lazy-routes.spec.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/maps.spec.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/presentation-demo.spec.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/public-pages.spec.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/responsive.spec.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/role-based.spec.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/sale-only.smoke.spec.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/security.spec.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/smoke.spec.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/whatsapp.spec.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/e2e/workflows.spec.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/index.html` | html | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/nginx.conf` | conf | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/package-lock.json` | json | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/package.json` | json | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/playwright.config.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/playwright.cross-browser.config.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/.well-known/mcp/server-card.json` | json | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/favicon.svg` | svg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/hero-bg.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/hero-slide-2.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/hero-slide-3.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/hero-slide-4.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/hero-slide-5.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/image.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/index.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/llms.txt` | txt | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/logo.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/manifest.webmanifest` | webmanifest | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/og-image.jpg` | jpg | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/robots.txt` | txt | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/sample-video.mp4` | mp4 | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/sitemap.xml` | xml | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/public/sw.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/browser-admin-interactions.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/browser-audit.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/browser-interactions.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/check-bundle.mjs` | mjs | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/concurrency-booking.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/legacy-visibility-probe.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/load-test.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/mail-flow-e2e.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/mail-sink.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/mfa-e2e.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/perf-snapshot.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/prerender.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/qa-audit.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/qa-contact.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/qa-theme.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/role-matrix-e2e.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/run-tests.mjs` | mjs | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/security-probe.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/sensitive-strings.json` | json | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/shot-current.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/shot-mobile-parts.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/verify-fixes.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/scripts/workflows-e2e.mts` | mts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/App.tsx` | tsx | REVIEWED | Read in this session. |
+| `frontend/src/agent/webmcp.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/auth/ClerkAuth.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/auth/ClerkAuthScreen.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/auth/ClerkMfaGate.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/auth/ClerkSessionBridge.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/auth/clerk.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/auth/clerkSession.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminAgencyApprovals.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminAgencyApprovals.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminAgencyDashboard.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminAgencyOversight.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminAudit.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminBuyers.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminCMS.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminCrmPipeline.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminDealers.tsx` | tsx | REVIEWED | Read in this session. |
+| `frontend/src/components/admin/AdminDocumentVault.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminEnterpriseUi.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminFeaturedPromotions.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminFileManagement.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminInquiries.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminLayout.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminLocations.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminLoginModal.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminMapManagement.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminMapManagement.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminMediaLibrary.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminMediaStudio.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminMfaSettings.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminModerationDesk.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminModuleSkeleton.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminNotifications.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminOverview.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminPlotLocator.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminProjects.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminProperties.tsx` | tsx | FIXED | Modified/added in this working tree; see `git diff`. |
+| `frontend/src/components/admin/AdminSecurityRoles.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminSellers.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminStaffManager.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminSubscription.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminSupportDesk.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/admin/AdminTransactions.tsx` | tsx | REVIEWED | Read in this session. |
+| `frontend/src/components/admin/adminFileUpload.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/AgencyDetailsModal.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/AgencyDetailsModal.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/ConfirmDialog.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/EmptyState.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/ErrorBoundary.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/FavoriteHeart.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/Footer.tsx` | tsx | FIXED | Modified/added in this working tree; see `git diff`. |
+| `frontend/src/components/common/ImageWithFallback.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/Lightbox.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/MfaChallengeForm.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/Navbar.tsx` | tsx | FIXED | Modified/added in this working tree; see `git diff`. |
+| `frontend/src/components/common/Reveal.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/StatsCounter.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/ToastContainer.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/VideoModal.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/WhatsAppCta.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/WhatsAppFloatingBtn.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/lazyRoute.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/statusBadges.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/common/usePrefersReducedMotion.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/presentation/DeviceFrame.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/presentation/PresentationBar.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/AboutSection.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/AgenciesDirectoryPage.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/AgenciesSection.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/AgencyAccessPage.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/AgencyProfilePage.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/AuthPage.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/AuthPage.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/AvailableForSaleSection.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/CompareModal.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/CompareTray.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/ContactSection.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/CrawlableDetailLinks.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/FeaturedProjects.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/FeaturedProperties.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/HeroSection.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/MapsPage.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/MapsPage.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/MediaGallerySection.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/NotFoundPage.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/PrivacyPolicyPage.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/ProjectDetailPage.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/ProjectsListingPage.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/PropertiesListingPage.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/PropertyDetailPage.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/SaveSearchModal.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/SavedSearchPanel.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/Scheme45Guide.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/ServicesSection.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/TermsPage.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/TestimonialsSection.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/VideoWalkthroughSection.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/heroSlider.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/components/public/mediaVideoFlow.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/config/appMode.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/config/appMode.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/config/basePath.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/config/clerk.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/config/privacyPolicy.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/config/seo.sitemap.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/config/seo.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/config/seo.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/config/vercel-routes.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/context/AppContext.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/context/AppContext.tsx` | tsx | FIXED | Modified/added in this working tree; see `git diff`. |
+| `frontend/src/data/agencyVideosSeed.light.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/data/agencyVideosSeed.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/data/erpSeed.empty.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/data/erpSeed.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/data/publicPresentationDemo.light.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/data/publicPresentationDemo.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/data/publicSeed.light.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/data/publicSeed.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/data/publicSeedConfig.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/domain/auditLog.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/domain/auditLog.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/domain/authSession.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/domain/mediaPolicy.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/domain/mediaPolicy.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/domain/mfa.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/domain/mfa.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/domain/permissions.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/domain/permissions.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/domain/transactions.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/domain/transactions.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/hooks/useSectorOptions.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/index.css` | css | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/main.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/pages/AuthFlowPages.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/services/api.ts` | ts | FIXED | Modified/added in this working tree; see `git diff`. |
+| `frontend/src/services/demoDataSafety.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/storage/indexedDb.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/types/index.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/apiProperty.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/apiProperty.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/documentUpload.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/documentUpload.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/exportCsv.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/exportCsv.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/logic.sales.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/logic.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/logic.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/marketplaceFeatures.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/propertyCompare.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/reloadGuard.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/reloadGuard.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/savedSearchFilters.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/sectorOptions.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/sectorOptions.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/whatsapp.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/src/utils/whatsapp.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/tsconfig.json` | json | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `frontend/vercel.json` | json | REVIEWED | Read in this session. |
+| `frontend/vite.config.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `metadata.json` | json | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `nginx/nginx.conf` | conf | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `package.json` | json | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `playwright-test-output.txt` | txt | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `production-acceptance.txt` | txt | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `run_tests.ps1` | ps1 | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `scanner-service/app.py` | py | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `scanner-service/env.example` | example | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `scanner-service/nginx.example.conf` | conf | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `scanner-service/systemd.example.service` | service | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `scripts/audit/generate-file-ledger.ps1` | ps1 | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `scripts/audit/inspect-packages-and-secrets.ps1` | ps1 | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `scripts/backup.ps1` | ps1 | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `scripts/backup.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `scripts/hostinger-diagnose.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `scripts/restore-drill.ps1` | ps1 | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `scripts/verify-redis-auth.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `scripts/wait-for-compose-ready.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `temp.txt` | txt | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `test-results/.last-run.json` | json | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `vercel.json` | json | REVIEWED | Read in this session. |

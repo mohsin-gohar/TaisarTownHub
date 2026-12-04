@@ -41,8 +41,8 @@ export const Footer: React.FC = () => {
 
   const quickLinks = [
     { label: 'Home', view: 'home' },
-    { label: 'Properties', view: 'properties' },
     { label: 'Agencies', view: 'agencies' },
+    { label: 'Listings', view: 'properties' },
     { label: 'About Us', view: 'about' },
     { label: 'Contact', view: 'contact' },
     { label: 'Terms of Service', view: 'terms' },

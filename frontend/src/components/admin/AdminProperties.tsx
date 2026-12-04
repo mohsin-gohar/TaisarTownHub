@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Eye, EyeOff, RefreshCw, ExternalLink, ShieldCheck, AlertCircle, Home } from 'lucide-react';
+import { Eye, EyeOff, RefreshCw, ExternalLink, ShieldCheck, AlertCircle, Home, Plus, Trash2 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { withBase } from '../../config/basePath';
+import type { PropertyType, PropertyStatus, Property } from '../../types';
 
 type Listing = {
   id: string;
@@ -32,11 +33,27 @@ const formatPrice = (p?: number, formatted?: string) => {
 };
 
 export const AdminProperties: React.FC = () => {
-  const { showToast, confirmAction } = useApp();
+  const { showToast, confirmAction, addProperty, deleteProperty } = useApp();
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  // Add-listing form (canonical write path -> PropertyController POST /properties).
+  const [showForm, setShowForm] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const emptyForm = {
+    title: '', description: '', pricePKR: '', phase: 'Phase 1', sector: '', block: '',
+    streetNumber: '', plotNumber: '', fileNumber: '', sizeSqYards: '', type: 'Residential Plot',
+    status: 'Available', contactPerson: '', contactPhone: '', contactWhatsApp: '',
+    purposeNote: '', location: '',
+  };
+  const [form, setForm] = useState({ ...emptyForm });
+  const setField = (key: keyof typeof emptyForm, value: string) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  const PHASES = ['Phase 1', 'Phase 2', 'Phase 3'] as const;
+  const TYPES: PropertyType[] = ['Residential Plot', 'Commercial Plot', 'House / Villa', 'Apartment', 'Commercial Shop', 'Farmhouse'];
+  const STATUSES: PropertyStatus[] = ['Available', 'Reserved', 'Under Negotiation', 'Under Deal', 'Sold', 'On Hold', 'Cancelled'];
 
   const load = async () => {
     setLoading(true);
@@ -89,6 +106,80 @@ export const AdminProperties: React.FC = () => {
     showToast('success', res.body?.message || (next === 'public' ? 'Listing is now public.' : 'Listing is now hidden.'));
   };
 
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const pricePKR = Number(form.pricePKR);
+    const sizeSqYards = Number(form.sizeSqYards);
+    if (!form.title.trim() || !form.sector.trim()) {
+      showToast('error', 'Title and sector are required.');
+      return;
+    }
+    if (!form.phase) {
+      showToast('error', 'Phase is required.');
+      return;
+    }
+    if (!Number.isFinite(pricePKR) || pricePKR < 0 || !Number.isFinite(sizeSqYards) || sizeSqYards < 0) {
+      showToast('error', 'Price and size must be non-negative numbers.');
+      return;
+    }
+
+    const location = form.location.trim() || [form.sector.trim(), 'Taiser Town Scheme 45', 'Karachi'].filter(Boolean).join(', ');
+    const payload = {
+      title: form.title.trim(),
+      description: form.description.trim(),
+      pricePKR,
+      formattedPrice: `PKR ${pricePKR.toLocaleString()}`,
+      phase: form.phase,
+      sector: form.sector.trim(),
+      block: form.block.trim() || undefined,
+      streetNumber: form.streetNumber.trim() || undefined,
+      plotNumber: form.plotNumber.trim() || undefined,
+      fileNumber: form.fileNumber.trim() || undefined,
+      sizeSqYards,
+      type: form.type as PropertyType,
+      status: form.status as PropertyStatus,
+      location,
+      contactPerson: form.contactPerson.trim(),
+      contactPhone: form.contactPhone.trim(),
+      contactWhatsApp: form.contactWhatsApp.trim() || form.contactPhone.trim(),
+      images: [],
+      features: [],
+      isFeatured: false,
+      possessionReady: form.status === 'Available',
+      mdaApproved: false,
+      listing_purpose: 'sale',
+      submit: false,
+    };
+
+    setSaving(true);
+    const result = await addProperty(payload as unknown as Omit<Property, 'id' | 'createdDate'>);
+    setSaving(false);
+    if (!result.success) {
+      showToast('error', result.error || 'Could not create listing.');
+      return;
+    }
+    showToast('success', 'Listing created as a private draft. Submit it for approval to make it public.');
+    setForm({ ...emptyForm });
+    setShowForm(false);
+    await load();
+  };
+
+  const handleDelete = async (listing: Listing) => {
+    const confirmed = await confirmAction(`Move listing "${listing.title || 'Untitled'}" to trash? This hides it but keeps an audit trail.`, {
+      title: 'Delete listing',
+      confirmLabel: 'Move to trash',
+    });
+    if (!confirmed) return;
+    setBusyId(listing.id);
+    const result = await deleteProperty(listing.id);
+    setBusyId(null);
+    if (!result.success) {
+      showToast('error', result.error || 'Could not delete listing.');
+      return;
+    }
+    await load();
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -103,8 +194,38 @@ export const AdminProperties: React.FC = () => {
           <button onClick={() => void load()} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#E7C878] hover:bg-[#F3C464] text-[#0B1220] font-semibold text-sm">
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
+          <button onClick={() => setShowForm((v) => !v)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/90 hover:bg-emerald-400 text-[#0B1220] font-semibold text-sm">
+            <Plus className="w-4 h-4" /> {showForm ? 'Cancel' : 'Add listing'}
+          </button>
         </div>
       </div>
+
+      {showForm && (
+        <form onSubmit={handleCreate} className="rounded-2xl border border-emerald-500/30 bg-[#0B1220] p-4 sm:p-5 space-y-4">
+          <h3 className="font-semibold text-white">New listing (saved to the agency's MariaDB records)</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+            <label className="block"><span className="text-slate-400">Title *</span><input value={form.title} onChange={(e) => setField('title', e.target.value)} required className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white" /></label>
+            <label className="block"><span className="text-slate-400">Price PKR *</span><input type="number" min="0" value={form.pricePKR} onChange={(e) => setField('pricePKR', e.target.value)} required className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white" /></label>
+            <label className="block"><span className="text-slate-400">Phase *</span><select value={form.phase} onChange={(e) => setField('phase', e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white">{PHASES.map((p) => <option key={p} value={p}>{p}</option>)}</select></label>
+            <label className="block"><span className="text-slate-400">Sector *</span><input value={form.sector} onChange={(e) => setField('sector', e.target.value)} required className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white" /></label>
+            <label className="block"><span className="text-slate-400">Size (Sq. Yds) *</span><input type="number" min="0" value={form.sizeSqYards} onChange={(e) => setField('sizeSqYards', e.target.value)} required className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white" /></label>
+            <label className="block"><span className="text-slate-400">Block</span><input value={form.block} onChange={(e) => setField('block', e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white" /></label>
+            <label className="block"><span className="text-slate-400">Plot number</span><input value={form.plotNumber} onChange={(e) => setField('plotNumber', e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white" /></label>
+            <label className="block"><span className="text-slate-400">File number</span><input value={form.fileNumber} onChange={(e) => setField('fileNumber', e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white" /></label>
+            <label className="block"><span className="text-slate-400">Street number</span><input value={form.streetNumber} onChange={(e) => setField('streetNumber', e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white" /></label>
+            <label className="block"><span className="text-slate-400">Type</span><select value={form.type} onChange={(e) => setField('type', e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white">{TYPES.map((t) => <option key={t} value={t}>{t}</option>)}</select></label>
+            <label className="block"><span className="text-slate-400">Status</span><select value={form.status} onChange={(e) => setField('status', e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white">{STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}</select></label>
+            <label className="block"><span className="text-slate-400">Location</span><input value={form.location} onChange={(e) => setField('location', e.target.value)} placeholder="defaults to sector + Scheme 45" className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white" /></label>
+            <label className="block"><span className="text-slate-400">Contact person</span><input value={form.contactPerson} onChange={(e) => setField('contactPerson', e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white" /></label>
+            <label className="block"><span className="text-slate-400">Contact phone</span><input value={form.contactPhone} onChange={(e) => setField('contactPhone', e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white" /></label>
+          </div>
+          <label className="block text-sm"><span className="text-slate-400">Description</span><textarea value={form.description} onChange={(e) => setField('description', e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white" /></label>
+          <div className="flex items-center gap-2">
+            <button type="submit" disabled={saving} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#0B1220] font-semibold text-sm disabled:opacity-50">{saving ? 'Saving…' : 'Create draft listing'}</button>
+            <span className="text-xs text-slate-500">Created as a private draft; submit for approval before publishing.</span>
+          </div>
+        </form>
+      )}
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         {[
@@ -199,16 +320,26 @@ export const AdminProperties: React.FC = () => {
                         </div>
                       </td>
                       <td className="px-4 py-4">
-                        <button
-                          onClick={() => void toggleVisibility(listing)}
-                          disabled={busy || (!eligible && !isPublic)}
-                          className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-bold transition disabled:opacity-40 disabled:cursor-not-allowed ${
-                            isPublic ? 'bg-slate-800 hover:bg-slate-700 text-white' : 'bg-[#E7C878] hover:bg-[#F3C464] text-[#0B1220]'
-                          }`}
-                        >
-                          {busy ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : isPublic ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                          {isPublic ? 'Hide' : 'Publish'}
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            onClick={() => void toggleVisibility(listing)}
+                            disabled={busy || (!eligible && !isPublic)}
+                            className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-bold transition disabled:opacity-40 disabled:cursor-not-allowed ${
+                              isPublic ? 'bg-slate-800 hover:bg-slate-700 text-white' : 'bg-[#E7C878] hover:bg-[#F3C464] text-[#0B1220]'
+                            }`}
+                          >
+                            {busy ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : isPublic ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                            {isPublic ? 'Hide' : 'Publish'}
+                          </button>
+                          <button
+                            onClick={() => void handleDelete(listing)}
+                            disabled={busy}
+                            title="Move to trash"
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" /> Delete
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );

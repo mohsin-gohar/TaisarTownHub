@@ -370,4 +370,26 @@ class PropertyLifecycleTest extends EnterpriseTestCase
         $this->app['auth']->forgetGuards();
         $this->getJson("/api/properties/{$id}")->assertStatus(404);
     }
+
+    public function test_soft_deleted_listing_is_restored_as_private_draft(): void
+    {
+        [$agent, $agency] = $this->agencyUser($this->agentPermissions());
+        $headers = $this->authHeaders($this->tokenFor($agent));
+
+        $id = $this->postJson('/api/properties', $this->basePayload(['title' => 'Restorable Listing']), $headers)
+            ->assertStatus(201)
+            ->json('id');
+
+        $this->deleteJson("/api/properties/{$id}", [], $headers)->assertStatus(200);
+        $this->assertSoftDeleted('properties', ['id' => $id]);
+
+        $this->postJson("/api/properties/{$id}/restore", [], $headers)
+            ->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('property.approval_status', 'draft')
+            ->assertJsonPath('property.visibility', 'private');
+
+        $this->assertDatabaseHas('properties', ['id' => $id, 'deleted_at' => null, 'approval_status' => 'draft', 'visibility' => 'private']);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'property.restore', 'entity_id' => $id]);
+    }
 }

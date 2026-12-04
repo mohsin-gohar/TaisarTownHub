@@ -514,3 +514,21 @@ A non-automated backup/rollback/post-deploy plan is in `SECURITY_RELEASE_PLAN_CS
 - `MALWARE_SCAN_ENABLED=true`, `MALWARE_SCAN_FAIL_CLOSED=true`, `FILE_VAULT_ENCRYPTION=true`, `APP_DEBUG=false`, `MALWARE_SCANNER=clamav`, `AGENCY_DOCUMENTS_DISK` unset (`documents`), `APP_API_PREFIX` empty `''`, `QUEUE_CONNECTION=database`, `CACHE_STORE=database`, `SESSION_DRIVER=database` preserved. Never mark unscanned clean; no vault bypass; no public permanent R2 URLs.
 - No D1, no second app database, no move to a VPS, no replacement of Laravel/React/Sanctum. Hostinger + Laravel + MariaDB source of truth; private R2 bytes only; separate private ClamAV scanner only. No architecture change.
 - No purchase/upgrade; no payment gateway; `eventshub.site` untouched; no force-push; no discard of user work. Pushed `origin/repair/complete-audit-20261201`; no secrets. Isolated test accounts + harmless files used; all test rows/files removed; baseline counts restored and verified; no real customer record altered.
+
+---
+
+## Correction and current status (this session)
+
+Historical sections above are preserved but **not re-verified**. Current honest status in this working tree:
+
+- **Property persistence `FIXED`:** relational `properties` canonical; `business_records.properties` mirror; no local-only success; restore added; no production `APP_KEY`/`.env`/production data touched; no destructive SQL.
+- **Finance `PENDING OWNER DECISION`:** `business_records` workspace vs relational `transactions`/`transaction_payments`/`commissions` conflict not safely closed; data preserved.
+- **Payments `FIXED` default-off + `PENDING OWNER DECISION`:** `PAYMENTS_ENABLED=false`; server 503 gate; no live gateway.
+- **API `FIXED`:** production fallback same-origin `/api`; `https://taisartownhub.com/api`.
+- **Agency-first `FIXED`:** nav `Agencies` + `Listings`; `/properties` + `/agencies` preserved; `/projects` redirects; `/admin/properties`.
+- **Storage `BLOCKED`:** `AGENCY_DOCUMENTS_DISK=documents`; no R2/ClamAV proof; `MALWARE_SCAN_*`/`FILE_VAULT_ENCRYPTION` required.
+- **Production `NOT TESTED`/not authorized.**
+
+Local verification: backend **645 passed / 6833 assertions**; frontend `npm run verify` **PASS**; `git diff --check` **PASS**.
+
+See `AUDIT/FILE_BY_FILE_LEDGER.md`, `AUDIT/FINAL_FUNCTIONAL_GAP_REPORT.md`, `AUDIT/DATA_PERSISTENCE_SOURCE_OF_TRUTH.md`, `AUDIT/ENVIRONMENT_AND_DOCUMENTATION_RECONCILIATION.md`, `AUDIT/FINAL_ACCEPTANCE_MATRIX.md`.

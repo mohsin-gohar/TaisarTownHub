@@ -53,8 +53,8 @@ export const Navbar: React.FC = () => {
 
   const navItems = [
     { label: 'Home', path: '/' },
-    { label: 'Properties', path: '/properties' },
     { label: 'Agencies', path: '/agencies' },
+    { label: 'Listings', path: '/properties?purpose=sale' },
     { label: 'Services', path: '/services' },
     { label: 'About', path: '/about' },
     { label: 'Contact', path: '/contact' },
@@ -131,8 +131,8 @@ export const Navbar: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleNavClick('/properties')}
-                    aria-label="Search properties"
-                    title="Search properties"
+                    aria-label="Search agency listings"
+                    title="Search agency listings"
                     className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#E7C878]/40 text-[#E7C878] hover:bg-[#E7C878] hover:text-[#0B1220] transition-colors cursor-pointer"
                   >
                     <Search className="w-4 h-4" />

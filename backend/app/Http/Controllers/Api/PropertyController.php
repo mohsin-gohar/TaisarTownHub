@@ -545,6 +545,50 @@ class PropertyController extends Controller
         return response()->json(['message' => 'Property deleted successfully']);
     }
 
+    /**
+     * POST /api/properties/{id}/restore — restore a soft-deleted listing.
+     *
+     * Deletion is reversible by design (the ERP keeps an audit trail). The
+     * restored row is returned to `draft` visibility `private`; an approved
+     * listing that was deleted must pass moderation again before it can be
+     * published.
+     */
+    public function restore(Request $request, $id)
+    {
+        $this->requireAny($request, ['properties.delete', 'delete_properties']);
+
+        $property = Property::withTrashed()->findOrFail($id);
+        $agencyId = $this->agencyId($request);
+        $this->assertCanManage($request, $property, $agencyId);
+
+        if (!$property->trashed()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Listing is already active.',
+                'property' => $property,
+            ]);
+        }
+
+        $property->restore();
+        $property->deletedBy = null;
+        $property->approval_status = 'draft';
+        $property->visibility = 'private';
+        $property->save();
+
+        $this->mirrorToLegacyStore($property, 'update');
+        $this->writeAudit($request, 'property.restore', $property->id, "Property restored: {$property->title}", [
+            'agency_id' => $property->agency_id,
+            'entity_type' => 'property',
+            'entity_id' => $property->id,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Listing restored as a private draft.',
+            'property' => $property,
+        ]);
+    }
+
     /* ================================================================ */
     /* Approval workflow                                                 */
     /* ================================================================ */

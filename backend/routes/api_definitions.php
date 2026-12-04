@@ -105,8 +105,8 @@ Route::get('/shares/{token}/download', [DocumentController::class, 'sharedDownlo
 // Sanctum token. Authenticity is enforced inside the controller (Stripe
 // signature verification / Flutterwave verif-hash) and both are throttled.
 // Registering them inside the auth group made every real delivery a 401.
-Route::post('/payments/webhook/stripe', [PaymentController::class, 'stripeWebhook'])->middleware('throttle:60,1');
-Route::post('/payments/webhook/flutterwave', [PaymentController::class, 'flutterwaveWebhook'])->middleware('throttle:60,1');
+Route::post('/payments/webhook/stripe', [PaymentController::class, 'stripeWebhook'])->middleware(['throttle:60,1', 'payments.enabled']);
+Route::post('/payments/webhook/flutterwave', [PaymentController::class, 'flutterwaveWebhook'])->middleware(['throttle:60,1', 'payments.enabled']);
 
 // Clerk webhook: public, signature-verified by ClerkWebhookVerifier.
 // Idempotent on svix_id; duplicate deliveries return success without reprocessing.
@@ -172,6 +172,7 @@ Route::middleware([\App\Http\Middleware\AuthenticateClerkOrSanctum::class, \App\
     Route::post('properties/{id}/reject', [PropertyController::class, 'reject']);
     Route::post('properties/{id}/feature', [PropertyController::class, 'feature']);
     Route::post('properties/{id}/visibility', [PropertyController::class, 'setMarketplaceVisibility']);
+    Route::post('properties/{id}/restore', [PropertyController::class, 'restore']);
     Route::get('/moderation/queue', [PropertyController::class, 'moderationQueue']);
 
     /* ---------- Dealers (legacy CRUD, auth required) ---------- */
@@ -305,9 +306,9 @@ Route::middleware([\App\Http\Middleware\AuthenticateClerkOrSanctum::class, \App\
 
     /* ---------- Payments (Stripe / Flutterwave) ---------- */
     // Webhooks are registered in the public section above (gateways have no token).
-    Route::post('/payments/subscription/checkout', [PaymentController::class, 'subscriptionCheckout'])->middleware('throttle:10,1');
-    Route::get('/payments/flutterwave/verify/{tx_ref}', [PaymentController::class, 'flutterwaveVerify'])->middleware('throttle:30,1');
-    Route::post('/payments/invoices/stripe', [PaymentController::class, 'stripeIssueInvoice'])->middleware('throttle:10,1');
+    Route::post('/payments/subscription/checkout', [PaymentController::class, 'subscriptionCheckout'])->middleware(['throttle:10,1', 'payments.enabled']);
+    Route::get('/payments/flutterwave/verify/{tx_ref}', [PaymentController::class, 'flutterwaveVerify'])->middleware(['throttle:30,1', 'payments.enabled']);
+    Route::post('/payments/invoices/stripe', [PaymentController::class, 'stripeIssueInvoice'])->middleware(['throttle:10,1', 'payments.enabled']);
     Route::get('/payments/invoices/stripe/{invoice}', [PaymentController::class, 'stripeInvoiceStatus'])->middleware('throttle:30,1');
 
     /* ---------- Admin: dashboard analytics (auth required) ---------- */

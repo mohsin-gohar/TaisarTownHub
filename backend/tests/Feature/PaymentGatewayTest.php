@@ -17,6 +17,14 @@ use Illuminate\Support\Str;
  */
 class PaymentGatewayTest extends EnterpriseTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Payment gate is default-off; these tests exercise the gateway logic
+        // with payments explicitly enabled in isolation.
+        config(['payments.enabled' => true]);
+    }
+
     private function makePlan(array $attrs = []): SubscriptionPlan
     {
         return SubscriptionPlan::create(array_merge([
