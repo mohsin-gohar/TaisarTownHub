@@ -122,10 +122,12 @@ SMTP must be fixed first. After SMTP is active and queue cron runs:
 
 ## 9. Current blockers
 
+**Updated 2026-12-04 with real Hostinger production evidence.**
+
 | Blocker | Status |
 |---|---|
-| No Hostinger hPanel/SSH evidence in this session | Requires manual dashboard action |
-| No production schedule:run evidence | Requires manual dashboard action |
-| No production queue:work evidence | Requires manual dashboard action |
-| No harmless queued job execution evidence | Requires manual dashboard action |
-| SMTP not active; queued email delivery not verifiable end-to-end | Requires credentials; Requires manual dashboard action |
+| Hostinger hPanel/SSH evidence in this session | **Resolved** — hPanel Cron Jobs inspected; SSH evidence captured |
+| `schedule:run` evidence | **Resolved** — exactly one `* * * * * /usr/bin/php /home/u601308294/domains/taisartownhub.com/private_taisar_source/taisartownhub-backend/artisan schedule:run` cron added; `php artisan schedule:list` shows **6** tasks; `app:production-check` reports 6 registered; no duplicate per-command entries remain |
+| `queue:work` evidence | **Resolved** — exactly one `* * * * * /usr/bin/php /home/u601308294/domains/taisartownhub.com/private_taisar_source/taisartownhub-backend/artisan queue:work database --stop-when-empty --tries=3 --timeout=45 --max-time=50` cron; PHP 8.3.37 `/opt/alt/php83/usr/bin/php` used |
+| Harmless queued job execution evidence | **Resolved** — a harmless queued mail test drained `jobs` 1→0 in ~60s with `failed_jobs=0` and the inbox received it |
+| SMTP not active; queued email delivery not verifiable end-to-end | **Resolved** — `MAIL_MAILER=smtp`, Hostinger `smtp.hostinger.com:465`/`smtps`, `noreply@taisartownhub.com`; real inbox delivery verified, `failed_jobs=0` |

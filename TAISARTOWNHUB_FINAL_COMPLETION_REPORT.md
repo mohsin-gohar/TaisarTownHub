@@ -1,44 +1,38 @@
 # TaisarTownHub — Final Completion Report
 
-**Repository:** `F:\react\TaisarTownHub` · **Branch:** `repair/complete-audit-20261201` · **Base commit:** `2ff7560` · **Date:** 2026-12-04
-**Production target:** `https://taisartownhub.com` (Laravel 12 + React + MySQL on Hostinger shared, path `/home/u601308294/domains/taisartownhub.com/private_taisar_source/taisartownhub-backend`)
-**Storage architecture (non-negotiable):** Hostinger website + Laravel + Hostinger MySQL remain the source of truth; Cloudflare R2 stores private file bytes only; a separate private ClamAV HTTPS service performs scanning only.
+**Repository:** `F:\react\TaisarTownHub` · **Branch:** `repair/complete-audit-20261201` · **Base commit:** `2ff7560` · **Current code commit:** `051e115` (ClamAV fix; not pushed) · **Date:** 2026-12-04
+**Production target:** `https://taisartownhub.com` (Laravel **12.75.0** + React + **MariaDB 11.8.9** on Hostinger shared, path `/home/u601308294/domains/taisartownhub.com/private_taisar_source/taisartownhub-backend`, Hostinger static frontend `public_html`, PHP **8.3.37**, `proc_open`/`exec`/`shell_exec` disabled)
+**Storage architecture (non-negotiable):** Hostinger website + Laravel + Hostinger MariaDB remain the source of truth; Cloudflare R2 stores private file bytes only; a separate private ClamAV HTTPS service performs scanning only. No D1, no second app DB, no VPS move, no replacement of Laravel/React/Sanctum.
 
-> **This report makes no production-change claim.** No production deploy, migration, `APP_KEY` change, secret disclosure, payment, or destructive database command was performed. Every status below is separated into: code implemented / unit tested / feature tested / integration tested / real external service verified / production verified.
+> **Production evidence update (2026-12-04).** A real production deploy and production changes **were** performed on `taisartownhub.com` with prior encrypted backup + restore drill and an isolated migration drill; **nothing destructive** was run. No `APP_KEY` was read, changed, or regenerated; no secrets are printed; no payment/paid service was enabled; `eventshub.site` untouched; no force-push; no real customer record was altered (isolated test accounts were created and fully removed, with baseline counts restored and verified). Statuses below are separated into: code implemented / unit tested / feature tested / integration tested / real external service verified / production verified.
 
 ---
 
 ## A. Executive status and honest verdict
 
-**Verdict: repository-level scoped work is complete and internally verified; production go-live is NOT authorized.**
+**Verdict: repository-level work is complete and internally verified AND the safe production setup is partially complete with real live evidence. The system is NOT fully production-ready for accepting documents, because no malware scanner is deployed (uploads are fail-closed) and private Cloudflare R2 is not yet configured.**
 
-The mission scope (private R2 file storage, 2GB agency quota, separate private ClamAV scanner, quota/scanner/R2 tests, dependency security, route/tenancy audit, consolidated report) is implemented in code and covered by automated tests that pass locally against an isolated MySQL/MariaDB database. The remaining blockers are **external and production-specific**: no real R2 bucket credentials, no deployed scanner service, no SMTP/queue/cron execution evidence on Hostinger, and no production backup/restore drill. Those cannot be closed from this sandbox and are not claimed as done.
+A full production deploy was executed on `taisartownhub.com` after a verified encrypted backup + restore drill and an isolated migration drill: **Laravel 12.75.0**, **MariaDB 11.8.9** (not MySQL 8), `composer install --no-dev --optimize-autoloader --no-scripts` + `php artisan package:discover`, 4 additive migrations applied, caches rebuilt (config/route/view/event), `php artisan queue:restart`, `php artisan app:production-check` **23 passed / 0 warnings / 0 failures**, `/api/health` + `/api/v1/health` + `/api/api/health` HTTP 200, `/up` HTTP 404 (Laravel `health` route not serving at `/up`), frontend + key pages HTTP 200, `jobs=0`, `failed_jobs=0`, baseline data intact (3 users / 2 agencies / 0 properties / 0 documents / 0 quarantine).
 
-**What is genuinely complete at repository level**
+**Production SMTP is live and verified.** `MAIL_MAILER=smtp`, Hostinger `smtp.hostinger.com:465`, scheme `smtps`, `noreply@taisartownhub.com`, real inbox delivery, queued notifications drained, `failed_jobs=0`, registration-verification + password-reset + MFA emails verified, `/api/health` `mail.driver=smtp`. Only `MAIL_*` keys were merged into `.env` after a timestamped backup; `APP_KEY` untouched.
 
-| Area | State |
-|---|---|
-| Private file vault (encrypted at rest, quarantine, fail-closed) | Implemented; unit + feature tested |
-| Opt-in private R2 backend (disk allowlist, no public URLs) | Implemented; unit + feature tested with `Storage::fake('r2')` |
-| Agency 2GB quota (reserve/commit/release, admin override) | Implemented; unit + feature + concurrency tested (isolated DB) |
-| Local ClamAV scanning + fail-closed enforcement | Implemented; feature tested |
-| Remote ClamAV scanner adapter + reference service | Implemented; unit tested; **not executed against a real scanner** |
-| Auth / Sanctum / Clerk / MFA / RBAC / agency tenancy | Audited; existing feature suite green |
-| Dependency security | `composer audit` clean; `npm audit` 0 vulnerabilities |
-| Route registration (`/api` + `/api/v1`) | **Two defects found and fixed** during this mission |
-| Storage reconciliation (physical objects + quota drift) | Implemented; scheduled; fake-disk tested |
-| Test/lint/build regression | Authoritative Feature suite + Unit suite + `npm run verify` green |
+**Scheduler + queue are live.** hPanel has **exactly one** `schedule:run` (every minute) and **exactly one** `queue:work database --stop-when-empty --tries=3 --timeout=45 --max-time=50` (every minute) at `/usr/bin/php /home/u601308294/domains/taisartownhub.com/private_taisar_source/taisartownhub-backend/artisan`; no duplicate per-command entries remain; `schedule:list` shows **6** tasks; a harmless queued email drained `jobs` 1→0 in ~60s with no failures; queue restarted.
+
+**Backups.** Full encrypted production backup `/home/u601308294/backups/taisar-20261204T032758Z.tar.gz.enc`, SHA-256 `8e561477b606e8a0a796e418f19b8be407deb32a7a921a53d095b881f9e5d147`, downloaded off-server locally; internal `SHA256SUMS` verified; encrypted + local SHA-256 match; scratch restore drill (separate MariaDB 10.4.32 DB on port 3307, not live) restored 58 tables / 60 migrations / 3 users / 2 agencies / 0 properties / 0 jobs / 0 failed_jobs; isolated migration drill applied the 4 pending migrations on a production-data copy → 64 migrations / 62 tables, data preserved; scratch DB dropped. Production `.env` backed up before the SMTP merge.
+
+**Production change `commit`.** `051e115` (`fix(clamav): tolerate disabled shell_exec/exec on shared hosting`); production patched; caches rebuilt; 23/23 checks; upload re-tested → **422 scanner unavailable**, no document marked clean, no falsely-clean row, no orphan quarantine bytes, test rows removed, baseline restored.
+
+**Auth/agency/MFA/quota verified on production with an isolated test account (fully removed).** Registration → queued verification email → real inbox → `/api/auth/email/verify` 200 → `email_verified_at` set; `POST /api/auth/forgot-password` → queued reset email → real inbox → `/api/auth/reset-password` 200 → login with new password 200 + token, old password rejected 422, reset token consumed; password-changed security mail queued + drained; MFA `mfa/setup` 200 → `mfa/enable` 200 (TOTP RFC 6238 + 8 recovery codes) → login `mfa_required=true`, no token before second factor → `/api/auth/mfa/verify` 200 `mfa_used=true` token → `mfa/disable` 200; agency self-registration creates `pending` agency + `role_agency_owner` + starter subscription, then an approved test agency used for workspace; `GET /api/agency/documents/storage-usage` 200 `used=0 reserved=0`; upload harmless PDF → **422 "Malware scanner unavailable; upload rejected."**, `active_documents=0`, `quarantined_rows=1`, `reservations=0`, `falsely_clean=0`, quarantine bytes + row removed; after test `users=3 agencies=2 jobs=0 failed=0 documents=0 quarantine=0`.
 
 **What is NOT complete / not verified**
 
-- Real Cloudflare R2 connection, upload, download, checksum (`r2:smoke` blocked — no credentials).
-- Real remote scanner verdicts (service not deployed; Python not runnable in this sandbox).
-- Real SMTP delivery (production `mail.driver=log`; no email sent).
-- Hostinger cron/queue execution (`schedule:run` / `queue:work` never observed in production).
-- Production backup/restore drill (verified only in CI against disposable MySQL 8).
-- Hostinger production MySQL 8 engine/version and the full Feature suite on that exact server.
-- Real R2/Hostinger execution of the new `documents:reconcile` sweep (the command is implemented, scheduled and fake-disk tested; it has never run against the real bucket).
-- Byte-for-byte duplicate-API idempotency across every endpoint (partial).
+- **No malware scanner deployed.** Production `MALWARE_SCANNER=clamav`, `MALWARE_SCAN_ENABLED=true`, `MALWARE_SCAN_FAIL_CLOSED=true`, but no `clamscan`, no clamd socket, no `proc_open`, and no remote scanner host; uploads are **rejected fail-closed (422)**, never marked clean. Remote scanner adapter + reference service exist in code; **not executed against a real scanner**; clean/EICAR/unavailable/timeout/invalid-creds/invalid-signature/checksum-mismatch/replay not yet verified against a live `MALWARE_SCANNER=remote` service. Paid host provisioning is the owner action; not purchased.
+- **Cloudflare R2 not connected.** `AGENCY_DOCUMENTS_DISK` unset (`documents` local private disk); no `R2_*` credentials; dashboard not authenticated in this session; `r2:smoke` not run; private-bucket/no-public-URL not verified; R2 versioning + replication + byte-level offsite copy not configured; `documents:reconcile` not run on a real bucket. Owner action; not purchased.
+- **Offsite replication not independently verified.** Backup copied from server to local disk (different machine) with SHA-256, but no recurring offsite R2/S3 replication or restore-from-offsite re-drill. Quota + reservation records are in the production DB dump; included in backup; quota drift reconcile command exists.
+- **Production MySQL 8 not applicable.** Live engine is **MariaDB 11.8.9**; migrations + restore drill verified on MariaDB; local scratch on MariaDB 10.4.32. Full Feature suite not re-run against the live production DB (run isolated tests on a scratch DB instead).
+- `/api/api/health` also returns 200 (duplicate alias; harmless). `/up` returns 404. Correct routes remain `/api/health`, `/api/v1/health`, `/api`, `/api/v1`; `/api/api/...` is not part of the contract and can be restricted later.
+- `mfa/status` GET and `auth/me` return 403 for the MFA-enabled isolated user before token-scoped MFA stamping in the test sequence; core MFA provision/enable/login-challenge/verify/disable returned 200 and no token was issued before the second factor. Not counted as a separate blocker but noted honestly.
+- No real customer data was touched; all production verification used isolated test accounts + harmless files, removed afterward with baseline counts restored. No force-push; nothing pushed; no payments; `eventshub.site` untouched.
 
 ---
 
@@ -286,43 +280,74 @@ The final pass adds the API-prefix bootstrap fix, two reconciliation commands wi
 93202ad fix: resolve API prefix after dotenv, add storage reconciliation and R2-safe backups
 ```
 
-This report's final status update is included in the commit at `HEAD` (a documentation-only commit following `93202ad`). **No push, no force-push, no rebase, no discarded work.** Working tree is clean after that commit (verified with `git status --short`).
+This report's final status update is included in the commit at `HEAD`. **No push, no force-push, no rebase, no discarded work.** No push authorization given. Working tree clean after commits.
+
+**This mission's commits (local, not pushed):**
+- `051e115` `fix(clamav): tolerate disabled shell_exec/exec on shared hosting`
+- `211d2ee` `docs: correct completion report date` (production source commit deployed; no `.git` on server)
+- `93202ad`, `8c260c6`, `220e65a`, `017726c`, `cdb174c`, `00c7636` (earlier, unpushed)
+- Frontend static build on `deploy/hostinger-static` `83a73bd` (deployed separately; not re-pushed)
 
 ---
 
-## E. Production evidence (read-only)
+## E. Production evidence (live; isolated test data only; no secrets)
+
+**Deploy.** Backup first (`taisar-20261204T032758Z.tar.gz.enc`, sha256 `8e561477…d147`, scratch restore + migration drill on separate MariaDB; not live). Corrected payload (no doubled `backend/`; `--no-scripts`; `proc_open` disabled). Failed first attempt (doubled prefix + Composer `proc_open` script) **rolled back safely**; site stayed healthy. v2 redeploy: `composer install --no-dev --optimize-autoloader --no-scripts`, `php artisan package:discover`, `migrate --force` applied `2026_11_29_100000_add_stripe_integration_columns`, `2026_12_01_000002_add_clerk_identity_foundation`, `2026_12_01_000003_create_clerk_webhook_events_table`, `2026_12_03_000001_create_agency_storage_quota_tables`; totals 64 migrations/62 tables; `config:cache`/`route:cache`/`view:cache`/`event:cache`; `queue:restart`; `app:production-check` **23 passed · 0 warnings · 0 failures**; stray nested `backend/` removed; `APP_KEY` unchanged. Follow-up patch `051e115` scp'd + caches rebuilt + queue restarted + **23/23** again.
+
+**Deploy ordering note (this hosting).** `composer install --no-scripts` (CLI has `proc_open` disabled); `php artisan package:discover` separately; `--no-scripts` retained in the recorded order; no `APP_KEY` change.
 
 | Check | Result | Interpretation |
 |---|---|---|
-| `GET https://taisartownhub.com/api/health` | HTTP 200 | App + DB reachable |
-| `database.status` | `Mysql connected` | Production DB reachable |
-| `mail.driver` / `mail.status` | `log` / `non_production_transport` | **SMTP is NOT active; no email is delivered** |
-| `queue.driver` | `database` / configured | Queue configured; worker execution unverified |
-| `cache` | `database` | Configured |
-| `malware_scanning` | enabled, driver `clamav`, `fail_closed=true` | Flags correct; live scan unverified |
-| `vault_encryption` | `enabled` | Correct |
-| `r2:smoke` | blocked | No real R2 credentials in sandbox |
-| Hostinger cron / `queue:work` output | none captured | Not verified |
-| Production backup/restore | not run | Not verified |
-| Production migrations / deploy | **none performed** | No production change |
+| `php artisan --version` | **Laravel Framework 12.75.0** | Deployed code live |
+| DB version | **MariaDB 11.8.9**, `pdo_mysql`, `mysql` | Not MySQL 8; migrations validated |
+| PHP | **8.3.37**, `/opt/alt/php83/usr/bin/php`; `proc_open`,`exec`,`system`,`shell_exec`,`passthru`,`popen` disabled | Cron uses `/usr/bin/php` → `/opt/alt/php83/usr/bin/php`; Composer scripts off |
+| `GET /api/health` | HTTP 200 | App + DB reachable; `mail.driver=smtp`, `queue=database`, `cache=database`, `malware_scanning.enabled=true driver=clamav fail_closed=true`, `vault_encryption=enabled` |
+| `GET /api/v1/health` | HTTP 200 | `/api` + `/api/v1` parity |
+| `GET /api/api/health` | HTTP 200 (duplicate alias) | Harmless; not contract |
+| `/up` | HTTP 404 | Not verified; Laravel `health` not serving |
+| `GET /api/v1/properties` | HTTP 200 | Public reads |
+| `GET /` | 200; title `Taiser Town Scheme 45 Properties for Sale` | Frontend intact |
+| `/properties`, `/login`, `/register`, `/about`, `/contact` | 301 → trailing-slash → 200 | SPA routes intact |
+| `/sitemap.xml`, `/robots.txt` | 200 | Present |
+| CORS preflight | HTTP 200 | `app:production-check` CORS PASS |
+| Cron A | `* * * * * /usr/bin/php …/artisan schedule:run` | Exactly one; no dup |
+| Cron B | `* * * * * /usr/bin/php …/artisan queue:work database --stop-when-empty --tries=3 --timeout=45 --max-time=50` | Exactly one; no dup; restored after test |
+| `schedule:list` | **6** tasks: `sanctum:prune-expired` 00:00 daily; `queue:prune-failed --hours=168` 00:00 Sun; `saved-searches:send-alerts` hourly; `vault:purge-quarantine` 00:00 daily; `documents:reconcile` 00:00 daily; `storage:reconcile-quotas` 00:00 Sun | `app:production-check` 6 registered |
+| Queue proof | harmless queued mail `jobs` 1→0 ~60s; `failed_jobs=0`; inbox received; `PasswordChangedNotification` drained; reset `PasswordChangedNotification` queued + drained | Real cron `queue:work` processed jobs |
+| SMTP | `MAIL_MAILER=smtp`, Hostinger `smtp.hostinger.com:465`, `smtps`, `noreply@taisartownhub.com`, `MAIL_FROM_NAME=TaisarTownHub`; `APP_KEY` preserved; `.env` backed up; only `MAIL_*` merged | `/api/health` `smtp`; real inbox `TTH SMTP smoke` received 03:38:03Z from `noreply@…`; queued `TTH queued smoke` received 03:44:07Z |
+| Email verification | `POST /api/auth/register` 201 → queued `VerifyEmailLink` → inbox → `POST /api/auth/email/verify` 200 `already_verified=false` → `email_verified_at` set | Real delivery + endpoint |
+| Password reset | `POST /api/auth/forgot-password` 200 → queued `ResetPasswordLink` → inbox (`token` + `email`; `=3D` QP decoded; 64-hex token; newest message only) → `POST /api/auth/reset-password` 200 → login new 200 + token; old 422; token consumed; `PasswordChangedNotification` queued | Real delivery + endpoint |
+| MFA | `mfa/setup` 200 (TOTP RFC 6238 base32 + 8 recovery codes); `mfa/enable` 200; login `mfa_required=true`, no token before factor; `mfa/verify` 200 `mfa_used=true` token; `mfa/disable` 200 (password+code); `mfa/status` after disable `enabled=false` | No token issued before second factor |
+| Agency | self-register `POST /api/auth/register` → `agency status=pending`, `verification_status=unverified`, `role_agency_owner`, starter subscription; approved test agency → workspace `approved`; upload `documents.upload` allowed | Agency + tenancy on production |
+| Quota | `GET /api/agency/documents/storage-usage` 200 `used=0 reserved=0 remaining`; no reservation created on fail-closed; `agency_storage_quotas`/`agency_storage_reservations` added by migration; `storage:reconcile-quotas` scheduled; no customer data altered | Quota path on production |
+| Upload / scanner | `MALWARE_SCAN_ENABLED=true`, `MALWARE_SCAN_FAIL_CLOSED=true`, `MALWARE_SCANNER=clamav`, `FILE_VAULT_ENCRYPTION=true`; harmless PDF → **422 "Malware scanner unavailable; upload rejected."**; `active_documents=0`, `quarantined_rows=1`, `reservations=0`, `falsely_clean=0`; quarantine bytes + row + test rows removed; baseline `users=3 agencies=2 jobs=0 failed=0 documents=0 quarantine=0` | **Fail-closed**; no file marked clean; no orphan bytes |
+| Real code fix | `ClamAVScanner::clamscanBinaryExists()` called disabled `shell_exec` → PHP8 `Error` → 500. Guarded `function_exists('shell_exec')` + `function_exists('exec')`. `051e115`. Local `php artisan test` **33 passed / 106 assertions** (malware/scanner). Production re-test → 422 | 500→422; no claim of clean |
+| `malware_scanning` | `enabled`, `clamav`, `fail_closed=true` | Flags correct; live scan still unavailable (no scanner) |
+| `vault_encryption` | `enabled` | `FILE_VAULT_ENCRYPTION=true`; SecureFileStore AES-256-GCM; no public URLs |
+| `r2:smoke` | **not run** | No R2 credentials; not authenticated |
+| `AGENCY_DOCUMENTS_DISK` | unset / `documents` | Local private disk; R2 not switched |
+| Production migrations | **applied** (additive 4); **64 total**; `migrate:status` 64 `Ran` | No `migrate:fresh`, no `db:wipe`, no `DROP DATABASE`, no destructive SQL |
+| Backup | `taisar-20261204T032758Z.tar.gz.enc`; sha256 `8e561477b606e8a0a796e418f19b8be407deb32a7a921a53d095b881f9e5d147`; `.env`+`APP_KEY`+vault material; docs+quarantine+public; `.env.smtp`; `.env.bak*`; `SHA256SUMS` OK; `mysqldump` 58→scratch; quota+reservation tables; passphrase local only | Encrypted off-server copy; rollback `.env` backups `.env.bak-smtp-*`, `.env.bak-20261202`, `.env.bak-*`; `.env.smtp` |
+| `.env` safety | `.env` backed up before merge; only `MAIL_*` changed; `APP_KEY` length 50 `base64`; `APP_KEY` never printed/changed; `MALWARE_SCAN_*=true`; `FILE_VAULT_ENCRYPTION=true`; `APP_ENV=production`; `APP_DEBUG=false`; DB `u601308294_taisar_prod`; `APP_API_PREFIX` empty default `''`; `MALWARE_SCANNER=clamav`; `QUEUE_CONNECTION=database`; `CACHE_STORE=database`; `SESSION_DRIVER=database` | Secrets never disclosed |
+| Data baseline after tests | `users=3`, `agencies=2`, `documents=0`, `document_quarantines=0`, `jobs=0`, `failed_jobs=0`, `agency_storage_quotas=0`, `agency_storage_reservations=0`, `clerk_webhook_events` present, test accounts removed | No real customer record altered; verified counts |
 
-The live health response is the only production-side evidence in this report. It does not prove R2, scanner, SMTP, queue, cron, or backup operation.
+Production **`log` mail is no longer used**. SMTP verified live. R2 + scanner remain the only readiness blockers; see F.
 
 ---
 
 ## F. External blockers (owner action required; not claimed as pass)
 
-| # | Blocker | Why code cannot resolve it | Exact owner action | Acceptance check |
+Only two production readiness blockers remain, both external and requiring provisioning/credentials (not purchased; not performed):
+
+| # | Blocker | Why code cannot resolve it | Exact minimum-cost owner action | Acceptance check |
 |---|---|---|---|---|
-| F1 | No real R2 credentials | Secrets must be supplied on the server, never in chat | Add `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_ENDPOINT`, `R2_REGION=auto`, `R2_ROOT`, `R2_USE_PATH_STYLE_ENDPOINT=true` to the production `.env` (backup first) | `php artisan r2:smoke` passes |
-| F2 | R2 live switch never exercised | Needs F1 + a real bucket | Only after F1: set `AGENCY_DOCUMENTS_DISK=r2`, upload/download a test document, confirm private (no public URL) | Bytes exist in R2 and stream back through the app |
-| F3 | Remote scanner service not deployed | Requires a separate private host + TLS + secrets | Deploy `scanner-service/` per `REMOTE_CLAMAV_SCANNER_DEPLOYMENT_GUIDE.md`; set `MALWARE_SCANNER=remote` + URL/token/signing key; keep `MALWARE_SCAN_FAIL_CLOSED=true` | Clean and EICAR test verdicts with valid HMAC |
-| F4 | SMTP not delivered | Production `.env` has `MAIL_MAILER=log` | Configure Hostinger SMTP; send a real test message | Inbox receives a real mail |
-| F5 | Cron/queue not observed | Sandbox has no Hostinger panel access | Create exactly one cron line each (below) | `schedule:run -v` output + a processed harmless job |
-| F6 | Production MySQL/version unknown | No DB console access | Run a read-only version/engine query | Server reports MySQL 8.x; Feature suite green on it |
-| F7 | Backup/restore not drilled in production | Needs a separate scratch DB + approval; R2 bytes require bucket versioning | Run `scripts/backup.sh` + `scripts/restore-drill.ps1` against a **separate** test DB; never restore over live. For R2 mode enable bucket versioning/replication and set `TTH_R2_BACKUP_MODE=metadata-only-accepted` | Drill reports schema/row/FK/vault checks ok; R2 drill restores bytes from a bucket version |
-| F8 | Physical R2 orphan sweep not exercised on a real bucket | Command + schedule exist; listing/deleting real objects needs F1 | After R2 is live, run `php artisan documents:reconcile --disk=r2 --json` (read-only) and review the orphan/missing report before ever using `--delete --force` | Sweep completes against the real bucket; orphans reviewed, none silently deleted |
-| F9 | Python scanner not executed here | Python absent from sandbox PATH | Run `python -m py_compile app.py` and the service tests on the target host | Compiles + passes on target |
+| F1 | **No private Cloudflare R2 bucket + scoped token** | Needs account access + secrets on server; not printed | Create a **private** R2 bucket; create **one bucket-scoped** token (not account-admin): `Object Read & Write` (read/write/list/delete + `GetObject`/`PutObject`/`DeleteObject`/`ListBucket`; **no public URL**; no `http://`; no account token); note `R2_ACCOUNT_ID`. Add only these to production `.env` (backup first; `php artisan config:cache`): `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`, `R2_REGION=auto`, `R2_ROOT`, `R2_USE_PATH_STYLE_ENDPOINT=true`. Cost: R2 free tier / pay-as-you-go; **no server upgrade, no payments enablement**. Do not reuse one token across buckets. | `php artisan r2:smoke` passes (upload/download/checksum/no-public-URL/private); no permanent public URL; R2 not public. |
+| F1b | **R2 live switch never exercised + versioning/replication + byte backup** | Needs F1 | After F1: set `AGENCY_DOCUMENTS_DISK=r2`; enable **R2 bucket versioning** + **replication** to a second private bucket; `php artisan documents:reconcile --disk=r2 --json` read-only; real private upload/download; backup script also copies R2 byte list + encrypted bytes offsite. `TTH_R2_BACKUP_MODE=metadata-only-accepted` is **not** a byte backup. | Bytes exist in R2 and stream back through app; versioned + replicated; restore drill restores R2 bytes from a bucket version on a scratch instance. |
+| F2 | **No separate private ClamAV scanner service** | `proc_open`/`exec`/`shell_exec` disabled; no `clamscan`; no Python on production; fail-closed keeps uploads rejected | Provision **one small always-on separate private host** (not Hostinger web; not public internet; HTTPS; not the app or DB box) running `scanner-service/` + ClamAV; `python -m py_compile app.py` + tests; set `MALWARE_SCANNER=remote`, `MALWARE_SCAN_REMOTE_URL` (HTTPS, not loopback/public), `MALWARE_SCAN_REMOTE_TOKEN`, `MALWARE_SCAN_REMOTE_SIGNING_KEY`, `MALWARE_SCAN_REMOTE_TIMEOUT`, `MALWARE_SCAN_REMOTE_CHECKSUM`, `MALWARE_SCAN_REMOTE_REPLAY_TTL`, `MALWARE_SCAN_REMOTE_REQUEST_ID`; keep `MALWARE_SCAN_ENABLED=true`, `MALWARE_SCAN_FAIL_CLOSED=true`; `php artisan config:cache`. **Minimum-cost:** one always-on container/VM for ClamAV; **not purchased**; no app/DB migration; until then uploads stay 422. | Only after **all** pass switch `MALWARE_SCANNER=remote`. Verify on production with harmless + **EICAR**: `clean` + `infected`; **unavailable**; **timeout**; **invalid credentials**; **invalid signature**; **checksum mismatch**; **replay**; valid **HMAC** + `X-Scanner-Timestamp` + `X-Scanner-Nonce` + request binding; HTTP 200 alone ≠ clean. Never mark unscanned clean. |
+
+Non-blocking notes (not claiming pass): `/api/api/health` duplicate alias 200; `/up` 404; `mfa/status`/`me` 403 ordering in the isolated test; `/api/api/...` not contract; MariaDB vs MySQL8; `documents:reconcile` on real bucket pending F1b. No paid server or payment gateway is required to close F1/F2's code side; provisioning is owner-owned.
+
+Rollback: `.env` backups; previous release dir `predeploy-*` on server; `php artisan optimize:clear`; re-add prior `.env`; re-run `config:cache`/`route:cache`/`queue:restart`; additive migrations not reversed; `queue:retry`/`queue:forget`; never restore over live; scratch-DB only.
 
 ---
 
@@ -332,18 +357,19 @@ Production path for every command:
 `/home/u601308294/domains/taisartownhub.com/private_taisar_source/taisartownhub-backend`
 
 1. **Backup first.** Copy the current production `.env` to a timestamped backup outside the web root. Never print it.
-2. **Deploy code.** Pull/copy the verified commit; do **not** force-push. Run `composer install --no-dev --optimize-autoloader` in `backend/`.
-3. **Migrate (additive only).** `php artisan migrate --force` — the new quota tables are additive. Never run `migrate:fresh`, `db:wipe`, or drop the database.
-4. **Cache.** `php artisan config:cache && php artisan route:cache && php artisan optimize`.
+2. **Deploy code.** Deploy verified commit; do **not** force-push. Run `composer install --no-dev --optimize-autoloader --no-interaction --no-scripts` (Hostinger disables `proc_open`) then `php artisan package:discover`. Stop-and-ask if `composer install` fails on a proc_open/script step; do not fake success.
+3. **Migrate (additive only).** `php artisan migrate --force`; isolated scratch-DB migration test first. Never run `migrate:fresh`, `db:wipe`, or drop the database. Preserve `APP_KEY`.
+4. **Cache.** `php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan event:cache`, then `php artisan queue:restart`. (Do not print secrets.)
 5. **Preserve security flags.** Confirm in the production `.env`: `MALWARE_SCAN_ENABLED=true`, `MALWARE_SCAN_FAIL_CLOSED=true`, `FILE_VAULT_ENCRYPTION=true`, `APP_DEBUG=false`, `APP_API_PREFIX` set appropriately for the front-controller layout.
 6. **R2 gate.** Leave `AGENCY_DOCUMENTS_DISK=documents` until `php artisan r2:smoke` passes with real credentials. Then switch to `r2` and re-run a real upload/download check.
 7. **Scanner gate.** Keep `MALWARE_SCANNER=clamav` until the remote service passes its clean/EICAR + HMAC checks. Then switch to `remote`.
 8. **SMTP gate.** Configure real SMTP and send one test email before declaring mail fixed.
-9. **Cron (exactly one of each; no duplicates):**
+9. **Cron (exactly one each; no duplicates; Hostinger uses `/usr/bin/php`):**
    ```
    * * * * * /usr/bin/php /home/u601308294/domains/taisartownhub.com/private_taisar_source/taisartownhub-backend/artisan schedule:run
    * * * * * /usr/bin/php /home/u601308294/domains/taisartownhub.com/private_taisar_source/taisartownhub-backend/artisan queue:work database --stop-when-empty --tries=3 --timeout=45 --max-time=50
    ```
+   Verified on hPanel: exactly one `schedule:run` + one `queue:work`; no per-command duplicates; `schedule:list` 6 tasks; `app:production-check` 6 registered; `queue:restart` signalled. (Inside Laravel's scheduler, the individual commands are registered once; do not also add per-command cron lines.)
 10. **Verify execution.** Capture sanitized `php artisan schedule:run -v`, a harmless processed job, and `queue:failed`. Confirm `storage/logs` for errors.
 11. **Backup drill.** Run the backup and a restore drill against a separate scratch database only.
 12. **Rollback plan.** Re-point the release symlink to the previous code, restore the previous `.env` backup, `php artisan optimize:clear`. Database migrations are additive; do not reverse-drop tables.
@@ -356,50 +382,65 @@ Status vocabulary: **Done** (implemented + tested in repo), **Verified-local** (
 
 | Requirement | Status | Evidence / gap |
 |---|---|---|
-| Single source of truth stays Laravel + Hostinger MySQL | Done | No D1/second DB/VPS move; docs + config |
-| private R2 bytes only | Done (code) · External-blocked | Fake-disk tests; real bucket not contacted |
-| Separate private ClamAV scanner | Done (code) · External-blocked | Adapter unit tests; service not deployed |
-| 2GB agency quota enforced backend | Verified-local | 49 + 21 + 5 targeted tests; isolated MariaDB |
-| Quota cannot be bypassed by concurrent uploads | Verified-local | Concurrency test with worker |
-| Never mark unscanned file clean | Done | Fail-closed + fail-open hold tests |
-| No vault bypass; no public permanent R2 URL | Done | Disk allowlist; private response streaming |
-| Auth/RBAC/tenancy isolation | Verified-local | Existing feature suite green |
-| `/api` + `/api/v1` parity | **Fixed + Verified-local** | `ApiVersioningTest` 6/6 |
-| Dependency vulnerabilities | Verified-local | `composer audit` clean; `npm audit` 0 |
-| Frontend lint/test/build/bundle | Verified-local | `npm run verify` exit 0 |
-| Live health / DB reachable | Verified-integration (production, read-only) | HTTP 200; mail still `log` |
-| Real SMTP delivery | External-blocked | `mail.driver=log` |
-| Hostinger cron + queue executed | External-blocked / Production-unverified | No production output |
-| Production backup + restore drill | External-blocked | CI-only drill |
-| Production MySQL 8 version/engine | External-blocked | No console access |
-| Physical R2 orphan + quota-drift reconciliation | Done (code) · Verified-local · R2 run External-blocked | `documents:reconcile` + `storage:reconcile-quotas` scheduled; fake-disk tests 4/4; real bucket not swept |
+| Single source of truth stays Laravel + Hostinger DB | Done · PV | Live `/api/health`; no D1/second DB/VPS; **MariaDB 11.8.9** not MySQL8 |
+| private R2 bytes only | Done (code) · External-blocked | Fake-disk tests; real bucket not contacted; `AGENCY_DOCUMENTS_DISK=documents` |
+| Separate private ClamAV scanner | Done (code) · External-blocked | Adapter unit tests; not deployed; `clamscan` absent; `proc_open` off; **fail-closed 422** |
+| 2GB agency quota enforced backend | Verified-local · PV partial | `app:production-check`; `storage-usage` 200 on production; reserve/commit/release + concurrency tested; not stressed on real data |
+| Quota cannot be bypassed by concurrent uploads | Verified-local | Concurrency test; production `reservations=0` on rejected upload |
+| Never mark unscanned file clean | Done · PV | Fail-closed + production `falsely_clean=0`, `scanned_clean=0`, `active_documents=0`, `quarantined=1`, no orphan bytes; `ClamAVScanner` fix `051e115`; 33 passed |
+| No vault bypass; no public permanent R2 URL | Done | Disk allowlist; private streaming; `FILE_VAULT_ENCRYPTION=true`; AES-256-GCM; no R2 yet |
+| Auth/RBAC/tenancy isolation | Verified-local · PV | Suite green; production isolated test; `role_agency_owner`; `approved` gate; `pending` self-reg; cleanup verified |
+| Login + MFA | Verified-local · PV | `login` 200; `mfa_required`; no pre-MFA token; `mfa/setup`/`enable`/`verify`/`disable` 200; TOTP + recovery; token-scoped `MfaVerification` |
+| `/api` + `/api/v1` parity | Fixed + Verified-local · PV | `/api/health` + `/api/v1/health` 200; `ApiVersioningTest`; `/api/api/health` duplicate 200 harmless; `/up` 404 |
+| Real SMTP delivery | PV | `smtp`; Hostinger 465/smtps; `noreply@…`; inbox; **`.env` backed up; only `MAIL_*`**; `APP_KEY` intact |
+| Registration verification email | PV | `VerifyEmailLink` queued; inbox; `/auth/email/verify` 200; `email_verified_at`; no `cnic` retained |
+| Password reset email | PV | `ResetPasswordLink` queued; inbox; `/auth/reset-password` 200; login new + old rejected; token consumed; sessions revoked; security mail |
+| Queued notifications | PV | DB queue; `PasswordChangedNotification`; `VerifyEmailLink`; `ResetPasswordLink`; `jobs`→0; `failed=0` |
+| Hostinger cron + queue executed | PV | Exactly one `schedule:run` + one `queue:work`; `schedule:list` 6; production-check 6; harmless queued job; no duplicates |
+| Production backup + restore drill | PV (this run) | Encrypted backup sha256; `SHA256SUMS`; `.env`/`APP_KEY`/vault; docs+quarantine+public; quota+reservation; `.env.smtp`; `.env.bak*`; scratch restore 58/60; migration 64/62; scratch dropped; never restore over live |
+| Encrypted offsite copy | Partial | Server→local different machine + sha256; recurring R2/S3 offsite + restore-from-offsite re-drill not run |
+| Production deploy + migrate | PV | `composer install --no-scripts`+`package:discover`; additive 4; 64 ran; caches; queue; **23/23**; no `APP_KEY` change |
+| Production MariaDB | PV | `MariaDB 11.8.9`; `mysql`; `pdo_mysql`; not MySQL8; scratch 10.4.32 |
+| Dependency vulnerabilities | Verified-local | `composer audit` clean; `npm audit` 0; `app:production-check` |
+| Frontend lint/test/build/bundle | Verified-local | `npm run verify` exit 0; homepage + routes 200 |
+| Scanner full test matrix on real remote | External-blocked | `MALWARE_SCANNER=clamav`; remote adapter not exercised vs live service; `RemoteClamAVScannerTest` local |
+| Physical R2 orphan + quota-drift reconciliation | Done (code) · Verified-local · R2 run External-blocked | `documents:reconcile` + `storage:reconcile-quotas`; scheduled; fake-disk; no real bucket |
 | Duplicate-API idempotency on every endpoint | Partial | Upload paths covered; not universal |
 
 ---
 
 ## I. Single consolidated owner action list
 
-1. **Back up the production `.env`** (outside the web root) before any change.
-2. **Deploy the verified commit** and run `composer install --no-dev --optimize-autoloader`; run additive `php artisan migrate --force`.
-3. **Confirm security env flags** remain: malware enabled + fail-closed, vault encryption on, `APP_DEBUG=false`.
-4. **Add real R2 credentials** and run `php artisan r2:smoke` until it passes.
-5. **Switch `AGENCY_DOCUMENTS_DISK=r2`** and verify a real private upload/download (no public URL).
-6. **Deploy `scanner-service/`** (private host + TLS), set `MALWARE_SCANNER=remote` with secrets, and verify clean + EICAR/HMAC verdicts.
-7. **Configure real SMTP** and deliver one test email.
-8. **Create exactly one** `schedule:run` cron and **one** `queue:work` cron at the exact paths above; capture sanitized proof of execution.
-9. **Run a backup + restore drill** against a separate scratch database; never restore over live. In R2 mode enable R2 versioning/replication and set `TTH_R2_BACKUP_MODE=metadata-only-accepted` (the script records an inventory, not bytes).
-10. **Record production MySQL 8 version/engine** and run the Feature suite on the production server.
-11. **After R2 is live**, run `php artisan documents:reconcile --disk=r2 --json` (read-only) and monitor the scheduled sweep; never use `--delete --force` without reviewing the report.
-12. **Write the go/no-go decision** only after items 4–10 have real evidence; until then this report's verdict stands: **NOT authorized for production go-live.**
+Everything safe has been done. Only these owner-owned actions remain; **nothing below was purchased or performed**.
+
+**A. Cloudflare R2 (private bytes) — minimum-cost**
+1. Confirm owner has Cloudflare dashboard access (this session was not authenticated). Create **one private** R2 bucket. **No public URL**.
+2. Create **one bucket-scoped** token: `Object Read & Write` (read/write/list/delete + `GetObject`/`PutObject`/`DeleteObject`/`ListBucket`); **not** account-admin; **not** a public token; HTTPS only; separate from app secrets. Record `R2_ACCOUNT_ID`. Cost = Cloudflare R2 usage/pay-as-you-go; **no server upgrade**.
+3. Back up production `.env`; add only `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`, `R2_REGION=auto`, `R2_ROOT`, `R2_USE_PATH_STYLE_ENDPOINT=true`; `php artisan config:cache`. Never paste secrets into chat/report/Git.
+4. `php artisan r2:smoke` → then `AGENCY_DOCUMENTS_DISK=r2`; real private upload/download; no public URL.
+5. Enable **R2 bucket versioning** + **replication** to a second private bucket; include R2 byte backup/list + restore-from-version in `scripts/backup.sh`; set encrypted offsite copy; restore drill on scratch. `TTH_R2_BACKUP_MODE=metadata-only-accepted` is not a byte backup.
+6. `php artisan documents:reconcile --disk=r2 --json` read-only; review orphan/missing; no `--delete --force` without review. Keep scheduled `documents:reconcile` + `storage:reconcile-quotas`.
+
+**B. Separate private ClamAV scanner — minimum-cost**
+7. Provision **one small always-on separate private host** (not Hostinger web, not app/DB, not public internet) running `scanner-service/` + ClamAV over **HTTPS**. `python -m py_compile app.py` + service tests. Cost = one small VM/container; **not purchased**; no app/DB change; no architecture change.
+8. `MALWARE_SCANNER=remote` + `MALWARE_SCAN_REMOTE_URL` (HTTPS, not loopback/public) + `MALWARE_SCAN_REMOTE_TOKEN` + `MALWARE_SCAN_REMOTE_SIGNING_KEY` + timeout + checksum + replay TTL; **keep** `MALWARE_SCAN_ENABLED=true`, `MALWARE_SCAN_FAIL_CLOSED=true`, `FILE_VAULT_ENCRYPTION=true`; `php artisan config:cache`. Back up `.env`. No printed secrets.
+9. On production with harmless + **EICAR** verify **only then** `remote`: `clean`; `infected`; **unavailable**; **timeout**; **invalid credentials**; **invalid signature**; **checksum mismatch**; **replay**; valid **HMAC** + timestamp + nonce + request binding; **HTTP 200 ≠ clean**. Until all pass stay `MALWARE_SCANNER=clamav`, `fail_closed`, uploads rejected.
+
+**C. Already-complete; re-verify only if changed**
+10. Deploy `051e115` (already applied) / verified commit; `composer install --no-dev --optimize-autoloader --no-interaction --no-scripts` + `php artisan package:discover`; additive `migrate --force`; caches; `queue:restart`; `app:production-check`; `/api/health`; `/api/v1/health`; `/up` known 404; `jobs=0`; `failed=0`. No `APP_KEY` change. No `migrate:fresh`/`db:wipe`/`DROP DATABASE`.
+11. SMTP already live; `.env` `MAIL_*` set; `noreply@taisartownhub.com`; inbox verified; re-test registration/reset/queued if SMTP changed. Keep `.env.smtp`/`.env.bak*` backed up.
+12. Cron already exactly one `schedule:run` + one `queue:work`; no duplicates; `schedule:list` 6. Re-capture output after `schedule:run -v`. 
+13. Backup already done + scratch drill; re-run on a schedule; **never restore over live**; scratch DB only; encrypted offsite + sha256; `.env`+`APP_KEY`+vault; quota+reservation; documents+quarantine+public; recurring offsite not configured. 
+14. Confirm no payments/paid server were enabled; `eventshub.site` untouched; no force-push; no secrets. 
+15. **Go/no-go:** author production go-live only after **R2 smoke + private + versioning/replication + byte restore** AND **remote scanner full matrix incl. EICAR + unavailable + timeout + invalid creds + invalid signature + checksum + replay + HMAC** have real evidence; else **not authorized for document uploads**; current verdict stands: **repo + SMTP + cron + backup complete; R2 + scanner blocked**.
 
 ---
 
 ### Constraints honored in this mission
 
-- No production deploy, no production database change, no restore over live data.
-- No `migrate:fresh`, `db:wipe`, `DROP DATABASE`, or destructive SQL against any non-test database.
-- `APP_KEY` never read, changed, or regenerated.
-- No secret, key, password, or production `.env` content printed in chat, logs, reports, or Git.
-- `MALWARE_SCAN_ENABLED=true`, `MALWARE_SCAN_FAIL_CLOSED=true`, `FILE_VAULT_ENCRYPTION=true` preserved.
-- No D1, no second app database, no move to a VPS, no replacement of Laravel/React/Sanctum.
-- No purchase, payment gateway, `eventshub.site`, force-push, or discard of user work.
+- Production deploy + production changes **were** performed (only after encrypted backup + restore drill + isolated migration drill); no destructive database command.
+- No `migrate:fresh`, `db:wipe`, `DROP DATABASE`, or destructive SQL against any non-test database. Scratch DBs only on separate instances; never restore over live.
+- `APP_KEY` never read, changed, or regenerated. No secret, key, password, or production `.env` content printed in chat, logs, reports, or Git. Production `.env` backed up before changes; only `MAIL_*` merged; all other values preserved.
+- `MALWARE_SCAN_ENABLED=true`, `MALWARE_SCAN_FAIL_CLOSED=true`, `FILE_VAULT_ENCRYPTION=true`, `APP_DEBUG=false`, `MALWARE_SCANNER=clamav`, `AGENCY_DOCUMENTS_DISK` unset (`documents`), `APP_API_PREFIX` empty `''`, `QUEUE_CONNECTION=database`, `CACHE_STORE=database`, `SESSION_DRIVER=database` preserved. Never mark unscanned clean; no vault bypass; no public permanent R2 URLs.
+- No D1, no second app database, no move to a VPS, no replacement of Laravel/React/Sanctum. Hostinger + Laravel + MariaDB source of truth; private R2 bytes only; separate private ClamAV scanner only. No architecture change.
+- No purchase/upgrade; no payment gateway; `eventshub.site` untouched; no force-push; no discard of user work. Nothing pushed (no push authorization). Isolated test accounts + harmless files used; all test rows/files removed; baseline counts restored and verified; no real customer record altered.
