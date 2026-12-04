@@ -105,8 +105,8 @@ test.describe('Public Pages', () => {
 
     const drawer = page.getByRole('dialog', { name: 'Navigation menu' });
     await expect(drawer).toBeVisible();
-    await drawer.getByRole('button', { name: 'Properties' }).click();
-    await expect(page).toHaveURL(/properties$/);
+    await drawer.getByRole('button', { name: 'Listings' }).click();
+    await expect(page).toHaveURL(/\/properties\?purpose=sale$/);
     await expect(page.getByRole('dialog', { name: 'Navigation menu' })).toHaveCount(0);
 
     const widths = await page.evaluate(() => ({
@@ -165,8 +165,8 @@ test.describe('Public Pages', () => {
 
   test('Navbar links navigate between pages', async ({ page }) => {
     await page.goto('/');
-    await page.locator('nav button:has-text("Properties")').first().click();
-    await page.waitForURL('**/properties', { timeout: 10000 });
+    await page.locator('nav button:has-text("Listings")').first().click();
+    await page.waitForURL(/\/properties\?purpose=sale$/, { timeout: 10000 });
     await expect(page.locator('main')).toBeVisible();
 
     await page.locator('nav button:has-text("Agencies")').first().click();
