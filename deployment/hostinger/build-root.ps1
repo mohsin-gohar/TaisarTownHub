@@ -117,6 +117,9 @@ AddType text/markdown .md
     # Never send API traffic to the frontend SPA.
     RewriteRule ^api(?:/|$) - [L]
 
+    # Laravel built-in health check at root /up (Laravel is served under /api on Hostinger).
+    RewriteRule ^up/?$ /api/up [L]
+
     # Content negotiation for agents: serve Markdown when explicitly asked.
     RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
     RewriteCond %{REQUEST_URI} ^/$ [OR]
