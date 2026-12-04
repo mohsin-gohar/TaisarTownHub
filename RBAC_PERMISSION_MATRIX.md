@@ -182,4 +182,3 @@ ALL except `admin.manage_platform_settings`, `admin.manage_users` (63).
 ## Dealer/Operator notes
 
 `dealer` legacy: `view_properties`, `submit_buyer`, `view_my_deals`, `view_my_commission`. Agency `agent`/`dealer`: agency.view + limited props + documents + CRM + legacy; cannot manage staff/finance/admin unless granted. `operator`: view/edit props + uploads + reports; no finance/manage_users; `unknown` no admin. `manager`: ops no unmasked CNIC/financial trust/deletion; no `admin.*`. `admin`: no `admin.manage_users`, no `admin.manage_platform_settings`; no `pay_commissions`/`void` unless enterprise platform grants. `agency_owner`/`agency_manager` not platform `super_admin`.
-
