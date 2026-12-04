@@ -58,6 +58,49 @@ It runs `npm ci`, `tsc --noEmit`, 165 frontend tests, Vite build + prerender, an
 - Do **not** set `MALWARE_SCAN_ENABLED=false` or `MALWARE_SCAN_FAIL_CLOSED=false` to make uploads appear functional.
 - Full-stack production target remains the authoritative VPS path in `deployment/hostinger-vps/`.
 
+## Live follow-up verification — 2026-12-04
+
+This dated section supersedes the older 2026-11-30 backend-not-deployed status above
+for the current live host. Historical deployment notes are retained as history.
+
+### Live root and API
+- `https://taisartownhub.com/` and `/login` respond successfully; the root is
+  currently served by Hostinger (HCDN/hPanel), not by the new Vercel preview.
+- `GET https://taisartownhub.com/api/health` returned `200`, `status=healthy`,
+  and `database=Mysql connected`.
+- The health response reported SMTP enabled, database queue/cache configured,
+  malware scanning enabled with ClamAV and fail-closed=true, and vault encryption
+  enabled. These are health/configuration signals; they do not independently prove
+  successful SMTP delivery or a real clean/infected ClamAV verdict.
+- Public API checks returned zero agencies (`total=0`), an empty sale-property
+  array, and an empty videos array. No real public inventory was present at the time
+  of verification; do not fill this with invented agency/property records.
+- `https://api.taisartownhub.com` was unreachable, while the root-domain
+  `/api/*` endpoints were reachable. Hostinger's frontend build configuration
+  therefore uses same-origin `VITE_API_URL=/api`. A separate API hostname should
+  only be used after DNS, TLS, CORS and route mapping are verified.
+
+### Vercel and Clerk
+- Repair branch `repair/complete-audit-20261201` commit
+  `4878577a8e41095f531822915b8c1560d50c67c4` has a READY **preview** deployment;
+  this is not the production deployment or a DNS cutover.
+- Vercel's current production deployment is still from `main` at
+  `92a3f92b6827a693232b4709f6c72ae898ed4e5c`. The apex domain's DNS is managed
+  externally by Hostinger and its current records are not aligned to Vercel.
+- Clerk integration remains additive to Sanctum and default-off:
+  `CLERK_AUTH_ENABLED=false`, `CLERK_ALLOW_PRODUCTION=false`. Production Clerk
+  keys/webhook configuration and a live end-to-end login, MFA, RBAC and tenant
+  acceptance test have not been verified. Do not claim production Clerk login is live.
+
+### Current release decision
+- Existing Hostinger root + Laravel API health: **LIVE / HEALTHY**
+- Public agencies/properties/videos: **EMPTY / OWNER CONTENT REQUIRED**
+- Repair branch: **PREVIEW READY / PR #42 STILL OPEN**
+- Production Clerk auth: **NOT ENABLED / NOT VERIFIED**
+- Vercel production cutover: **NOT PERFORMED**
+- No DNS change, merge, migration, production deployment or Clerk enablement was made
+  during this verification.
+
 ## Production verdict
 - Root frontend package: **READY**
 - Root deployment performed by agent: **NO**

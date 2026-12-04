@@ -10,7 +10,7 @@ Classification keys: **R**=required in production, **O**=optional, **F**=feature
 
 | Variable | Class | Exact value / source | Blank safe? | Secret |
 |---|---|---|---|---|
-| `VITE_API_URL` | R | `https://api.taisartownhub.com/api` | No | No |
+| `VITE_API_URL` | R | `/api` (same-origin root-domain API; override only after a separate API host is live) | No | No |
 | `VITE_APP_MODE` | R | `production` (hardened fallback is also baked in code) | No | No |
 | `VITE_SITE_URL` | R (SEO) | `https://taisartownhub.com` | No | No |
 | `VITE_DEMO_PIN` | F | empty in production | Yes | No |
@@ -27,7 +27,7 @@ production template.
 | `APP_ENV` | R | `production` | No | No |
 | `APP_KEY` | R / S | generate on server with `php artisan key:generate --force`; never overwrite a live key | No | **Yes** |
 | `APP_DEBUG` | R | `false` | No | No |
-| `APP_URL` | R | `https://api.taisartownhub.com` | No | No |
+| `APP_URL` | R | `https://taisartownhub.com` (same-origin root; Laravel API paths are under `/api`) | No | No |
 | `FRONTEND_URL` | R | `https://taisartownhub.com` (password reset / verification / OAuth links) | No | No |
 | `BCRYPT_ROUNDS` | R | `12` | No | No |
 | `LOG_CHANNEL` / `LOG_STACK` / `LOG_LEVEL` / `LOG_DAILY_DAYS` | R | `stack` / `daily` / `warning` / `14` | No | No |
@@ -86,6 +86,27 @@ production template.
 | `CLAMSCAN_COMMAND` / `CLAMD_SOCKET` | F | `clamscan` / `127.0.0.1:3310` | Yes | No |
 | `TENANT_ISOLATION_MODE` / `DEFAULT_TENANT_ID` / `TENANT_KEY_HEADER` | O | `database` / `taisar-town-hub` / `X-Agency-Id` | Yes | No |
 | `AWS_*` | F / S | blank — local private disks | Yes | `AWS_SECRET_ACCESS_KEY` is **Yes** |
+
+## Backend — optional Clerk identity (additive to Sanctum; default OFF)
+
+| Variable | Class | Exact value / source | Blank safe? | Secret |
+|---|---|---|---|---|
+| `CLERK_AUTH_ENABLED` | F | `false`; do not enable until production acceptance | Yes | No |
+| `CLERK_ALLOW_PRODUCTION` | F | `false`; production guard, owner approval required | Yes | No |
+| `CLERK_SECRET_KEY` | F / S | Clerk Production instance secret key | Yes while disabled | **Yes** |
+| `CLERK_PUBLISHABLE_KEY` | F | Clerk Production instance publishable key | Yes while disabled | No |
+| `CLERK_JWT_ISSUER` | F | Exact Frontend API issuer from Clerk Production settings | Yes while disabled | No |
+| `CLERK_JWKS_URL` | O | Issuer JWKS endpoint; may use verifier default | Yes | No |
+| `CLERK_AUTHORIZED_PARTIES` | F | Exact browser origins, normally root + www domains | Yes while disabled | No |
+| `CLERK_JWT_AUDIENCE` | O | Only if a JWT audience is configured | Yes | No |
+| `CLERK_WEBHOOK_SIGNING_SECRET` | F / S | Clerk webhook endpoint signing secret | Yes while disabled | **Yes** |
+| `CLERK_JWKS_CACHE_TTL` / `CLERK_CLOCK_SKEW_SECONDS` | O | `3600` / `60` | Yes | No |
+| `VITE_CLERK_PUBLISHABLE_KEY` | F | Same Clerk Production publishable key; frontend build-time value | Yes while disabled | No |
+
+Keep the backend flags false until the production publishable/secret keys, issuer,
+authorized parties and webhook are configured and an end-to-end login/MFA/RBAC test
+passes. Never place `CLERK_SECRET_KEY` or `CLERK_WEBHOOK_SIGNING_SECRET` in Vite,
+a public ZIP, browser code, or Git.
 
 ## Root Docker variables (not used in this Premium shared deployment)
 
