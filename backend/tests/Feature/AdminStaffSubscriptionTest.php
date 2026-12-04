@@ -116,6 +116,43 @@ class AdminStaffSubscriptionTest extends EnterpriseTestCase
             ->assertStatus(422);
     }
 
+    public function test_super_admin_creation_and_super_admin_target_modification_require_super_admin(): void
+    {
+        // A lower-privilege holder of admin.manage_users cannot mint or alter a Super Admin.
+        $role = $this->makeRole('platform', 'custom_admin', ['admin.manage_users', 'admin.manage_agencies']);
+        $lesser = $this->makeUser('custom_admin');
+        $headers = $this->authHeaders($this->tokenFor($lesser));
+
+        $this->postJson('/api/admin/users', [
+            'name' => 'Escalation',
+            'email' => 'escalation@example.test',
+            'password' => 'Secret123!',
+            'role' => 'super_admin',
+        ], $headers)->assertStatus(403);
+        $this->assertDatabaseMissing('users', ['email' => 'escalation@example.test', 'role' => 'super_admin']);
+
+        $this->seedPlatformRole('super_admin');
+        $super = $this->makeUser('super_admin', ['email' => 'real-super@example.test']);
+
+        // Cannot promote another user to Super Admin without being Super Admin.
+        $target = $this->makeUser('operator', ['email' => 'target@example.test']);
+        $this->patchJson("/api/admin/users/{$target->id}", ['role' => 'super_admin'], $headers)->assertStatus(403);
+        $this->assertDatabaseHas('users', ['id' => $target->id, 'role' => 'operator']);
+
+        // Cannot modify an existing Super Admin account.
+        $this->patchJson("/api/admin/users/{$super->id}", ['name' => 'Hijacked'], $headers)->assertStatus(403);
+        $this->assertDatabaseMissing('users', ['id' => $super->id, 'name' => 'Hijacked']);
+
+        // Super Admin can create Super Admin and modify Super Admin.
+        $superHeaders = $this->authHeaders($this->tokenFor($super));
+        $this->postJson('/api/admin/users', [
+            'name' => 'Second Super',
+            'email' => 'second-super@example.test',
+            'password' => 'Secret123!',
+            'role' => 'super_admin',
+        ], $superHeaders)->assertStatus(201);
+    }
+
     public function test_platform_surfaces_reject_agency_members(): void
     {
         [$agent] = $this->agencyUser($this->staffPermissions());

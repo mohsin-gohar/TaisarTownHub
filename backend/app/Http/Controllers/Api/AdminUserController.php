@@ -72,6 +72,15 @@ class AdminUserController extends Controller
             'phone' => 'nullable|string|max:30',
         ]);
 
+        // Super-Admin creation is a platform-owner operation; a custom/lower
+        // privilege holder of admin.manage_users must never mint one.
+        if ($request->input('role') === 'super_admin' && !$request->user()?->isSuperAdmin()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Only a Super Admin may create Super Admin accounts.',
+            ], 403);
+        }
+
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
@@ -122,6 +131,25 @@ class AdminUserController extends Controller
                 'success' => false,
                 'message' => 'You cannot change your own role or suspend your own account.',
             ], 422);
+        }
+
+        // Privilege-escalation boundary: only a Super Admin may mint Super
+        // Admins or alter an existing Super Admin's identity/role. A lower
+        // privilege holder of admin.manage_users cannot promote itself or others.
+        $requesterIsSuperAdmin = $request->user()?->isSuperAdmin() === true;
+        if (!$requesterIsSuperAdmin) {
+            if (($payload['role'] ?? null) === 'super_admin') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only a Super Admin may assign Super Admin privileges.',
+                ], 403);
+            }
+            if ($user->role === 'super_admin') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only a Super Admin may modify a Super Admin account.',
+                ], 403);
+            }
         }
 
         $user->fill($payload);

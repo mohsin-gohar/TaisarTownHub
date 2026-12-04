@@ -38,7 +38,10 @@ class EnsureMfaVerified
 
         // MFA verification endpoints are always allowed (both Sanctum and Clerk).
         $routeUri = $request->route()?->uri ?? '';
-        if ($routeUri === 'auth/mfa/verify' || $routeUri === 'auth/mfa/verify-clerk-session') {
+        if (in_array($routeUri, [
+            'auth/mfa/verify', 'auth/mfa/verify-clerk-session',
+            'v1/auth/mfa/verify', 'v1/auth/mfa/verify-clerk-session',
+        ], true)) {
             return $next($request);
         }
 
