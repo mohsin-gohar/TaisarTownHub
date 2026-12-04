@@ -481,6 +481,30 @@ Continued from `164246f`; no production changes.
 
 **Remaining risks:** still no 100% security; no external penetration; no production deploy/CSRF live; test-auth caching note `forgetGuards` in feature tests; `/api/api` duplicate; pure Bearer + stateful mixed needs staging; `MALWARE`/R2 external; see `ZERO_TRUST...`.
 
+### Git delivery evidence (2026-12-04)
+
+Normal **fast-forward push**, no force, no rebase, no discarded work.
+
+| Item | Verified value |
+|---|---|
+| Branch | `repair/complete-audit-20261201` |
+| Remote before | `0f0d33ddf2078151a9665d1fd42f072666058b4b` |
+| Remote after | `835ca1584f42e4c36917949edadf54eada85762e` |
+| Local HEAD | `835ca1584f42e4c36917949edadf54eada85762e` |
+| Push result | `0f0d33d..835ca15  HEAD -> repair/complete-audit-20261201` |
+| Ancestry check | remote was ancestor of local (`merge-base --is-ancestor` exit 0) |
+| Divergence after | `git rev-list --left-right --count origin/...HEAD` = `0  0` |
+| `git ls-remote` | remote SHA **equals** local HEAD |
+| Working tree | clean |
+
+Delivered commits: `164246f` (ZT-01/ZT-02 hardening), `758113b` (CSRF/session, RBAC/tenant/rate-limit tests), `835ca15` (RBAC matrix EOF newline only; added because `git diff --check 0f0d33d..HEAD` flagged one trailing blank line and history rewriting is forbidden).
+
+**Pre-push checks on the exact diff:** `git diff --check` = 0; secret scan over added lines = **no secret patterns**; no `.env`/key/credential/customer file in the diff; only synthetic `example.test` fixtures plus the public `noreply@taisartownhub.com` address. A pre-existing `APP_KEY` string in `docs/TEST_EVIDENCE.md` is the committed **CI/phpunit test-only** key (identical to `.github/workflows/*` and `backend/phpunit.xml`), **not** a production key and **not** introduced by these commits; it was not changed.
+
+**Post-fix regression:** full backend **638 passed / 6817 assertions**; focused CSRF/RBAC/tenant/rate-limit **10 passed / 663 assertions**; frontend `npm run verify` OK; `composer audit` clean; `npm audit --audit-level=high` 0; PHP lint **137/137**. **No production deployment of these commits** — only the Git remote was updated.
+
+A non-automated backup/rollback/post-deploy plan is in `SECURITY_RELEASE_PLAN_CSRF_ZERO_TRUST.md`.
+
 ### Constraints honored in this mission
 
 - Production deploy + production changes **were** performed (only after encrypted backup + restore drill + isolated migration drill); no destructive database command.
