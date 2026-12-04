@@ -1,9 +1,9 @@
-﻿# API Access Control Matrix - TaisarTownHub
+# API Access Control Matrix - TaisarTownHub
 
 Generated from `php artisan route:list` / Laravel Router on 2026-12-04T05:49:39Z. No secrets.
 Production API prefix is empty (`APP_API_PREFIX=''`); `/api`, `/api/v1`, and duplicate aliases are registered; canonical is `/api/...` with `/api/v1/...` parity. `public_html/api/index.php` front controller. **Frontend hiding is not security.**
 
-Auth middleware: `App\Http\Middleware\AuthenticateClerkOrSanctum` (Sanctum primary; existing additive Clerk, production Clerk blocked unless `clerk.allow_production`, not introduced). MFA: `App\Http\Middleware\EnsureMfaVerified` token-scoped 24h stamp; MFA verify endpoints excluded. `App\Http\Middleware\AgencyContext` resolves tenant from active memberships only; `X-Agency-Id` never grants ownership; protected routes require `workspaceAccess.allowed`. Authorization then `AuthorizesApi::requirePermission/requireAny`, `User::hasPermission`, `Permissions::agencyAssignable`, agency scope, `isPlatformUser`, `isSuperAdmin`, resource scope (`findScoped`, `where(agency_id...)`, `firstOrFail -> 404`), rate limits. Public intentional routes listed `public`.
+Auth middleware: `App\Http\Middleware\AuthenticateClerkOrSanctum` (Sanctum primary + `$middleware->statefulApi()`; existing additive Clerk, production Clerk blocked unless `clerk.allow_production`, not introduced). `ValidateCsrfToken` + `SANCTUM_STATEFUL_DOMAINS` for first-party stateful; pure Bearer unaffected; `X-XSRF-TOKEN`. MFA: `App\Http\Middleware\EnsureMfaVerified` token-scoped 24h stamp; MFA verify endpoints excluded. `App\Http\Middleware\AgencyContext` resolves tenant from active memberships only; `X-Agency-Id` never grants ownership; protected routes require `workspaceAccess.allowed`. Authorization then `AuthorizesApi::requirePermission/requireAny`, `User::hasPermission`, `Permissions::agencyAssignable`, agency scope, `isPlatformUser`, `isSuperAdmin`, resource scope (`findScoped`, `where(agency_id...)`, `firstOrFail -> 404`), rate limits. Public intentional routes listed `public`.
 
 Permission column extracts controller calls (`requirePermission`, `requireAny`, `hasPermission`, `isSuperAdmin`); `-` means no controller permission call in this method (may rely on parent/group/route or be intentionally public); see source.
 
@@ -880,5 +880,3 @@ Agency routes require `requireAgency` + `AgencyContext`; object lookups scope `w
 ## Super Admin protection
 
 `admin.*` platform permissions `is_platform=true`, cannot be granted to agency roles (`Permissions::agencyAssignable`, `AgencyStaffController` rejects `admin.*`). `isSuperAdmin` checks `role==super_admin`. `AdminAgencyController::updateStorageQuota` requires `admin.manage_subscriptions` + `role==super_admin`. `AdminUserController::store/update` require `admin.manage_users`; now only Super Admin can create Super Admin or modify a Super Admin; cannot self-demote/self-suspend; suspension revokes tokens + MFA; password reset revokes tokens + MFA + notification. `Role` agency roles cannot carry platform permissions. Fixed vulnerability `ZT-01`.
-
-

@@ -18,6 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->throttleApi();
+        // Sanctum first-party stateful requests get Laravel's CSRF middleware in
+        // addition to the token/Bearer path; SANCTUM_STATEFUL_DOMAINS + CORS still
+        // apply. This never disables CSRF and does not affect pure Bearer API use.
+        $middleware->statefulApi();
         // G-16: outermost middleware so the correlation ID wraps (and is
         // echoed on) every response, including error renderers.
         $middleware->prepend([\App\Http\Middleware\CorrelationId::class]);

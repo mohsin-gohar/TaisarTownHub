@@ -176,6 +176,23 @@ export function clearPendingMfaChallenge(): void {
   pendingMfaChallenge = null;
 }
 
+/** Read a browser cookie safely (e.g. Sanctum XSRF-TOKEN); never returns secrets. */
+function getCookieValue(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const prefix = `${name}=`;
+  for (const part of document.cookie.split(';')) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith(prefix)) {
+      try {
+        return decodeURIComponent(trimmed.slice(prefix.length));
+      } catch {
+        return trimmed.slice(prefix.length);
+      }
+    }
+  }
+  return null;
+}
+
 async function apiFetch(path: string, options: RequestInit = {}): Promise<Response> {
   const method = String(options.method || 'GET').toUpperCase();
   if (PUBLIC_DEMO_DATA && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
@@ -200,8 +217,16 @@ async function apiFetch(path: string, options: RequestInit = {}): Promise<Respon
   // Resolve token: Clerk provider first, then Sanctum sessionStorage fallback.
   const token = await resolveApiToken();
   if (token) headers.set('Authorization', `Bearer ${token}`);
+  // Sanctum stateful (cookie-session) requests require CSRF. Pure Bearer API
+  // requests are unaffected; never disable Laravel CSRF.
+  if (typeof document !== 'undefined' && method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+    const xsrf = getCookieValue('XSRF-TOKEN');
+    if (xsrf && !headers.has('X-CSRF-TOKEN') && !headers.has('X-XSRF-TOKEN')) {
+      headers.set('X-XSRF-TOKEN', xsrf);
+    }
+  }
   if (currentAgencyId) headers.set('X-Agency-Id', currentAgencyId);
-  const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+  const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers, credentials: options.credentials ?? 'same-origin' });
   if (token && token === getAuthToken() && (response.status === 401 || response.status === 403)) {
     const body = await response.clone().json().catch(() => null);
     if (response.status === 401 || body?.workspace_access?.allowed === false) {

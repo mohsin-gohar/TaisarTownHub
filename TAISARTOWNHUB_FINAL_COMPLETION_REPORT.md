@@ -465,6 +465,22 @@ Executed safe repository-level hardening; **no production `.env`, `APP_KEY`, DB,
 
 **Vulnerabilities fixed + regression:** `ZT-01` `AdminUserController` Super Admin creation/modification only `admin.manage_users` â†’ require `isSuperAdmin`, prevent self + target + mint; `ZT-02` `EnsureMfaVerified` missing `v1/auth/mfa/verify-clerk-session` alias; `CS-01` `ClamAVScanner` disabled `shell_exec` PHP8 â†’ `function_exists`, `051e115`; `/up` root rewrite `54ddc2c`. `app:production-check` unchanged.
 
+---
+
+## Final Security Verification & Residual Risk Closure (2026-12-04)
+
+Continued from `164246f`; no production changes.
+
+**Additional safe repairs:** `Sanctum::statefulApi` via `$middleware->statefulApi()` (CSRF for first-party stateful; no disabling); frontend `apiFetch` sends `X-XSRF-TOKEN` + `credentials` + `X-CSRF-TOKEN` not override; session `http_only`, `SameSite=lax`, secure preserved; `Sanctum` `AuthenticateSession`. Not production-redeployed.
+
+**Tests added:** `CsrfSessionSecurityTest` (**4 passed / 17**); `ZeroTrustRbacMatrixTest` (**4 passed / 611**; every existing agency role + `super_admin`/`admin`/`manager`/`dealer`/`operator`/`moderator`/`support`/`agent`/unknown; correct/incorrect/unauthenticated/suspended/cross-agency; sensitive read/update/approve/admin/quota; no platform escalation); `TwoAgencyTenantIsolationTest` (**1 passed / 33**; two agencies; documents/media/profile/bookings/leads/reports/exports/storage/quota/staff/memberships/nested/search/filter/manipulated IDs/`X-Agency-Id`/mass assignment; `RateLimitingSecurityTest` (**1 passed / 2**; `api.auth=10/min` → **429**).
+
+**Full backend:** **638 passed / 6817 assertions** (was 628/6154); **`app:production-check` production read-only 23/23**; no production `.env`, `APP_KEY`, DB, R2, malware, customer, `eventshub`; no production deploy; no `migrate:fresh`/`db:wipe`/`DROP DATABASE`; no force-push.
+
+**API alias/cache:** actual `route:cache` + `route:list` in **both** `APP_API_PREFIX=''` and `APP_API_PREFIX=api`; empty → `health`,`v1/health`,`api/health`,`api/v1/health`,`api/api/health`; `api` → `api/health`,`api/v1/health`, no `/api/api`; `ApiVersioningTest`; `/api/api` harmless duplicate compatibility, **not removed**; no frontend usage; canonical `/api`, versioned `/api/v1`; route cache cleared; not production deployed. **MFA `v1` alias** fixed `ZT-02`.
+
+**Remaining risks:** still no 100% security; no external penetration; no production deploy/CSRF live; test-auth caching note `forgetGuards` in feature tests; `/api/api` duplicate; pure Bearer + stateful mixed needs staging; `MALWARE`/R2 external; see `ZERO_TRUST...`.
+
 ### Constraints honored in this mission
 
 - Production deploy + production changes **were** performed (only after encrypted backup + restore drill + isolated migration drill); no destructive database command.
