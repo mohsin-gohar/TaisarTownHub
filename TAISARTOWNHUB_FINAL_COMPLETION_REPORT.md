@@ -143,7 +143,7 @@ D_env_empty_with_config_cache  routes=859  api/health=1  api/v1/health=1  root h
 
 **Tests:** `DocumentStorageReconcileCommandTest` (3) and `AgencyStorageQuotaReconcileCommandTest` (1) — see §D.4. These exercise the real command classes against `Storage::fake('r2')`; no Cloudflare credentials are used. Real-bucket execution remains external-blocked (§F).
 
-### C.9 Backup hardening for R2 mode
+### C.7 Backup hardening for R2 mode
 
 | File | Change |
 |---|---|
@@ -151,7 +151,7 @@ D_env_empty_with_config_cache  routes=859  api/health=1  api/v1/health=1  root h
 
 **Not a substitute for a real backup:** the inventory records *which* objects must exist, not their bytes. R2 byte durability still depends on bucket versioning/replication configured in Cloudflare (external-blocked, §F1/F7). `restore-drill.ps1` intentionally still refuses to report success when no vault archive exists, so an R2 metadata-only backup cannot masquerade as a verified byte restore.
 
-### C.10 Tests added / updated
+### C.8 Tests added / updated
 
 - **New:** `AgencyDocumentsR2DiskFlowTest` (5 tests) — upload, version retention, fail-open hold + rescan promotion, permanent delete, media delete, all on a fake private R2 disk with encryption assertions.
 - **New:** `ApiPrefixRouteRegistrationTest` (4 tests) — locks the two-layout route contract from §C.5b.
@@ -160,7 +160,7 @@ D_env_empty_with_config_cache  routes=859  api/health=1  api/v1/health=1  root h
 - **New:** `AgencyStorageQuotaEnforcementTest`, `AgencyStorageQuotaConcurrencyTest`, `AgencyStorageQuotaArithmeticTest`, `R2ObjectStoreTest`, `RemoteClamAVScannerTest`, `SecureFileStoreR2DiskTest`, `MalwareUploadEnforcementTest`, `backend/tests/Support/quota_concurrency_worker.php`.
 - **Updated:** `FileVaultSecurityTest` (fail-open case now sets `config(['malware.fail_closed'=>false,'malware.enabled'=>true])`, production fail-closed untouched), `AgencyStorageOversightTest`, `PlanLimitEnforcementTest`.
 
-### C.11 Documentation added
+### C.9 Documentation added
 
 `HOSTINGER_CLOUDFLARE_FINAL_ARCHITECTURE.md`, `CLOUDFLARE_R2_IMPLEMENTATION_REPORT.md`, `CLOUDFLARE_R2_SETUP_GUIDE.md`, `R2_UPLOAD_DOWNLOAD_VERIFICATION_REPORT.md`, `AGENCY_STORAGE_QUOTA_*` (3), `MALWARE_SCANNER_ARCHITECTURE_REPORT.md`, `REMOTE_CLAMAV_SCANNER_IMPLEMENTATION_REPORT.md`, `REMOTE_CLAMAV_SCANNER_DEPLOYMENT_GUIDE.md`, `HOSTINGER_PRODUCTION_COMPATIBILITY_REPORT.md`, `HOSTINGER_SMTP_SETUP_GUIDE.md`, `PRODUCTION_*` (5), `POST_HOSTING_VERIFICATION_REPORT.md`, `scripts/hostinger-diagnose.sh`, and this report.
 
@@ -236,13 +236,15 @@ npm --prefix frontend audit --audit-level=moderate → found 0 vulnerabilities
 ### D.6 Syntax / whitespace
 
 ```
-php -l  (28 changed/new PHP files)       → LINT_ERRORS=0
+php -l  (all changed/new PHP files)      → LINT_ERRORS=0
+php -l  scripts/backup.ps1               → No syntax errors detected
 git diff --check                         → clean (exit 0)
 php artisan route:cache                  → Routes cached successfully (exit 0)
+php artisan route:cache (empty prefix)   → Routes cached successfully (exit 0)
 php artisan route:clear                  → Routes cleared successfully (exit 0)
 ```
 
-`route:cache` is a CI gate; it passing confirms the new conditional route registration has no closures and no duplicate-URI conflict in the default deployment mode.
+`route:cache` is a CI gate; it passes in **both** supported prefix layouts (`APP_API_PREFIX=api` and empty, with and without `config:cache`), confirming the conditional route registration has no closures and no duplicate-URI conflict.
 
 ### D.7 Frontend verify chain
 
