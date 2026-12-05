@@ -521,7 +521,7 @@ A non-automated backup/rollback/post-deploy plan is in `SECURITY_RELEASE_PLAN_CS
 
 Historical sections above are preserved but **not re-verified**. Current honest status in this working tree:
 
-- **Property persistence `FIXED`:** relational `properties` canonical; `business_records.properties` mirror; no local-only success; restore added; no production `APP_KEY`/`.env`/production data touched; no destructive SQL.
+- **Property persistence `FIXED`:** relational `properties` canonical; `business_records.properties` mirror; no local-only success; restore added; no production `APP_KEY`/`.env`/production data touched; no existing or production DB reset.
 - **Finance `PENDING OWNER DECISION`:** `business_records` workspace vs relational `transactions`/`transaction_payments`/`commissions` conflict not safely closed; data preserved.
 - **Payments `FIXED` default-off + `PENDING OWNER DECISION`:** `PAYMENTS_ENABLED=false`; server 503 gate; no live gateway.
 - **API `FIXED`:** production fallback same-origin `/api`; `https://taisartownhub.com/api`.
@@ -529,6 +529,60 @@ Historical sections above are preserved but **not re-verified**. Current honest 
 - **Storage `BLOCKED`:** `AGENCY_DOCUMENTS_DISK=documents`; no R2/ClamAV proof; `MALWARE_SCAN_*`/`FILE_VAULT_ENCRYPTION` required.
 - **Production `NOT TESTED`/not authorized.**
 
-Local verification: backend **645 passed / 6833 assertions**; frontend `npm run verify` **PASS**; `git diff --check` **PASS**.
+Latest local verification (2026-12-04): backend **649 passed / 6,860 assertions** on the isolated test DB; frontend `npm run verify` **PASS** (183 tests, production build, 33 prerender pages, 11 sitemap URLs, 22 public chunks scanned); Composer audit **no advisories**; npm audit **0 vulnerabilities**. Chromium E2E: targeted suite **22 passed**; affected regression files **28 passed / 2 intentional public-mode skips**; workflow regression rerun **5/5 passed**. The complete 117-test browser suite was not rerun after final test-only corrections.
 
-See `AUDIT/FILE_BY_FILE_LEDGER.md`, `AUDIT/FINAL_FUNCTIONAL_GAP_REPORT.md`, `AUDIT/DATA_PERSISTENCE_SOURCE_OF_TRUTH.md`, `AUDIT/ENVIRONMENT_AND_DOCUMENTATION_RECONCILIATION.md`, `AUDIT/FINAL_ACCEPTANCE_MATRIX.md`.
+One `migrate:fresh --seed --force` was used only on the newly created empty E2E DB `taisartownhub_e2e_20261204` after checking it did not exist; no existing or production DB was reset. `git diff --check` **PASS**. HEAD remains `6363ba1` and matches upstream; current working-tree changes are uncommitted and not pushed.
+
+See `AUDIT/FILE_BY_FILE_LEDGER.md`, `AUDIT/FINAL_FUNCTIONAL_GAP_REPORT.md`, `AUDIT/DATA_PERSISTENCE_SOURCE_OF_TRUTH.md`, `AUDIT/ENVIRONMENT_AND_DOCUMENTATION_RECONCILIATION.md`, `AUDIT/FINAL_ACCEPTANCE_MATRIX.md`, and `AUDIT/FINAL_RELEASE_SIGNOFF.md`.
+
+---
+
+## Local E2E verification follow-up — 2026-12-05
+
+This dated addendum supersedes only the earlier full-Chromium snapshot of 25 failed / 4 skipped / 88 passed for the current working tree. It does not erase the historical result or certify production.
+
+**Verified browser results**
+- Auth/admin, Slice 1: 1 passed, plus ProductionReadinessTest 4 passed / 36 assertions (reported by OpenCode; not re-run during this follow-up).
+- Sale-only marketplace, Slice 2: 5 passed (reported by OpenCode; not re-run during this follow-up).
+- Public API security/catalog, Slice 3: 3 passed (reported by OpenCode; not re-run during this follow-up).
+- Rate limiting + verify-email, Slice 4: 2 passed (directly run here). For the local rate-limit test server only, CACHE_STORE=file was used because the array cache did not persist between separate HTTP app boots. No production config or source file was changed.
+- Presentation demo, Slice 5: 7 passed / 0 skipped (directly run here) with explicit demo flags and an unavailable API origin, exercising the documented offline frontend-only demo fallback. An initial live-API-connected demo attempt returned real API records rather than sample fallbacks; the correct offline demo setup then passed all 7 tests.
+- Full Chromium, Slice 6: 115 passed / 2 skipped / 0 failed (117 total; directly run here with one worker). The two public-mode skips are the demo-only sample agency assertions; those assertions pass in the separate 7/7 demo-mode run.
+
+**Test isolation:** The direct runs used the existing isolated local E2E database taisartownhub_e2e_20261204_mission on MariaDB port 3307. migrate:status was read-only and showed migrations already applied. No reset, truncate or migration was run. No production database, production .env, APP_KEY, payments, provider credentials or live service was accessed.
+
+**Git state after follow-up:** branch repair/complete-audit-20261201; HEAD and upstream both 6363ba19eb2c76f08e1d46d721425043103e067c; 43 existing dirty entries (34 modified, 9 untracked) preserved. git diff --check exit 0 with only line-ending normalization warnings. No commit, push, merge, reset, clean, stash, rebase or deployment.
+
+**Remaining release decision: PARTIAL / NO-GO.** Finance canonical source-of-truth still requires owner approval; real private R2 credentials/byte-recovery, live private ClamAV scanner, current Hostinger/VPS verification, Google/Clerk live configuration, payment-provider approval, and production release/backup verification remain external or owner-controlled. Docker is not installed/available on the connected Windows PC. Do not claim 100% or production GO until these are resolved with evidence.
+
+
+## Independent local verification — 2026-12-05 (Desktop Commander reconnect)
+
+This follow-up adds fresh evidence from the connected Windows working tree. It does not supersede or erase the previously recorded Chromium E2E results.
+
+| Check | Result |
+|---|---|
+| Frontend TypeScript | `npm run lint` within `npm run verify`: PASS |
+| Frontend automated tests | **183 passed, 0 failed, 0 skipped** |
+| Production frontend build | PASS; Vite transformed 1,837 modules |
+| SEO prerender | PASS; **33 page outputs**, sitemap contains **11 URLs** |
+| Public bundle privacy check | PASS; 22 public chunks scanned; no private ERP data or demo credentials detected |
+| Backend Unit suite | **44 passed, 385 assertions** via `vendor/bin/phpunit --testsuite Unit --no-progress` |
+| Composer | `composer validate --no-check-publish`: valid |
+| Laravel API route registration | `php artisan route:list --path=api --except-vendor`: routes boot and register |
+| Git hygiene | `git diff --check`: exit 0; only LF/CRLF normalization notices |
+
+### Backend Feature/full-suite limitation
+
+The runtime PHPUnit configuration selects the dedicated test database `taisartownhub_test` on `127.0.0.1:3306`. A read-only database identity query could not connect. Both local ports **3306 and 3307 were closed**, and no MySQL/MariaDB Windows service or executable was detected. Therefore the Backend Feature/full suite was **not run in this follow-up**. No database service was started, no database was created/reset/migrated, and no project or production database was modified. Previously recorded 649/6,860 backend-suite and 115 passed/2 skipped Chromium results remain historical evidence from the earlier isolated local test run, not a claim that those suites were rerun today.
+
+### Repository safety
+
+Branch remains `repair/complete-audit-20261201`; HEAD and upstream remain `6363ba19eb2c76f08e1d46d721425043103e067c`. The worktree remains **43 dirty entries (34 modified, 9 untracked)**. The frontend build output is ignored by Git. No source code, test assertion, environment file, or database was changed in this verification follow-up. No commit, push, merge, reset, clean, stash, rebase, or deployment occurred.
+
+### Current release decision
+
+**PARTIAL / NO-GO remains unchanged.** Finance canonical source-of-truth and migration still require owner approval. Real private R2 and byte-level restore, live private ClamAV validation, current Hostinger target/runtime verification, live OAuth/Clerk configuration, payment-provider approval, and authorized production backup/release verification remain incomplete or externally blocked. No 100% or production GO claim is made.
+
+## Fresh 2026-12-05 finance repair (separate from historical follow-up)
+Safe finance fixes and read-only `finance:reconcile`; **656 passed / 6926 assertions** on isolated test DB; `npm run verify` PASS; `npm test`183; `git diff --check`. No production, no `PAYMENTS_ENABLED=true`, no `migrate:fresh`, no data migration, no secrets. `PARTIAL`/`NO-GO`.

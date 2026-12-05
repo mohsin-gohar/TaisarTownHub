@@ -351,6 +351,22 @@ class FinanceIsolationTest extends EnterpriseTestCase
         )->assertStatus(200)->assertJsonPath('commission.status', 'accrued');
     }
 
+    public function test_finance_store_requires_agency_context(): void
+    {
+        $this->seedPlatformRole('super_admin');
+        $admin = $this->makeUser('super_admin');
+
+        $this->postJson('/api/agency/transactions', [
+            'propertyTitle' => 'No agency',
+            'sellerName' => 'Seller',
+            'buyerName' => 'Buyer',
+            'agreementAmountPKR' => 1000,
+        ], $this->authHeaders($this->tokenFor($admin)))
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('transactions', 0);
+    }
+
     public function test_commission_status_change_is_denied_without_permission(): void
     {
         [$userA] = $this->agencyUser($this->financePermissions());

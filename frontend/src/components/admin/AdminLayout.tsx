@@ -48,6 +48,7 @@ const AdminAudit = lazy(() => import('./AdminAudit').then((m) => ({ default: m.A
 const AdminAgencyDashboard = lazy(() => import('./AdminAgencyDashboard').then((m) => ({ default: m.AdminAgencyDashboard })));
 const AdminAgencyApprovals = lazy(() => import('./AdminAgencyApprovals').then((m) => ({ default: m.AdminAgencyApprovals })));
 const AdminStaffManager = lazy(() => import('./AdminStaffManager').then((m) => ({ default: m.AdminStaffManager })));
+const AdminClerkIdentities = lazy(() => import('./AdminClerkIdentities').then((m) => ({ default: m.AdminClerkIdentities })));
 const AdminDocumentVault = lazy(() => import('./AdminDocumentVault').then((m) => ({ default: m.AdminDocumentVault })));
 const AdminModerationDesk = lazy(() => import('./AdminModerationDesk').then((m) => ({ default: m.AdminModerationDesk })));
 const AdminCrmPipeline = lazy(() => import('./AdminCrmPipeline').then((m) => ({ default: m.AdminCrmPipeline })));
@@ -128,6 +129,7 @@ export const AdminLayout: React.FC = () => {
   const hasAgencyContext = agencyMemberships.length > 0 || Boolean(agencyContextId);
   const canApproveListings = hasEnterprise('properties.approve');
   const canManageStaff = hasEnterprise('agency.manage_staff');
+  const canManageClerkIdentities = hasEnterprise('admin.manage_users') || hasEnterprise('manage_users');
   const canUploadDocuments = hasEnterprise('documents.upload');
   const canDeleteDocuments = hasEnterprise('documents.delete');
   const canAssignLeads = hasEnterprise('crm.assign_lead');
@@ -196,6 +198,9 @@ export const AdminLayout: React.FC = () => {
       : []),
     ...(hasEnterprise('admin.manage_platform_settings')
       ? [{ id: 'maps', label: 'Map Management', icon: MapIcon }]
+      : []),
+    ...(canManageClerkIdentities
+      ? [{ id: 'clerk_identities', label: 'Clerk Identity Review', icon: ShieldCheck, permission: 'admin.manage_users' }]
       : []),
     ...(hasAgencyContext && hasEnterprise('agency.view')
       ? [
@@ -457,6 +462,7 @@ export const AdminLayout: React.FC = () => {
             {adminTab === 'agency_oversight' && canOverseeAgencies && <AdminAgencyOversight />}
             {adminTab === 'agency_dashboard' && <AdminAgencyDashboard onNavigate={handleSelectTab} />}
             {adminTab === 'staff' && <AdminStaffManager canManage={canManageStaff} />}
+            {adminTab === 'clerk_identities' && canManageClerkIdentities && <AdminClerkIdentities />}
             {adminTab === 'documents' && (
               <AdminDocumentVault canUpload={canUploadDocuments} canDelete={canDeleteDocuments} />
             )}

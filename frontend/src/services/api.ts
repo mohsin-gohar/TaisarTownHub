@@ -989,6 +989,16 @@ export const api = {
     }
   },
 
+  async submitPropertyForApproval(id: string): Promise<{ ok: boolean; status: number; body: any }> {
+    try {
+      const res = await apiFetch(`/properties/${encodeURIComponent(id)}/submit`, { method: 'POST', body: JSON.stringify({}) });
+      const body = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, body };
+    } catch {
+      return { ok: false, status: 0, body: { message: 'Cannot reach the API.' } };
+    }
+  },
+
   async approveProperty(id: string): Promise<any | null> {
     try {
       const res = await apiFetch(`/properties/${id}/approve`, { method: 'POST' });
@@ -1352,6 +1362,57 @@ export const api = {
       return await res.json();
     } catch {
       return null;
+    }
+  },
+
+  // Clerk identity review (platform admin; backend enforces admin.manage_users).
+  async getAdminClerkIdentities(params: Record<string, string | number | undefined> = {}): Promise<any | null> {
+    try {
+      const query = new URLSearchParams();
+      for (const [key, value] of Object.entries(params)) {
+        if (value !== undefined && value !== '') query.set(key, String(value));
+      }
+      const suffix = query.toString() ? `?${query.toString()}` : '';
+      const res = await apiFetch(`/admin/clerk-identities${suffix}`);
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  async getAdminClerkIdentityCandidates(params: Record<string, string | undefined> = {}): Promise<any | null> {
+    try {
+      const query = new URLSearchParams();
+      for (const [key, value] of Object.entries(params)) {
+        if (value !== undefined && value !== '') query.set(key, value);
+      }
+      const suffix = query.toString() ? `?${query.toString()}` : '';
+      const res = await apiFetch(`/admin/clerk-identities/candidates${suffix}`);
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  async linkAdminClerkIdentity(data: { clerk_user_id: string; user_id: number }): Promise<{ ok: boolean; status: number; body: any }> {
+    try {
+      const res = await apiFetch('/admin/clerk-identities/link', { method: 'POST', body: JSON.stringify(data) });
+      const body = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, body };
+    } catch {
+      return { ok: false, status: 0, body: { message: 'Cannot reach the API.' } };
+    }
+  },
+
+  async revokeAdminClerkIdentity(clerkUserId: string): Promise<{ ok: boolean; status: number; body: any }> {
+    try {
+      const res = await apiFetch('/admin/clerk-identities/revoke', { method: 'POST', body: JSON.stringify({ clerk_user_id: clerkUserId }) });
+      const body = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, body };
+    } catch {
+      return { ok: false, status: 0, body: { message: 'Cannot reach the API.' } };
     }
   },
 

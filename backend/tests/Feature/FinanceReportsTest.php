@@ -126,6 +126,61 @@ class FinanceReportsTest extends EnterpriseTestCase
         $this->assertSame(0.0, (float) $other->json('collected_pkr'));
     }
 
+    public function test_commission_payout_timestamps_are_recorded(): void
+    {
+        [$user, $agency] = $this->agencyUser(['finance.view', 'finance.view_reports', 'finance.manage_payments', 'pay_commissions'], 'accountant');
+        $deal = $this->makeDeal($agency->id);
+        $commission = Commission::create([
+            'agency_id' => $agency->id,
+            'transaction_id' => $deal->id,
+            'beneficiary_type' => 'dealer',
+            'amount' => 3000,
+            'status' => 'pending',
+        ]);
+        $headers = $this->authHeaders($this->tokenFor($user));
+
+        $this->putJson("/api/agency/commissions/{$commission->id}", ['status' => 'accrued'], $headers)
+            ->assertOk()
+            ->assertJsonPath('commission.accrued_at', fn ($value) => $value !== null);
+
+        $this->putJson("/api/agency/commissions/{$commission->id}", ['status' => 'paid'], $headers)
+            ->assertOk()
+            ->assertJsonPath('commission.status', 'paid')
+            ->assertJsonPath('commission.paid_at', fn ($value) => $value !== null)
+            ->assertJsonPath('commission.paid_by', $user->id);
+
+        $stored = $commission->fresh();
+        $this->assertNotNull($stored->accrued_at);
+        $this->assertNotNull($stored->paid_at);
+        $this->assertSame($user->id, $stored->paid_by);
+    }
+
+    public function test_payments_on_voided_or_deleted_deals_are_not_reported(): void
+    {
+        [$user, $agency] = $this->agencyUser(['finance.view', 'finance.view_reports', 'void_transactions', 'finance.manage_payments'], 'accountant');
+        $deal = $this->makeDeal($agency->id, ['agreementAmountPKR' => 500000]);
+        TransactionPayment::create([
+            'agency_id' => $agency->id,
+            'transaction_id' => $deal->id,
+            'amount' => 200000,
+            'type' => 'advance',
+            'method' => 'cash',
+            'received_at' => now(),
+        ]);
+
+        $query = '/api/agency/reports?from=' . now()->toDateString() . '&to=' . now()->toDateString();
+        $headers = $this->authHeaders($this->tokenFor($user));
+
+        $beforeVoid = $this->getJson($query, $headers)->assertOk();
+        $this->assertSame(200000.0, (float) $beforeVoid->json('collected_pkr'));
+
+        $this->postJson("/api/agency/transactions/{$deal->id}/void", ['reason' => 'Report test void'], $headers)->assertOk();
+        $afterVoid = $this->getJson($query, $headers)->assertOk();
+        $this->assertSame(0.0, (float) $afterVoid->json('collected_pkr'));
+        $this->assertSame(0.0, (float) $afterVoid->json('net_pkr'));
+        $this->assertSame(0, $afterVoid->json('payments_count'));
+    }
+
     public function test_agency_report_never_includes_platform_or_foreign_agency_totals(): void
     {
         [$user, $agency] = $this->agencyUser(['finance.view', 'finance.view_reports'], 'accountant');

@@ -15,7 +15,8 @@ test.describe('Sale-only marketplace (live)', () => {
     await expect(nav.getByText('Rent', { exact: true })).toHaveCount(0);
     await expect(nav.getByText('Projects', { exact: true })).toHaveCount(0);
     await expect(nav.getByText('More', { exact: true })).toHaveCount(0);
-    await expect(nav.getByText('Properties', { exact: true })).toBeVisible();
+    // The public navigation is agency-first: Listings is the sale-only entry.
+    await expect(nav.getByText('Listings', { exact: true })).toBeVisible();
     await expect(nav.getByText('Agencies', { exact: true })).toBeVisible();
   });
 
@@ -40,10 +41,13 @@ test.describe('Sale-only marketplace (live)', () => {
 
   test('homepage search carries selected filters into sale listings', async ({ page }) => {
     await page.goto('/');
-    await page.locator('select').nth(2).selectOption('Sector 70-D');
+    await page.getByLabel('Taiser Town phase').selectOption('Phase 1');
+    const sectorSelect = page.getByLabel('Sector or location');
+    await expect(sectorSelect).toBeEnabled();
+    await sectorSelect.selectOption('Sector 70-D');
     await page.getByRole('button', { name: /^search$/i }).click();
     await expect(page).toHaveURL(/\/properties/);
-    const sectorFilter = page.locator('select').filter({ has: page.locator('option[value="Sector 70-D"]') }).last();
+    const sectorFilter = page.getByLabel('Sector / Block');
     await expect(sectorFilter).toHaveValue('Sector 70-D');
   });
 

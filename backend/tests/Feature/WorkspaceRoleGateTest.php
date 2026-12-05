@@ -57,6 +57,26 @@ class WorkspaceRoleGateTest extends EnterpriseTestCase
         $this->assertDatabaseMissing('business_records', ['collection' => 'testimonials', 'record_id' => 'owner-testimonial']);
     }
 
+    public function test_create_transactions_cannot_write_commissions(): void
+    {
+        [$user] = $this->agencyUser(['create_transactions'], 'accountant');
+
+        $response = $this->putJson('/api/workspace', [
+            'collections' => [
+                'commissions' => [[
+                    'id' => 'commission-create-only',
+                    'transactionId' => 'anything',
+                    'amountPKR' => 999999,
+                    'paidPKR' => 999999,
+                    'status' => 'Paid',
+                ]],
+            ],
+        ], $this->authHeaders($this->tokenFor($user)))->assertOk();
+
+        $this->assertContains('commissions', $response->json('denied'));
+        $this->assertDatabaseMissing('business_records', ['collection' => 'commissions', 'record_id' => 'commission-create-only']);
+    }
+
     public function test_a_member_with_no_read_permission_cannot_dump_the_workspace(): void
     {
         [$user] = $this->agencyUser([], 'viewer');

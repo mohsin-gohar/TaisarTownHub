@@ -293,5 +293,77 @@ class FinanceLifecycleTest extends EnterpriseTestCase
         $this->assertSame(1000, (int) Transaction::findOrFail($deal['id'])->advancePaymentPKR);
     }
 
+    public function test_successful_refund_is_positive_nonnegative_row_and_reduces_collected_once(): void
+    {
+        [$user] = $this->agencyUser($this->financePermissions());
+        $deal = $this->createDeal($user, ['agreementAmountPKR' => 1000, 'advancePaymentPKR' => 0]);
+        $headers = $this->authHeaders($this->tokenFor($user));
+
+        $this->postJson("/api/agency/transactions/{$deal['id']}/payments", [
+            'amount' => 400,
+            'type' => 'advance',
+            'method' => 'cash',
+        ], $headers)->assertStatus(201);
+
+        $this->postJson("/api/agency/transactions/{$deal['id']}/payments", [
+            'amount' => 100,
+            'type' => 'refund',
+            'method' => 'cash',
+        ], $headers)
+            ->assertStatus(201)
+            ->assertJsonPath('totals.collected', 300)
+            ->assertJsonPath('totals.balance', 700);
+
+        $this->assertDatabaseHas('transaction_payments', [
+            'transaction_id' => $deal['id'],
+            'type' => 'refund',
+            'amount' => 100,
+        ]);
+        $this->assertDatabaseMissing('transaction_payments', [
+            'transaction_id' => $deal['id'],
+            'type' => 'refund',
+            'amount' => -100,
+        ]);
+
+        $transaction = Transaction::findOrFail($deal['id']);
+        $this->assertSame(300.0, $transaction->totalPaid());
+        $this->assertSame(300, (int) $transaction->advancePaymentPKR);
+        $this->assertSame(700, (int) $transaction->remainingBalancePKR);
+
+        $this->getJson("/api/agency/transactions/{$deal['id']}/payments", $headers)
+            ->assertOk()
+            ->assertJsonPath('totals.collected', 300)
+            ->assertJsonPath('totals.balance', 700);
+    }
+
+    public function test_update_recalculates_money_and_status_alias_is_not_silently_ignored(): void
+    {
+        [$user] = $this->agencyUser($this->financePermissions());
+        $deal = $this->createDeal($user, ['agreementAmountPKR' => 1000, 'advancePaymentPKR' => 0]);
+        $headers = $this->authHeaders($this->tokenFor($user));
+
+        $this->postJson("/api/agency/transactions/{$deal['id']}/payments", [
+            'amount' => 200,
+            'type' => 'advance',
+            'method' => 'cash',
+        ], $headers)->assertStatus(201);
+
+        $this->patchJson("/api/agency/transactions/{$deal['id']}", [
+            'agreementAmountPKR' => 500,
+            // Derived fields cannot override the payment ledger.
+            'advancePaymentPKR' => 999,
+            'status' => 'Negotiation',
+        ], $headers)
+            ->assertOk()
+            ->assertJsonPath('transaction.dealStatus', 'Negotiation')
+            ->assertJsonPath('transaction.advancePaymentPKR', 200)
+            ->assertJsonPath('transaction.remainingBalancePKR', 300)
+            ->assertJsonPath('transaction.paymentStatus', 'Partially Paid');
+
+        $stored = Transaction::findOrFail($deal['id']);
+        $this->assertSame(200, (int) $stored->advancePaymentPKR);
+        $this->assertSame(300, (int) $stored->remainingBalancePKR);
+    }
+
 }
 

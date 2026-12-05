@@ -199,8 +199,14 @@ class PaymentController extends Controller
             return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
         }
 
-        $gateway = app(StripeInvoiceGateway::class);
-        $hostedUrl = (string) ($invoiceRecord->stripe_invoice_id ? $gateway->hostedUrl((string) $invoiceRecord->stripe_invoice_id) : '');
+        // Payments disabled => never contact Stripe. Return only authorized local fields;
+        // hosted_invoice_url is null. No local invoice mutation/settlement occurs.
+        $paymentsEnabled = (bool) config('payments.enabled', false);
+        $hostedUrl = '';
+        if ($paymentsEnabled && $invoiceRecord->stripe_invoice_id) {
+            $gateway = app(StripeInvoiceGateway::class);
+            $hostedUrl = (string) $gateway->hostedUrl((string) $invoiceRecord->stripe_invoice_id);
+        }
 
         return response()->json([
             'success' => true,

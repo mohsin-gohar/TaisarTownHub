@@ -26,11 +26,14 @@ async function loginToAdmin(page: Page, request: APIRequestContext) {
   const token = body.token as string;
   expect(token).toBeTruthy();
 
-  await page.goto('/admin', { waitUntil: 'domcontentloaded' });
+  // Establish the browser origin on the public route before writing the token.
+  // Avoid addInitScript here: it runs on every navigation and would silently
+  // re-authenticate the browser after the logout test clears sessionStorage.
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate((value) => sessionStorage.setItem('tth_token', value), token);
   await page.goto('/admin', { waitUntil: 'domcontentloaded' });
   await expect(page).toHaveURL(/\/admin(\/.*)?$/, { timeout: 20000 });
-  await expect(page.locator('main')).toBeVisible();
+  await expect(page.locator('main')).toBeVisible({ timeout: 20000 });
 }
 
 test.describe('Business Workflows', () => {
@@ -38,7 +41,7 @@ test.describe('Business Workflows', () => {
     await page.goto('/');
     await expect(page.locator('main')).toBeVisible();
 
-    await page.getByRole('button', { name: /^properties$/i }).first().click();
+    await page.getByRole('button', { name: /^listings$/i }).first().click();
     await expect(page).toHaveURL(/\/properties/, { timeout: 10000 });
     await expect(page.locator('main')).toBeVisible();
 

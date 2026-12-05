@@ -30,6 +30,9 @@ export function userFromServer(payload: Record<string, unknown>): AuthUser {
 
 export function defaultAgencyId(payload: Record<string, unknown>): string | null {
   const memberships = Array.isArray(payload.agencies) ? payload.agencies : [];
-  const id = memberships[0]?.agency_id;
+  const fromMembership = memberships[0]?.agency_id;
+  const id = typeof fromMembership === 'string' && fromMembership !== ''
+    ? fromMembership
+    : (typeof payload.agency_id === 'string' && payload.agency_id !== '' ? payload.agency_id : null);
   return typeof id === 'string' && id !== '' ? id : null;
 }

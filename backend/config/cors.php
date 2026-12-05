@@ -21,12 +21,12 @@ return [
 
     'allowed_origins' => array_values(array_filter(array_map(
         'trim',
-        explode(',', env('CORS_ALLOWED_ORIGINS', 'http://localhost:3000,http://127.0.0.1:3000,https://taisartownhub.com'))
+        explode(',', env('CORS_ALLOWED_ORIGINS', 'http://localhost:3000,http://127.0.0.1:3000,http://localhost:3002,http://127.0.0.1:3002,http://localhost:4173,http://127.0.0.1:4173,https://taisartownhub.com'))
     ))),
 
     'allowed_origins_patterns' => [],
 
-    'allowed_headers' => ['Origin', 'Content-Type', 'Accept', 'Authorization', 'X-Agency-Id', 'X-Requested-With'],
+    'allowed_headers' => ['Origin', 'Content-Type', 'Accept', 'Authorization', 'X-Agency-Id', 'X-Requested-With', 'X-CSRF-TOKEN', 'X-XSRF-TOKEN'],
 
     'exposed_headers' => [],
 

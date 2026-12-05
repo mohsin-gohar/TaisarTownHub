@@ -413,6 +413,7 @@ export const PropertiesListingPage: React.FC<PropertiesListingPageProps> = ({ in
             <div className="space-y-1">
               <label className="text-[11px] font-semibold text-[#475569] uppercase">Sector / Block</label>
               <select
+                aria-label="Sector / Block"
                 value={selectedSector}
                 onChange={(e) => setSelectedSector(e.target.value)}
                 disabled={!phaseSelected}

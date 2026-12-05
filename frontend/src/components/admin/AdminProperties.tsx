@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Eye, EyeOff, RefreshCw, ExternalLink, ShieldCheck, AlertCircle, Home, Plus, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, RefreshCw, ExternalLink, ShieldCheck, AlertCircle, Home, Plus, Trash2, Pencil } from 'lucide-react';
 import { api } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { withBase } from '../../config/basePath';
@@ -19,6 +19,15 @@ type Listing = {
   visibility?: string;
   isFeatured?: boolean;
   status?: string;
+  phase?: string;
+  sizeSqYards?: number;
+  description?: string;
+  streetNumber?: string;
+  plotNumber?: string;
+  fileNumber?: string;
+  contactPerson?: string;
+  contactPhone?: string;
+  contactWhatsApp?: string;
   published_at?: string | null;
   expires_at?: string | null;
   images?: string[];
@@ -33,14 +42,15 @@ const formatPrice = (p?: number, formatted?: string) => {
 };
 
 export const AdminProperties: React.FC = () => {
-  const { showToast, confirmAction, addProperty, deleteProperty } = useApp();
+  const { showToast, confirmAction, addProperty, updateProperty, deleteProperty } = useApp();
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  // Add-listing form (canonical write path -> PropertyController POST /properties).
+  // Add/edit listing form (canonical write path -> PropertyController POST/PATCH /properties).
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const emptyForm = {
     title: '', description: '', pricePKR: '', phase: 'Phase 1', sector: '', block: '',
@@ -124,7 +134,7 @@ export const AdminProperties: React.FC = () => {
     }
 
     const location = form.location.trim() || [form.sector.trim(), 'Taiser Town Scheme 45', 'Karachi'].filter(Boolean).join(', ');
-    const payload = {
+    const basePayload = {
       title: form.title.trim(),
       description: form.description.trim(),
       pricePKR,
@@ -142,25 +152,69 @@ export const AdminProperties: React.FC = () => {
       contactPerson: form.contactPerson.trim(),
       contactPhone: form.contactPhone.trim(),
       contactWhatsApp: form.contactWhatsApp.trim() || form.contactPhone.trim(),
-      images: [],
-      features: [],
-      isFeatured: false,
       possessionReady: form.status === 'Available',
-      mdaApproved: false,
-      listing_purpose: 'sale',
-      submit: false,
     };
+    const payload = editingId
+      ? basePayload
+      : { ...basePayload, images: [], features: [], isFeatured: false, mdaApproved: false, listing_purpose: 'sale', submit: false };
 
     setSaving(true);
-    const result = await addProperty(payload as unknown as Omit<Property, 'id' | 'createdDate'>);
-    setSaving(false);
-    if (!result.success) {
-      showToast('error', result.error || 'Could not create listing.');
+    if (editingId) {
+      const result = await updateProperty(editingId, payload as Partial<Property>);
+      setSaving(false);
+      if (!result.success) {
+        showToast('error', result.error || 'Could not update listing.');
+        return;
+      }
+      showToast('success', 'Listing updated. Approved public listings may require re-approval for public-facing edits.');
+    } else {
+      const result = await addProperty(payload as unknown as Omit<Property, 'id' | 'createdDate'>);
+      setSaving(false);
+      if (!result.success) {
+        showToast('error', result.error || 'Could not create listing.');
+        return;
+      }
+      showToast('success', 'Listing created as a private draft. Submit it for approval to make it public.');
+    }
+    setForm({ ...emptyForm });
+    setEditingId(null);
+    setShowForm(false);
+    await load();
+  };
+
+  const handleEdit = (listing: Listing) => {
+    setEditingId(listing.id);
+    setForm({
+      ...emptyForm,
+      title: listing.title || '',
+      description: listing.description || '',
+      pricePKR: listing.pricePKR !== undefined ? String(listing.pricePKR) : '',
+      phase: listing.phase || 'Phase 1',
+      sector: listing.sector || '',
+      block: listing.block || '',
+      streetNumber: listing.streetNumber || '',
+      plotNumber: listing.plotNumber || '',
+      fileNumber: listing.fileNumber || '',
+      sizeSqYards: listing.sizeSqYards !== undefined ? String(listing.sizeSqYards) : '',
+      type: listing.type || 'Residential Plot',
+      status: listing.status || 'Available',
+      location: listing.location || '',
+      contactPerson: listing.contactPerson || '',
+      contactPhone: listing.contactPhone || '',
+      contactWhatsApp: listing.contactWhatsApp || listing.contactPhone || '',
+    });
+    setShowForm(true);
+  };
+
+  const handleSubmitForApproval = async (listing: Listing) => {
+    setBusyId(listing.id);
+    const res = await api.submitPropertyForApproval(listing.id);
+    setBusyId(null);
+    if (!res.ok) {
+      showToast('error', res.body?.message || 'Could not submit listing for approval.');
       return;
     }
-    showToast('success', 'Listing created as a private draft. Submit it for approval to make it public.');
-    setForm({ ...emptyForm });
-    setShowForm(false);
+    showToast('success', res.body?.message || 'Listing submitted for approval.');
     await load();
   };
 
@@ -194,7 +248,7 @@ export const AdminProperties: React.FC = () => {
           <button onClick={() => void load()} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#E7C878] hover:bg-[#F3C464] text-[#0B1220] font-semibold text-sm">
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
-          <button onClick={() => setShowForm((v) => !v)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/90 hover:bg-emerald-400 text-[#0B1220] font-semibold text-sm">
+          <button onClick={() => { if (showForm) { setShowForm(false); setEditingId(null); setForm({ ...emptyForm }); } else { setShowForm(true); } }} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/90 hover:bg-emerald-400 text-[#0B1220] font-semibold text-sm">
             <Plus className="w-4 h-4" /> {showForm ? 'Cancel' : 'Add listing'}
           </button>
         </div>
@@ -202,7 +256,7 @@ export const AdminProperties: React.FC = () => {
 
       {showForm && (
         <form onSubmit={handleCreate} className="rounded-2xl border border-emerald-500/30 bg-[#0B1220] p-4 sm:p-5 space-y-4">
-          <h3 className="font-semibold text-white">New listing (saved to the agency's MariaDB records)</h3>
+          <h3 className="font-semibold text-white">{editingId ? 'Edit listing (PATCH /properties)' : 'New listing (saved to the agency\'s MariaDB records)'}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
             <label className="block"><span className="text-slate-400">Title *</span><input value={form.title} onChange={(e) => setField('title', e.target.value)} required className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white" /></label>
             <label className="block"><span className="text-slate-400">Price PKR *</span><input type="number" min="0" value={form.pricePKR} onChange={(e) => setField('pricePKR', e.target.value)} required className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white" /></label>
@@ -221,7 +275,7 @@ export const AdminProperties: React.FC = () => {
           </div>
           <label className="block text-sm"><span className="text-slate-400">Description</span><textarea value={form.description} onChange={(e) => setField('description', e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#07141E] px-3 py-2 text-white" /></label>
           <div className="flex items-center gap-2">
-            <button type="submit" disabled={saving} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#0B1220] font-semibold text-sm disabled:opacity-50">{saving ? 'Saving…' : 'Create draft listing'}</button>
+            <button type="submit" disabled={saving} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#0B1220] font-semibold text-sm disabled:opacity-50">{saving ? 'Saving…' : editingId ? 'Save changes' : 'Create draft listing'}</button>
             <span className="text-xs text-slate-500">Created as a private draft; submit for approval before publishing.</span>
           </div>
         </form>
@@ -330,6 +384,24 @@ export const AdminProperties: React.FC = () => {
                           >
                             {busy ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : isPublic ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                             {isPublic ? 'Hide' : 'Publish'}
+                          </button>
+                          {(listing.approval_status === 'draft' || listing.approval_status === 'rejected') && (
+                            <button
+                              onClick={() => void handleSubmitForApproval(listing)}
+                              disabled={busy}
+                              title="Submit for moderation"
+                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
+                              <ShieldCheck className="w-3.5 h-3.5" /> Submit
+                            </button>
+                          )}
+                          <button
+                            onClick={() => handleEdit(listing)}
+                            disabled={busy}
+                            title="Edit listing"
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            <Pencil className="w-3.5 h-3.5" /> Edit
                           </button>
                           <button
                             onClick={() => void handleDelete(listing)}

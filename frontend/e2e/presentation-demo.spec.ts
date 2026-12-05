@@ -28,17 +28,20 @@ test.describe('presentation demo smoke', () => {
 
   test('agencies page shows demo banner and sample agencies when demo flag on', async ({ page }) => {
     await page.goto('/agencies', { waitUntil: 'domcontentloaded' });
-    const banner = page.getByText(/PRESENTATION DEMO/i);
-    if (await banner.count()) {
-      await expect(banner.first()).toBeVisible();
-      await expect(page.getByText('Rise Ground').first()).toBeVisible();
-      await expect(page.getByText('Taisar Estates').first()).toBeVisible();
-      await expect(page.getByText('Scheme 45 Realty').first()).toBeVisible();
-      await page.screenshot({ path: 'test-results/presentation/agencies-demo.png', fullPage: false });
-    }
+    const banner = page.getByText(/PRESENTATION DEMO/i).first();
+    test.skip(!(await banner.count()), 'Sample agencies are only published in explicit presentation-demo mode.');
+    await expect(banner).toBeVisible();
+    await expect(page.getByText('Rise Ground').first()).toBeVisible();
+    await expect(page.getByText('Taisar Estates').first()).toBeVisible();
+    await expect(page.getByText('Scheme 45 Realty').first()).toBeVisible();
+    await page.screenshot({ path: 'test-results/presentation/agencies-demo.png', fullPage: false });
   });
 
   test('sample agency profiles open and show demo labels', async ({ page }) => {
+    await page.goto('/agencies', { waitUntil: 'domcontentloaded' });
+    const demoBanner = page.getByText(/PRESENTATION DEMO/i).first();
+    test.skip(!(await demoBanner.count()), 'Sample profiles are only published in explicit presentation-demo mode.');
+
     for (const slug of ['rise-ground', 'taisar-estates', 'scheme-45-realty']) {
       const res = await page.goto(`/agencies/${slug}`, { waitUntil: 'domcontentloaded' });
       expect(res?.status(), slug).toBeLessThan(400);

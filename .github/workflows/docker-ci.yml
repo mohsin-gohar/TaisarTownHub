@@ -381,7 +381,7 @@ jobs:
           backend_base = env_of(base, "backend")
           for key in ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI"):
               assert key in backend_base, f"backend must receive {key}"
-          assert backend_base["GOOGLE_REDIRECT_URI"] == "https://api.taisartownhub.com/api/auth/google/callback"
+          assert backend_base["GOOGLE_REDIRECT_URI"] == "https://taisartownhub.com/api/auth/google/callback"
           worker_base = env_of(base, "worker")
           for key in ("MAIL_MAILER", "MAIL_HOST", "MAIL_PORT", "MAIL_USERNAME", "MAIL_FROM_ADDRESS", "FRONTEND_URL"):
               assert key in worker_base, f"worker must receive {key}"

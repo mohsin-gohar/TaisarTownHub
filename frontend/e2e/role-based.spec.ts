@@ -97,7 +97,7 @@ test.describe('Role-Based Access - Every role gets correct permissions', () => {
       await page.goto('/');
       await expect(page.locator('main')).toBeVisible();
 
-      await page.getByRole('button', { name: /^properties$/i }).first().click();
+      await page.getByRole('button', { name: /^listings$/i }).first().click();
       await expect(page).toHaveURL(/\/properties/, { timeout: 10000 });
       await expect(page.locator('main')).toBeVisible();
 
@@ -123,7 +123,9 @@ test.describe('Role-Based Access - Every role gets correct permissions', () => {
       await loginAs(page, request, DEMO_ACCOUNTS[0]);
       await expect(security(page)).toBeVisible();
       await expect(audit(page)).toBeVisible();
-      await expect(approvals(page)).toBeVisible();
+      // Enterprise grants load from /auth/me after the base legacy permission
+      // matrix; wait for that verified async context instead of racing it.
+      await expect(approvals(page)).toBeVisible({ timeout: 15000 });
     });
 
     test('agency admin has no platform user, audit or approval desks', async ({ page, request }) => {

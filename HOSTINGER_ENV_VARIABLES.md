@@ -123,7 +123,7 @@ For each variable: name, frontend/backend, required/optional, exact value or sou
 | `SENTRY_DSN` | Backend | Optional (monitoring) | Not configured | Yes | No (DSN public) |
 | `LOGROCKET_APP_ID` | Backend | Optional (monitoring) | Not configured | Yes | No |
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_DEFAULT_REGION` / `AWS_BUCKET` / `AWS_URL` / `AWS_ENDPOINT` / `AWS_USE_PATH_STYLE_ENDPOINT` | Backend | Only if S3 disk used | Blank — local private disks | Yes | **Yes** |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI` | Backend | Only if Google OAuth enabled | Blank — optional; redirect `https://api.taisartownhub.com/api/auth/google/callback` | Yes | **Yes** |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI` | Backend | Only if Google OAuth enabled | Blank — optional; redirect `https://taisartownhub.com/api/auth/google/callback` | Yes | **Yes** |
 | `AGENCY_DOMAIN` | Backend | Optional | `taisartownhub.com` | Yes | No |
 | `TENANT_ISOLATION_MODE` / `DEFAULT_TENANT_ID` / `TENANT_KEY_HEADER` | Backend | Optional | `database` / `taisar-town-hub` / `X-Agency-Id` | Yes | No |
 | `API_RATE_LIMIT_PER_MINUTE` / `LOGIN_RATE_LIMIT_PER_MINUTE` / `REGISTER_RATE_LIMIT_PER_MINUTE` | Backend | Optional (defaults in code) | `60` / `5` / `3` | Yes | No |

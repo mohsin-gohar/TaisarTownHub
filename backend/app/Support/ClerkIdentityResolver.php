@@ -164,6 +164,16 @@ class ClerkIdentityResolver
                 'clerk_linked_at' => null,
             ])->save();
 
+            // Clear stale linked rows; keep history but mark revoked.
+            DB::table('clerk_identity_links')
+                ->where('clerk_user_id', $clerkUserId)
+                ->where('status', 'linked')
+                ->update([
+                    'status' => 'revoked',
+                    'reason' => 'clerk_identity_revoked',
+                    'updated_at' => now(),
+                ]);
+
             ClerkIdentityLink::insertOrIgnore([
                 'clerk_user_id' => $clerkUserId,
                 'email' => $this->normalizeEmail($user->email),

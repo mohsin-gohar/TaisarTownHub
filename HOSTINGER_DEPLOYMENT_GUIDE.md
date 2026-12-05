@@ -204,3 +204,12 @@ Full plan: `docs/PHASE_11_PRODUCTION_SMOKE_TEST_PLAN.md`, `docs/PHASE_12_PRODUCT
 4. Import frontend env (`.env.production` content above) — fixes the "Didn't import" error.
 5. Provision backend on capable host with the backend env template.
 6. Run smoke tests, then go-live checklist.
+
+## CURRENT CANONICAL ARCHITECTURE (overrides historical steps above)
+
+- **Hostinger shared profile:** `backend/.env.hostinger-shared.example`; PHP 8.3; MariaDB; no assumed Redis, Docker, persistent workers, Supervisor, or ClamAV daemon. `QUEUE_CONNECTION=database`, `CACHE_STORE=database`, `SESSION_DRIVER=database`; scheduler `* * * * * php artisan schedule:run`; `queue:work ... --stop-when-empty` only if the plan permits CLI cron; otherwise use safe synchronous queueing after verification. No automatic Composer migration; `php artisan migrate --force` only after backup + explicit authorization + isolated dry-run. `APP_KEY` out-of-band; never read/print/regenerate here. Payments `PAYMENTS_ENABLED=false`. R2/ClamAV not assumed.
+- **Optional VPS profile:** `deployment/hostinger-vps/.env.example` + `deployment/hostinger-vps/`; Redis/persistent workers/ClamAV only after verifying availability. Not the shared-Hostinger claim.
+- **Frontend:** `https://taisartownhub.com`; **API:** `https://taisartownhub.com/api`; fallback `/api`. `APP_URL=https://taisartownhub.com`, `FRONTEND_URL=https://taisartownhub.com`. Separate optional Vercel/VPS configs not canonical Hostinger production.
+- **Google OAuth callback:** `https://taisartownhub.com/api/auth/google/callback`; register exactly in Google Cloud Console. No `https://api.taisartownhub.com/api/auth/google/callback` in canonical shared profile. **No OAuth provider credentials created.**
+- **Current repository:** `repair/complete-audit-20261201`. Historical `deploy/production-*` commits/branches above not merged. No production deploy performed in this session.
+- Details: `AUDIT/HOSTINGER_DEPLOYMENT_GUIDE.md`, `AUDIT/HOSTINGER_DEPLOYMENT_READINESS.md`, `AUDIT/HOSTINGER_ROLLBACK_GUIDE.md`, `AUDIT/FINAL_RELEASE_SIGNOFF.md`.

@@ -132,7 +132,7 @@ public function index(Request $request)
 
 public function store(Request $request)
     {
-        $agencyId = $this->agencyId($request);
+        $agencyId = $this->requireAgency($request);
         // Creating a deal is a finance operation. The previous gate used
         // `manage_deals` / `finance.manage_deals`, which exist in no role or
         // permission catalogue, so no real agency role could ever create a
@@ -371,9 +371,19 @@ public function update(Request $request, string $id)
                 if ($newStatus === 'Cancelled') {
                     $data['dealStatus'] = 'Cancelled';
                 }
+
+                // `status` is an input alias, never a persisted database column.
+                unset($data['status']);
+                if ($newStatus !== null) {
+                    $data['dealStatus'] = $newStatus;
+                }
+            } else {
+                unset($data['status']);
             }
 
             $transaction->update($data);
+            // Agreement and advance edits must not leave stale derived money.
+            $transaction->refresh()->recalculateStatus();
 
             return ['transaction' => $transaction->fresh()->load(['payments', 'commissions'])];
         }, 3);
@@ -624,7 +634,15 @@ public function update(Request $request, string $id)
         $transaction = $this->findScoped($agencyId, $id, $request->user());
 
         $payments = $transaction->payments()->orderBy('received_at')->get();
-        $totalCollected = (float) $payments->sum('amount');
+        // Positive refunds reduce collected money exactly once.
+        $totalCollected = $payments->reduce(
+            fn (float $total, TransactionPayment $payment) => $total + (
+                $payment->type === 'refund'
+                    ? -abs((float) $payment->amount)
+                    : (float) $payment->amount
+            ),
+            0.0
+        );
         $agreementAmount = (float) $transaction->agreementAmountPKR;
 
         return response()->json([
@@ -690,6 +708,8 @@ public function update(Request $request, string $id)
                 'numeric',
                 'max:999999999999',
                 function ($attribute, $value, $fail) use ($request) {
+                    // Historical negative-refund payloads are accepted for
+                    // compatibility; refunds are stored as positive amounts.
                     if ($value < 0 && ($request->type ?? 'advance') !== 'refund') {
                         $fail('Negative amounts are only allowed for refund payments.');
                     }
@@ -719,17 +739,15 @@ public function update(Request $request, string $id)
                 return [null, null];
             }
 
-            // Refunds are stored as negative amounts so they reduce collected totals.
+            // The database requires nonnegative amounts. Refunds are positive
+            // rows with type=refund; totalPaid()/reports subtract them once.
             $isRefund = $request->get('type', 'advance') === 'refund';
-            $amount = (float) $request->amount;
-            if ($isRefund) {
-                $amount = -abs($amount);
-            }
+            $amount = abs((float) $request->amount);
 
-            // Overpayment guard: collected + amount must not exceed agreement
+            // Overpayment guard applies to money received, not refunds.
             $existingCollected = (float) $locked->totalPaid();
             $agreementAmount = (float) $locked->agreementAmountPKR;
-            if ($existingCollected + $amount > $agreementAmount) {
+            if (!$isRefund && $existingCollected + $amount > $agreementAmount) {
                 return [null, [
                     'overpayment' => true,
                     'collected' => $existingCollected,
@@ -738,7 +756,7 @@ public function update(Request $request, string $id)
                 ]];
             }
 
-            if ($isRefund && $existingCollected + $amount < 0) {
+            if ($isRefund && $amount > $existingCollected + 0.00001) {
                 return [null, [
                     'invalid_refund' => true,
                     'collected' => $existingCollected,
@@ -1076,10 +1094,7 @@ public function update(Request $request, string $id)
             abort(404, 'Commission not found.');
         }
 
-        $commission = Commission::where('id', $id)
-            ->when($agencyId !== null, fn ($q) => $q->where('agency_id', $agencyId))
-            ->firstOrFail();
-
+        // Validate before opening the transaction.
         $request->validate([
             'status' => 'required|in:pending,accrued,paid,cancelled',
             'notes' => 'nullable|string|max:1000',
@@ -1090,11 +1105,27 @@ public function update(Request $request, string $id)
             return response()->json(['success' => false, 'message' => 'Invalid commission status.'], 422);
         }
 
-        $from = $commission->status;
-        $commission->update([
-            'status' => $request->status,
-            'notes' => $request->notes ?? $commission->notes,
-        ]);
+        // Serialize status transitions and keep payout timestamps truthful.
+        [$from, $commission] = DB::transaction(function () use ($request, $id, $agencyId): array {
+            $commission = Commission::where('id', $id)
+                ->when($agencyId !== null, fn ($q) => $q->where('agency_id', $agencyId))
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $from = $commission->status;
+            $status = $request->status;
+            $commission->update([
+                'status' => $status,
+                'notes' => $request->notes ?? $commission->notes,
+                'accrued_at' => $status === 'accrued'
+                    ? ($commission->accrued_at ?? now())
+                    : $commission->accrued_at,
+                'paid_at' => $status === 'paid' ? now() : $commission->paid_at,
+                'paid_by' => $status === 'paid' ? $request->user()->id : $commission->paid_by,
+            ]);
+
+            return [$from, $commission->fresh()];
+        }, 3);
 
         $this->writeAudit($request, 'commission.status_change', $commission->id, "Commission status changed from {$from} to {$request->status}", [
             'agency_id' => $commission->agency_id,
@@ -1173,30 +1204,51 @@ public function update(Request $request, string $id)
         }
         $dealAgreed = (clone $deals)->whereNull('voided_at')->selectRaw('COUNT(*) AS n, COALESCE(SUM(agreementAmountPKR), 0) AS total')->first();
 
+        // Only payments on live, unvoided, same-tenant parents are reportable.
         $collected = DB::table('transaction_payments')
-            ->whereNull('deleted_at')
-            ->whereBetween('received_at', [$from, $to]);
+            ->join('transactions', function ($join) {
+                $join->on('transactions.id', '=', 'transaction_payments.transaction_id')
+                    ->whereColumn('transactions.agency_id', '=', 'transaction_payments.agency_id');
+            })
+            ->whereNull('transaction_payments.deleted_at')
+            ->whereNull('transactions.deleted_at')
+            ->whereNull('transactions.voided_at')
+            ->whereBetween('transaction_payments.received_at', [$from, $to]);
         if ($agencyId !== null) {
-            $collected->where('agency_id', $agencyId);
+            $collected->where('transaction_payments.agency_id', $agencyId);
         }
-        $collected = $collected->selectRaw('COALESCE(SUM(amount), 0) AS total, COUNT(*) AS n')->first();
+        $collected = $collected->selectRaw(
+            'COALESCE(SUM(CASE WHEN transaction_payments.type = ? THEN -ABS(transaction_payments.amount) ELSE transaction_payments.amount END), 0) AS total, COUNT(*) AS n',
+            ['refund']
+        )->first();
 
-        // Commission aggregations
+        // Commission aggregations also require a live, unvoided parent deal.
+        $commissionParentJoin = function ($join) {
+            $join->on('transactions.id', '=', 'commissions.transaction_id')
+                ->whereColumn('transactions.agency_id', '=', 'commissions.agency_id');
+        };
         $paidCommissions = DB::table('commissions')
-            ->whereBetween('created_at', [$from, $to])
-            ->where('status', 'paid');
+            ->join('transactions', $commissionParentJoin)
+            ->whereNull('transactions.deleted_at')
+            ->whereNull('transactions.voided_at')
+            // Paid commissions are reported in their payout period, not creation.
+            ->whereBetween('commissions.paid_at', [$from, $to])
+            ->where('commissions.status', 'paid');
         if ($agencyId !== null) {
-            $paidCommissions->where('agency_id', $agencyId);
+            $paidCommissions->where('commissions.agency_id', $agencyId);
         }
-        $paidCommissions = $paidCommissions->sum('amount');
+        $paidCommissions = $paidCommissions->sum('commissions.amount');
 
         $pendingCommissions = DB::table('commissions')
-            ->whereBetween('created_at', [$from, $to])
-            ->whereIn('status', ['pending', 'accrued']);
+            ->join('transactions', $commissionParentJoin)
+            ->whereNull('transactions.deleted_at')
+            ->whereNull('transactions.voided_at')
+            ->whereBetween('commissions.created_at', [$from, $to])
+            ->whereIn('commissions.status', ['pending', 'accrued']);
         if ($agencyId !== null) {
-            $pendingCommissions->where('agency_id', $agencyId);
+            $pendingCommissions->where('commissions.agency_id', $agencyId);
         }
-        $pendingCommissions = $pendingCommissions->sum('amount');
+        $pendingCommissions = $pendingCommissions->sum('commissions.amount');
 
         // Expense aggregations
         $expenses = DB::table('expenses')

@@ -165,6 +165,11 @@ class ClerkWebhookController extends Controller
                 'clerk_linked_at' => null,
             ])->save();
 
+            // Clear stale linked rows; keep history but mark revoked.
+            \App\Models\ClerkIdentityLink::where('clerk_user_id', $clerkUserId)
+                ->where('status', 'linked')
+                ->update(['status' => 'revoked', 'reason' => 'clerk_user_deleted', 'updated_at' => now()]);
+
             $email = $this->primaryEmail($data);
 
             \App\Models\ClerkIdentityLink::insertOrIgnore([

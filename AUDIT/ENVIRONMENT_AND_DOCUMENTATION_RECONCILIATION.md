@@ -2,7 +2,7 @@
 
 ## Current truth in this working tree
 
-Architecture is **not changed**: Hostinger React SPA + Laravel 12 + MariaDB. No D1, no second app DB, no VPS migration, no Sanctum/React/Laravel replacement. `eventshub.site` untouched. **No production `.env`, `APP_KEY`, secret, or `.env` backup was read/written/printed.** `APP_KEY` untouched. No `migrate:fresh`, `db:wipe`, `DROP DATABASE`, destructive SQL, production restore, customer deletion. No paid resource / payment enabled. No force-push / history rewrite.
+Architecture is **not changed**: Hostinger React SPA + Laravel 12 + MariaDB. No D1, no second app DB, no VPS migration, no Sanctum/React/Laravel replacement. `eventshub.site` untouched. **No production `.env`, `APP_KEY`, secret, or `.env` backup was read/written/printed.** `APP_KEY` untouched. One `php artisan migrate:fresh --seed --force` was run only against a brand-new empty local E2E database `taisartownhub_e2e_20261204` on port 3307, after verifying the schema did not already exist. No existing database was reset; no `db:wipe`, `DROP DATABASE`, production restore, or customer deletion. No paid resource / payment enabled. No force-push / history rewrite.
 
 ### API base URL — `FIXED`
 - `frontend/src/services/api.ts`: `VITE_API_URL || (PROD ? '/api' : 'http://127.0.0.1:8080/api')`. Production same-origin `https://taisartownhub.com/api`. No `https://api.taisartownhub.com/api` fallback. No wildcard CORS.
@@ -20,8 +20,12 @@ Architecture is **not changed**: Hostinger React SPA + Laravel 12 + MariaDB. No 
 - Canonical architecture says private R2 bytes only; current template does **not** prove R2 enabled. **BLOCKED** no R2. Remote scanner opt-in `MALWARE_SCANNER=remote` + `MALWARE_REMOTE_*`; default `clamav`; fail-closed preserved. **BLOCKED** no remote scanner. No `proc_open` production claim. `MALWARE_SCAN_ENABLED=false` **only** in `phpunit.xml` test environment; production docs require true. `MALWARE_SCAN_FAIL_CLOSED=false` test override only.
 - `R2_*` / `CLAMAV_*` secrets not in repo. No `R2_URL` public. No printing.
 
-### Tests
-- Backend tests use `phpunit.xml` test-only `APP_KEY`; `DB_DATABASE=taisartownhub_test`, `DB_HOST=127.0.0.1`. In this session, tests ran with `DB_PORT=3307`, `DB_USERNAME=root`, empty `DB_PASSWORD`, isolated `taisartownhub_test`. **Not production.** No `migrate:fresh`.
+### Hostinger shared vs VPS (FIXED)
+- ackend/.env.hostinger-shared.example + deployment/hostinger/backend.env.example + deployment/hostinger-vps/.env.example. Shared: no Redis/Docker/ClamAV persistent worker. QUEUE_CONNECTION=database, CACHE_STORE=database, SESSION_DRIVER=database. ackend/.env.production.example no edis. Optional VPS preserved. No production secrets.
+- composer.json setup no key:generate, no migrate --force; post-create-project-cmd no migrate/key:generate. .env.example no key-gen. AUDIT/HOSTINGER_*.
+- **Google OAuth FIXED:** canonical GOOGLE_REDIRECT_URI=https://taisartownhub.com/api/auth/google/callback. Not provider-created.
+- **Malware defaults FIXED:** malware.enabled=true, ail_closed=true; scanner=clamav. phpunit.xml forces disabled test-only. ### Tests
+- Backend tests use `phpunit.xml` test-only `APP_KEY`; full suite ran with `DB_HOST=127.0.0.1`, `DB_PORT=3307`, `DB_DATABASE=taisartownhub_dc_test_20261204`, local test root account. **Not production.** A separate Playwright API DB `taisartownhub_e2e_20261204` was created empty and seeded using `migrate:fresh --seed --force`; no existing local data was wiped.
 - `RefreshDatabase` migrations; harmless fixtures; no real customer rows.
 
 ### Historical docs conflict

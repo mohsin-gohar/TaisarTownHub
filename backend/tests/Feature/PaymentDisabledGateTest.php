@@ -15,11 +15,6 @@ class PaymentDisabledGateTest extends EnterpriseTestCase
         config(['payments.enabled' => false]);
     }
 
-    public function test_default_is_off(): void
-    {
-        $this->assertFalse((bool) config('payments.enabled'));
-    }
-
     public function test_subscription_checkout_rejected_while_disabled(): void
     {
         $user = $this->makeUser('super_admin');
@@ -62,5 +57,44 @@ class PaymentDisabledGateTest extends EnterpriseTestCase
         $this->postJson('/api/payments/webhook/flutterwave', ['event' => 'charge.completed'])
             ->assertStatus(503)
             ->assertJson(['success' => false, 'code' => 'payments_disabled']);
+    }
+
+    public function test_stripe_status_does_not_call_external_gateway_while_disabled(): void
+    {
+        [$user, $agency] = $this->agencyUser(['agency.subscribe']);
+
+        $plan = \App\Models\SubscriptionPlan::create([
+            'key' => 'stripe-status-plan',
+            'name' => 'Stripe Status Plan',
+            'price' => 5000,
+            'currency' => 'PKR',
+            'interval' => 'month',
+            'is_active' => true,
+        ]);
+
+        $invoice = \App\Models\SubscriptionInvoice::create([
+            'id' => 'inv_stripe_status_test',
+            'invoice_number' => 'INV-STATUS-1',
+            'agency_id' => $agency->id,
+            'plan_id' => $plan->id,
+            'amount_pkr' => 5000,
+            'tax_pkr' => 0,
+            'total_pkr' => 5000,
+            'currency' => 'PKR',
+            'status' => 'pending',
+            'stripe_invoice_id' => 'in_should_not_be_called',
+        ]);
+
+        $gateway = \Mockery::mock(\App\Services\StripeInvoiceGateway::class);
+        $gateway->shouldNotReceive('hostedUrl');
+        $this->app->instance(\App\Services\StripeInvoiceGateway::class, $gateway);
+
+        $token = $this->tokenFor($user);
+        $this->withHeaders($this->authHeaders($token))
+            ->getJson('/api/payments/invoices/stripe/' . $invoice->id)
+            ->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.id', $invoice->id)
+            ->assertJsonPath('data.hosted_invoice_url', null);
     }
 }

@@ -24,7 +24,7 @@ test.describe('code-split public routes', () => {
     await page.goto('/');
     await expect(page.locator('main')).toBeVisible();
 
-    await page.locator('nav button:has-text("Properties")').first().click();
+    await page.getByRole('button', { name: 'Listings', exact: true }).first().click();
     await expect(page).toHaveURL(/\/properties/);
     await expect(page.locator('main h1').first()).toContainText(/Propert/i);
     await expect(page.getByText(FALLBACK_TEXT, { exact: true })).toHaveCount(0);

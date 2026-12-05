@@ -391,5 +391,52 @@ class PropertyLifecycleTest extends EnterpriseTestCase
 
         $this->assertDatabaseHas('properties', ['id' => $id, 'deleted_at' => null, 'approval_status' => 'draft', 'visibility' => 'private']);
         $this->assertDatabaseHas('audit_logs', ['action' => 'property.restore', 'entity_id' => $id]);
+        // Public marketplace must not show a restored private draft.
+        $this->app['auth']->forgetGuards();
+        $this->getJson("/api/properties/{$id}")->assertStatus(404);
+        // Legacy mirror restored idempotently.
+        $this->assertDatabaseHas('business_records', ['collection' => 'properties', 'record_id' => $id, 'deleted_at' => null]);
+        $this->assertDatabaseHas('property_status_history', ['property_id' => $id, 'to_status' => 'draft']);
+    }
+
+    public function test_repeated_restore_is_idempotent_and_cross_agency_is_denied(): void
+    {
+        [$agent, $agency] = $this->agencyUser($this->agentPermissions());
+        [$other] = $this->agencyUser($this->agentPermissions());
+        $headers = $this->authHeaders($this->tokenFor($agent));
+
+        $id = $this->postJson('/api/properties', $this->basePayload(['title' => 'Repeat Restore']), $headers)->assertStatus(201)->json('id');
+        $this->deleteJson("/api/properties/{$id}", [], $headers)->assertStatus(200);
+
+        $this->postJson("/api/properties/{$id}/restore", [], $headers)->assertStatus(200)->assertJsonPath('property.approval_status', 'draft');
+        // Repeated restore succeeds but does not alter canonical data.
+        $this->postJson("/api/properties/{$id}/restore", [], $headers)->assertStatus(200)->assertJsonPath('success', true);
+        $this->assertDatabaseHas('properties', ['id' => $id, 'approval_status' => 'draft', 'visibility' => 'private', 'deleted_at' => null]);
+
+        // Re-delete, then attempt cross-agency restore.
+        $this->deleteJson("/api/properties/{$id}", [], $headers)->assertStatus(200);
+        $this->postJson("/api/properties/{$id}/restore", [], $this->authHeaders($this->tokenFor($other)))->assertStatus(404);
+        $this->assertSoftDeleted('properties', ['id' => $id]);
+
+        // Unauthorized role in owning agency cannot restore.
+        $member = $this->makeUser('operator');
+        $role = $this->makeRole('agency', 'viewer', ['properties.view']);
+        $this->makeMember($member, $agency, $role);
+        $this->deleteJson("/api/properties/{$id}", [], $headers); // already deleted; harmless
+        $this->postJson("/api/properties/{$id}/restore", [], $this->authHeaders($this->tokenFor($member)))->assertStatus(403);
+        // Nonexistent record.
+        $this->postJson('/api/properties/prop_missing/restore', [], $this->authHeaders($this->tokenFor($agent)))->assertStatus(404);
+    }
+
+    public function test_restore_rolls_back_completely_on_transition_or_mirror_failure(): void
+    {
+        [$agent] = $this->agencyUser($this->agentPermissions());
+        $headers = $this->authHeaders($this->tokenFor($agent));
+        $id = $this->postJson('/api/properties', $this->basePayload(['title' => 'Atomic Restore']), $headers)->assertStatus(201)->json('id');
+        $this->deleteJson("/api/properties/{$id}", [], $headers)->assertStatus(200);
+
+        \App\Models\PropertyStatusHistory::creating(function (): void { throw new \RuntimeException('transition failure'); });
+        $this->postJson("/api/properties/{$id}/restore", [], $headers)->assertStatus(500);
+        $this->assertSoftDeleted('properties', ['id' => $id]);
     }
 }

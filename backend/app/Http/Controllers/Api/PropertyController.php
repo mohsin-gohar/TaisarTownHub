@@ -557,34 +557,58 @@ class PropertyController extends Controller
     {
         $this->requireAny($request, ['properties.delete', 'delete_properties']);
 
-        $property = Property::withTrashed()->findOrFail($id);
         $agencyId = $this->agencyId($request);
-        $this->assertCanManage($request, $property, $agencyId);
 
-        if (!$property->trashed()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Listing is already active.',
-                'property' => $property,
+        $result = DB::transaction(function () use ($request, $id, $agencyId): array {
+            $property = Property::withTrashed()->whereKey($id)->lockForUpdate()->firstOrFail();
+
+            // Re-check ownership INSIDE the transaction/lock.
+            $this->assertCanManage($request, $property, $agencyId);
+
+            $wasRestored = false;
+
+            if ($property->trashed()) {
+                $previousStatus = $property->approval_status;
+                $previousDeletedAt = $property->deleted_at;
+
+                $property->deleted_at = null;
+                $property->deletedBy = null;
+                $property->approval_status = 'draft';
+                $property->visibility = 'private';
+                $property->save();
+
+                // All field changes above are part of ONE transaction.
+                $property->refresh();
+
+                // Audited transition must be rethrown so a partial restore rolls back.
+                $this->recordTransition(
+                    $property,
+                    $previousStatus,
+                    'draft',
+                    'Restored soft-deleted listing as private draft' . ($previousDeletedAt ? " (was deleted_at {$previousDeletedAt})" : ''),
+                    rethrow: true
+                );
+
+                // A restore must roll back if the compatibility mirror fails.
+                $this->mirrorToLegacyStore($property, 'update', true);
+                $wasRestored = true;
+            }
+
+            $this->writeAudit($request, 'property.restore', $property->id, "Property restored: {$property->title}", [
+                'agency_id' => $property->agency_id,
+                'entity_type' => 'property',
+                'entity_id' => $property->id,
             ]);
-        }
 
-        $property->restore();
-        $property->deletedBy = null;
-        $property->approval_status = 'draft';
-        $property->visibility = 'private';
-        $property->save();
+            return ['property' => $property, 'wasRestored' => $wasRestored];
+        });
 
-        $this->mirrorToLegacyStore($property, 'update');
-        $this->writeAudit($request, 'property.restore', $property->id, "Property restored: {$property->title}", [
-            'agency_id' => $property->agency_id,
-            'entity_type' => 'property',
-            'entity_id' => $property->id,
-        ]);
+        $property = $result['property'];
+        $wasRestored = (bool) $result['wasRestored'];
 
         return response()->json([
             'success' => true,
-            'message' => 'Listing restored as a private draft.',
+            'message' => $wasRestored ? 'Listing restored as a private draft.' : 'Listing is already active.',
             'property' => $property,
         ]);
     }
@@ -982,7 +1006,7 @@ class PropertyController extends Controller
         }
     }
 
-    private function recordTransition(Property $property, ?string $from, string $to, ?string $reason): void
+    private function recordTransition(Property $property, ?string $from, string $to, ?string $reason, bool $rethrow = false): void
     {
         try {
             PropertyStatusHistory::create([
@@ -995,7 +1019,10 @@ class PropertyController extends Controller
                 'created_at' => now(),
             ]);
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('Status history write failed', ['error' => $e->getMessage()]);
+            \Illuminate\Support\Facades\Log::warning('Status history write failed', ['error' => $e->getMessage(), 'property_id' => $property->id]);
+            if ($rethrow) {
+                throw $e;
+            }
         }
     }
 
@@ -1046,7 +1073,7 @@ class PropertyController extends Controller
     }
 
     /** Mirror the relational row into the legacy business_records store. */
-    private function mirrorToLegacyStore(Property $property, string $mode): void
+    private function mirrorToLegacyStore(Property $property, string $mode, bool $throwOnFailure = false): void
     {
         try {
             if ($mode === 'delete') {
@@ -1067,7 +1094,19 @@ class PropertyController extends Controller
                 ->where('record_id', $property->id)
                 ->update(['agency_id' => $property->agency_id, 'deleted_at' => null]);
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('Legacy property mirror failed', ['error' => $e->getMessage()]);
+            \Illuminate\Support\Facades\Log::error('Legacy property mirror failed', [
+                'error' => $e->getMessage(),
+                'exception' => get_class($e),
+                'mode' => $mode,
+                'property_id' => $property->id,
+                'agency_id' => $property->agency_id,
+                'correlation_id' => request()?->header('X-Request-Id') ?? request()?->header('X-Correlation-Id'),
+            ]);
+            // Only restoration uses the canonical row and mirror in one DB transaction.
+            // Other legacy workflows retain their existing best-effort behavior.
+            if ($throwOnFailure) {
+                throw $e;
+            }
         }
     }
 

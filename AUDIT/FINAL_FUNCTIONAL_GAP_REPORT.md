@@ -6,18 +6,26 @@ Status vocabulary only: `REVIEWED`, `PASS`, `FIXED`, `BLOCKED`, `PENDING OWNER D
 
 ### Property persistence — `FIXED`
 - **Before:** `AppContext.addProperty` only `setProperties`, toasted "saved locally — backend sync not yet wired for properties"; `updateProperty`/`deleteProperty`/`restoreProperty` only mutated local state. `api.submitProperty` existed but unused. No public-property creation form in `AdminProperties`.
-- **After:** context property actions are async and call canonical `PropertyController`; no local-only success. `properties` removed from legacy workspace autosave write; server projection re-read + `mapApiProperty`. Duplicate check retained. No false `saved` on API error. `api.createProperty/updateProperty/deleteProperty/restoreProperty`. `AdminProperties` "Add listing" form + Delete + existing Publish/Hide + Refresh + View agencies. Backend `POST /properties`, `PATCH`, `DELETE`, `POST .../restore`, `POST .../visibility`, moderation unchanged.
+- **After:** context property actions are async and call canonical `PropertyController`; no local-only success. `properties` removed from legacy workspace autosave write; server projection re-read + `mapApiProperty`. Duplicate check retained. No false `saved` on API error. `api.createProperty/updateProperty/deleteProperty/restoreProperty`. `AdminProperties` "Add listing" + **Edit** + **Submit for moderation** + Delete + existing Publish/Hide + Refresh + View agencies. Backend `POST /properties`, `PATCH`, `DELETE`, `POST .../restore`, `POST .../visibility`, moderation unchanged.
 - **Backend restore added:** `Property::withTrashed()->restore()`, `draft`+`private`, audit, mirror. Route `POST /api/properties/{id}/restore`.
-- **Persistence:** relational `properties` canonical; `business_records.properties` mirror; no `forceDelete`, no destructive SQL, no `migrate:fresh`/`db:wipe`/`DROP DATABASE`, no production restore.
-- **Tests:** `PropertyLifecycleTest` 14 incl. new `test_soft_deleted_listing_is_restored_as_private_draft`; full backend **645 passed / 6833 assertions**; frontend `npm run verify` **183** + lint + build + bundle.
+- **Persistence:** relational `properties` canonical; `business_records.properties` mirror; no `forceDelete`, no production restore, no existing/production DB reset. A single `migrate:fresh --seed --force` was used only on a newly created empty isolated E2E DB after checking the schema did not exist; no `db:wipe` or `DROP DATABASE`.
+- **Tests:** `PropertyLifecycleTest` 16 incl. new `test_soft_deleted_listing_is_restored_as_private_draft`; full backend **649 passed / 6860 assertions**; frontend `npm run verify` **183** + lint + build + bundle.
 - **Not done:** legacy-only `business_records` → `properties` promotion; `APP_KEY` untouched; no production deploy.
 
+
+### Atomic restore + mirror reliability — FIXED`n- estore() uses DB::transaction + lockForUpdate + ownership re-check + deleted_at/deletedBy + draft/private + PropertyStatusHistory + mirrorToLegacyStore; any transition/mirror failure rolls back. Repeated restore idempotent. mirrorToLegacyStore idempotent, no legacy-as-source, Log::error, rethrows. No silent success. Tests incl. cross-agency/unauthorized/nonexistent/public/rollback/mirror.
 ### Payments default-off — `FIXED`
 - `config/payments.php` `enabled=env('PAYMENTS_ENABLED', false)`. `EnsurePaymentsEnabled` returns **503** `payments_disabled`.
 - Applied to `POST /payments/subscription/checkout`, `GET /payments/flutterwave/verify/{tx_ref}`, `POST /payments/invoices/stripe`, `POST /payments/webhook/stripe`, `POST /payments/webhook/flutterwave`. (`GET /payments/invoices/stripe/{invoice}` status read not gated; no mutation.)
 - No Stripe/Flutterwave call, subscription change, order, or webhook processing while disabled. No paid gateway enabled/purchased. Checkout UI hidden/absent (no checkout UI exists). `.env.example` + production example `PAYMENTS_ENABLED=false`.
-- **Tests:** `PaymentDisabledGateTest` 6; `StripeInvoicingTest` + `PaymentGatewayTest` explicitly enable in isolation; full suite passes.
+- **Tests:** `PaymentDisabledGateTest` 6 + `PaymentDefaultConfigurationTest` 2; `StripeInvoicingTest` + `PaymentGatewayTest` explicitly enable in isolation; full suite passes.
 - **Online payment activation:** `PENDING OWNER DECISION`; keys not set; not tested against live gateway; no fake success.
+
+### Stripe status + independent default — FIXED
+- GET /payments/invoices/stripe/{invoice} while PAYMENTS_ENABLED=false does NOT call StripeInvoiceGateway::hostedUrl; no outbound Stripe; no mutation; hosted_invoice_url=null; local authorized fields; ownership/agency checks. PaymentDefaultConfigurationTest proves shipped default off separately; PaymentDisabledGateTest::setUp no longer tautological. Stripe status covered. STRIPE... no secret.
+- composer.json no key:generate; no auto migration in composer setup; post-create-project-cmd no migration.
+- **Hostinger FIXED:** shared .env.hostinger-shared.example; no Redis; QUEUE=database, CACHE=database, SESSION=database; canonical https://taisartownhub.com/api; GOOGLE_REDIRECT_URI=https://taisartownhub.com/api/auth/google/callback. See AUDIT/HOSTINGER_DEPLOYMENT_READINESS.md, AUDIT/HOSTINGER_DEPLOYMENT_GUIDE.md, AUDIT/HOSTINGER_ROLLBACK_GUIDE.md.
+- **Fail-closed scanner defaults FIXED:** MALWARE_SCAN_ENABLED=true, MALWARE_SCAN_FAIL_CLOSED=true, MALWARE_SCANNER=clamav, FILE_VAULT_ENCRYPTION=true. No fake. Production still BLOCKED: no ClamAV scanner host is available.
 
 ### API base URL — `FIXED`
 - Production fallback `API_BASE_URL = '/api'` (same-origin `https://taisartownhub.com/api` on Hostinger). No `https://api.taisartownhub.com/api` fallback. `VITE_API_URL` can override. Local `http://127.0.0.1:8080/api`. Docker `/api` preserved. `.env.production.example` `VITE_API_URL=https://taisartownhub.com/api`. Backend `APP_URL=https://taisartownhub.com`, `FRONTEND_URL=https://taisartownhub.com`. No wildcard CORS. `eventshub.site` untouched.
@@ -25,7 +33,7 @@ Status vocabulary only: `REVIEWED`, `PASS`, `FIXED`, `BLOCKED`, `PENDING OWNER D
 
 ### Agency-first public scope — `FIXED` (navigation)
 - `Navbar` public items reordered `Home`, **`Agencies`**, **`Listings`** (`/properties?purpose=sale`), Services, About, Contact. `Footer` same. Search label renamed. Conflicting standalone "Properties marketplace" nav removed/repurposed.
-- **Data + old URLs preserved:** `/properties` still works (agency-owned approved sale listings); `/properties/...` property detail; `/agencies/...`; `/projects` & `/project-detail` → `/properties?purpose=sale`; public API forces `listing_purpose='sale'`; rent not exposed. Internal `/admin/properties` ERP retained. `ProjectsListingPage` not removed. **NOT TESTED** in browser end-to-end.
+- **Data + old URLs preserved:** `/properties` still works (agency-owned approved sale listings); `/properties/...` property detail; `/agencies/...`; `/projects` & `/project-detail` → `/properties?purpose=sale`; public API forces `listing_purpose='sale'`; rent not exposed. Internal `/admin/properties` ERP retained. `ProjectsListingPage` not removed. Local Chromium E2E covered agency directory/profile, sale listings, legacy project redirect, phase/sector filters; production remains **NOT TESTED**.
 
 ### Visible-button rule
 - `AdminProperties`: Add listing → `POST /properties`; Publish/Hide → `/visibility`; Delete → `DELETE`; Refresh → reload; View agencies → `/agencies`. `AdminOverview` Add Property → `setAdminTab('properties')`. `AdminTransactions` record/void/payment → context actions (workspace). No new dead buttons. Many other admin buttons **NOT TESTED** individually; a full button-by-button audit is **PENDING**. Demo `PUBLIC_DEMO_DATA` blocks non-GET + shows `tt-demo-blocked`; production mode default `public`/`production`, no demo in prod template. `APP_MODE=demo` explicit only.
@@ -79,3 +87,6 @@ Added:
 - `backend/tests/Feature/PaymentDisabledGateTest.php`
 
 Current machine diff = `git diff --name-only HEAD` + `git ls-files --others`. Existing user modifications preserved; no reset/clean/force-push; no `.env` written.
+
+## 2026-12-05 addendum
+Fresh test evidence in `AUDIT/OPENCODE...`; CORS safe fix; no fake; `PARTIAL`. Remaining as listed. No 100%.

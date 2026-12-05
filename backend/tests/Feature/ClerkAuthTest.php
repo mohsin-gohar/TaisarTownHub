@@ -317,6 +317,11 @@ PEM;
             'clerk_user_id' => 'user_test_123',
             'status' => 'revoked',
         ]);
+        // No stale `linked` row remains after revocation.
+        $this->assertDatabaseMissing('clerk_identity_links', [
+            'clerk_user_id' => 'user_test_123',
+            'status' => 'linked',
+        ]);
 
         // Re-linking is an explicit administrator action.
         $this->assertTrue($resolver->link('user_test_123', $user->id));

@@ -139,10 +139,15 @@ class Transaction extends Model
         return $this->approved_at !== null;
     }
 
-    /** Total money received against this deal. */
+    /** Total money received against this deal, net of positive refunds. */
     public function totalPaid(): float
     {
-        return (float) $this->payments()->sum('amount');
+        $payments = $this->payments()->get(['amount', 'type']);
+
+        $collected = (float) $payments->where('type', '!=', 'refund')->sum('amount');
+        $refunded = (float) $payments->where('type', 'refund')->sum(fn ($payment) => abs((float) $payment->amount));
+
+        return $collected - $refunded;
     }
 
     public function outstandingBalance(): float

@@ -191,7 +191,7 @@ services:
       MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@taisartownhub.com}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-https://api.taisartownhub.com/api/auth/google/callback}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-https://taisartownhub.com/api/auth/google/callback}
       # Clerk is additive to Sanctum and disabled unless explicitly enabled.
       # Production enablement additionally requires CLERK_ALLOW_PRODUCTION=true
       # and owner approval.

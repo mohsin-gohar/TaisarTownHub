@@ -2,7 +2,7 @@
 
 Rebuilt from current Git tree. Status vocabulary: `REVIEWED`, `PASS`, `FIXED`, `BLOCKED`, `PENDING OWNER DECISION`, `NOT TESTED`.
 
-Total files inventoried: **1265**
+Total files inventoried: **1272**
 
 `REVIEWED`=source read in this session. `NOT TESTED`=no source-level verification in this session; prior reports not trusted. `FIXED`=modified/added in this working tree; see `git diff`. Runtime acceptance separate.
 
@@ -49,9 +49,9 @@ Total files inventoried: **1265**
 | `.agents/skills/stripe-pay/SKILL.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `.agents/skills/stripe-projects/SKILL.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `.dockerignore` | dockerignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `.env.example` | example | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.env.example` | example | FIXED | Modified/added in this working tree; see `git diff`. |
 | `.github/workflows/ci.yml` | yml | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `.github/workflows/docker-ci.yml` | yml | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `.github/workflows/docker-ci.yml` | yml | FIXED | Modified/added in this working tree; see `git diff`. |
 | `.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `.nvmrc` | nvmrc | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `.vercel/README.txt` | txt | NOT TESTED | Inventoried from Git tree; not individually re-read. |
@@ -66,9 +66,13 @@ Total files inventoried: **1265**
 | `AUDIT/BUGS_AND_REPAIRS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `AUDIT/CLERK_AUTH_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `AUDIT/DATABASE_MIGRATION_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/DATA_PERSISTENCE_SOURCE_OF_TRUTH.md` | md | FIXED | Modified/added in this working tree; see `git diff`. |
 | `AUDIT/DEPLOYMENT_CHECKLIST.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `AUDIT/DEPLOYMENT_READINESS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `AUDIT/FILE_BY_FILE_LEDGER.md` | md | FIXED | Modified/added in this working tree; see `git diff`. |
+| `AUDIT/ENVIRONMENT_AND_DOCUMENTATION_RECONCILIATION.md` | md | FIXED | Modified/added in this working tree; see `git diff`. |
+| `AUDIT/FILE_BY_FILE_LEDGER.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `AUDIT/FINAL_ACCEPTANCE_MATRIX.md` | md | FIXED | Modified/added in this working tree; see `git diff`. |
+| `AUDIT/FINAL_FUNCTIONAL_GAP_REPORT.md` | md | FIXED | Modified/added in this working tree; see `git diff`. |
 | `AUDIT/MASTER_AUDIT_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `AUDIT/PRIVACY_POLICY_REVIEW.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `AUDIT/PRODUCTION_READINESS.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
@@ -92,8 +96,8 @@ Total files inventoried: **1265**
 | `FINAL_TAISARTOWNHUB_COMPLETION_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `HOSTINGER_CLOUDFLARE_FINAL_ARCHITECTURE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `HOSTINGER_DEPLOYMENT_AUDIT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `HOSTINGER_DEPLOYMENT_GUIDE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `HOSTINGER_ENV_VARIABLES.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `HOSTINGER_DEPLOYMENT_GUIDE.md` | md | FIXED | Modified/added in this working tree; see `git diff`. |
+| `HOSTINGER_ENV_VARIABLES.md` | md | FIXED | Modified/added in this working tree; see `git diff`. |
 | `HOSTINGER_PRODUCTION_COMPATIBILITY_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `HOSTINGER_SMTP_SETUP_GUIDE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `MALWARE_SCANNER_ARCHITECTURE_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
@@ -114,7 +118,7 @@ Total files inventoried: **1265**
 | `ZERO_TRUST_SECURITY_AUDIT_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/.dockerignore` | dockerignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/.editorconfig` | editorconfig | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `backend/.env.example` | example | FIXED | Modified/added in this working tree; see `git diff`. |
+| `backend/.env.example` | example | REVIEWED | Read in this session. |
 | `backend/.env.production.example` | example | FIXED | Modified/added in this working tree; see `git diff`. |
 | `backend/.gitattributes` | gitattributes | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
@@ -161,7 +165,7 @@ Total files inventoried: **1265**
 | `backend/app/Http/Controllers/Api/MapController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/app/Http/Controllers/Api/MediaController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/app/Http/Controllers/Api/NotificationController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `backend/app/Http/Controllers/Api/PaymentController.php` | php | REVIEWED | Read in this session. |
+| `backend/app/Http/Controllers/Api/PaymentController.php` | php | FIXED | Modified/added in this working tree; see `git diff`. |
 | `backend/app/Http/Controllers/Api/ProjectController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/app/Http/Controllers/Api/PropertyController.php` | php | FIXED | Modified/added in this working tree; see `git diff`. |
 | `backend/app/Http/Controllers/Api/SavedSearchController.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
@@ -174,6 +178,7 @@ Total files inventoried: **1265**
 | `backend/app/Http/Middleware/AuthenticateClerkOrSanctum.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/app/Http/Middleware/CorrelationId.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/app/Http/Middleware/EnsureMfaVerified.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/app/Http/Middleware/EnsurePaymentsEnabled.php` | php | REVIEWED | Read in this session. |
 | `backend/app/Http/Middleware/SecurityHeaders.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/app/Http/Middleware/TrustProxies.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/app/Mail/SavedSearchMatchesMail.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
@@ -260,7 +265,7 @@ Total files inventoried: **1265**
 | `backend/app/Support/TaiserTownPhases.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/app/Support/UploadSecurity.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/artisan` | (none) | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `backend/bootstrap/app.php` | php | FIXED | Modified/added in this working tree; see `git diff`. |
+| `backend/bootstrap/app.php` | php | REVIEWED | Read in this session. |
 | `backend/bootstrap/cache/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/bootstrap/providers.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/composer.json` | json | FIXED | Modified/added in this working tree; see `git diff`. |
@@ -275,7 +280,8 @@ Total files inventoried: **1265**
 | `backend/config/hashing.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/config/logging.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/config/mail.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `backend/config/malware.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `backend/config/malware.php` | php | FIXED | Modified/added in this working tree; see `git diff`. |
+| `backend/config/payments.php` | php | REVIEWED | Read in this session. |
 | `backend/config/queue.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/config/sanctum.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/config/services.php` | php | REVIEWED | Read in this session. |
@@ -372,7 +378,7 @@ Total files inventoried: **1265**
 | `backend/resources/views/welcome.blade.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/route-method-audit.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/routes/api.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `backend/routes/api_definitions.php` | php | FIXED | Modified/added in this working tree; see `git diff`. |
+| `backend/routes/api_definitions.php` | php | REVIEWED | Read in this session. |
 | `backend/routes/console.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/routes/web.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/scripts/assert-db-driver.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
@@ -447,7 +453,8 @@ Total files inventoried: **1265**
 | `backend/tests/Feature/ModelRelationshipContractTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/tests/Feature/MysqlConcurrencyTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/tests/Feature/PaymentConfigurationTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `backend/tests/Feature/PaymentGatewayTest.php` | php | FIXED | Modified/added in this working tree; see `git diff`. |
+| `backend/tests/Feature/PaymentDisabledGateTest.php` | php | FIXED | Modified/added in this working tree; see `git diff`. |
+| `backend/tests/Feature/PaymentGatewayTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/tests/Feature/Phase8PaymentReconciliationTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/tests/Feature/Phase8SuperAdminAuthorizationTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/tests/Feature/Phase9IntegrationsTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
@@ -464,7 +471,7 @@ Total files inventoried: **1265**
 | `backend/tests/Feature/SecurityHeadersTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/tests/Feature/SensitiveMetadataTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/tests/Feature/StorageSecurityTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `backend/tests/Feature/StripeInvoicingTest.php` | php | FIXED | Modified/added in this working tree; see `git diff`. |
+| `backend/tests/Feature/StripeInvoicingTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/tests/Feature/SubscriptionInvoicesTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/tests/Feature/SupportTicketsTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/tests/Feature/TransactionFinanceDataIsolationTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
@@ -488,7 +495,7 @@ Total files inventoried: **1265**
 | `backend/tests/Unit/RolePermissionsTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/tests/Unit/SecureFileStoreR2DiskTest.php` | php | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `backend/vite.config.js` | js | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `deployment/hostinger-vps/.env.example` | example | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger-vps/.env.example` | example | FIXED | Modified/added in this working tree; see `git diff`. |
 | `deployment/hostinger-vps/ENVIRONMENT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `deployment/hostinger-vps/FINAL_TLS_DELIVERY_REPORT.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `deployment/hostinger-vps/INSTALL.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
@@ -521,7 +528,7 @@ Total files inventoried: **1265**
 | `deployment/hostinger/backend-app.zip` | zip | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `deployment/hostinger/backend-public-93ada3d.zip` | zip | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `deployment/hostinger/backend-public.zip` | zip | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `deployment/hostinger/backend.env.example` | example | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `deployment/hostinger/backend.env.example` | example | FIXED | Modified/added in this working tree; see `git diff`. |
 | `deployment/hostinger/build-packages.ps1` | ps1 | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `deployment/hostinger/build-root-compat.mjs` | mjs | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `deployment/hostinger/build-root.ps1` | ps1 | NOT TESTED | Inventoried from Git tree; not individually re-read. |
@@ -751,7 +758,7 @@ Total files inventoried: **1265**
 | `deployment/scripts/vps-deploy.sh` | sh | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `deployment/supervisor/taisartownhub.conf` | conf | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `docker-compose.ci.yml` | yml | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `docker-compose.yml` | yml | NOT TESTED | Inventoried from Git tree; not individually re-read. |
+| `docker-compose.yml` | yml | FIXED | Modified/added in this working tree; see `git diff`. |
 | `docker/backend/nginx.conf` | conf | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `docker/backend/supervisord.conf` | conf | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `docker/frontend/nginx.conf` | conf | NOT TESTED | Inventoried from Git tree; not individually re-read. |
@@ -1022,8 +1029,8 @@ Total files inventoried: **1265**
 | `documents/15_DEPLOYMENT_CICD.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `documents/16_ENTERPRISE_ARCHITECTURE.md` | md | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `frontend/.dockerignore` | dockerignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `frontend/.env.example` | example | FIXED | Modified/added in this working tree; see `git diff`. |
-| `frontend/.env.production.example` | example | FIXED | Modified/added in this working tree; see `git diff`. |
+| `frontend/.env.example` | example | REVIEWED | Read in this session. |
+| `frontend/.env.production.example` | example | REVIEWED | Read in this session. |
 | `frontend/.gitignore` | gitignore | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `frontend/.nvmrc` | nvmrc | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `frontend/Dockerfile` | (none) | NOT TESTED | Inventoried from Git tree; not individually re-read. |
@@ -1143,11 +1150,11 @@ Total files inventoried: **1265**
 | `frontend/src/components/common/EmptyState.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `frontend/src/components/common/ErrorBoundary.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `frontend/src/components/common/FavoriteHeart.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `frontend/src/components/common/Footer.tsx` | tsx | FIXED | Modified/added in this working tree; see `git diff`. |
+| `frontend/src/components/common/Footer.tsx` | tsx | REVIEWED | Read in this session. |
 | `frontend/src/components/common/ImageWithFallback.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `frontend/src/components/common/Lightbox.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `frontend/src/components/common/MfaChallengeForm.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `frontend/src/components/common/Navbar.tsx` | tsx | FIXED | Modified/added in this working tree; see `git diff`. |
+| `frontend/src/components/common/Navbar.tsx` | tsx | REVIEWED | Read in this session. |
 | `frontend/src/components/common/Reveal.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `frontend/src/components/common/StatsCounter.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `frontend/src/components/common/ToastContainer.tsx` | tsx | NOT TESTED | Inventoried from Git tree; not individually re-read. |
@@ -1202,7 +1209,7 @@ Total files inventoried: **1265**
 | `frontend/src/config/seo.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `frontend/src/config/vercel-routes.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `frontend/src/context/AppContext.test.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
-| `frontend/src/context/AppContext.tsx` | tsx | FIXED | Modified/added in this working tree; see `git diff`. |
+| `frontend/src/context/AppContext.tsx` | tsx | REVIEWED | Read in this session. |
 | `frontend/src/data/agencyVideosSeed.light.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `frontend/src/data/agencyVideosSeed.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |
 | `frontend/src/data/erpSeed.empty.ts` | ts | NOT TESTED | Inventoried from Git tree; not individually re-read. |

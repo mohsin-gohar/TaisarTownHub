@@ -988,7 +988,7 @@ class WorkspaceController extends Controller
             'buyers' => ['manage_buyers', 'submit_buyer'],
             'transactions' => ['create_transactions', 'update_transactions', 'void_transactions', 'finance.create_transaction'],
             'payments' => ['manage_payments', 'finance.manage_payments'],
-            'commissions' => ['pay_commissions', 'manage_payments', 'create_transactions', 'finance.manage_payments'],
+            'commissions' => ['pay_commissions', 'manage_payments', 'finance.manage_payments'],
             'files' => ['upload_documents', 'verify_documents', 'documents.upload'],
             'plots' => ['edit_properties', 'properties.update'],
             'media' => ['manage_media', 'upload_media'],
